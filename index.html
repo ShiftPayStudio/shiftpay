@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -14,255 +13,95 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102544">
 <meta name="description" content="ShiftPayStudio offers a free online salary, working hours, timesheet and overtime pay calculator. Calculate your earnings and track work records easily.">
-
 <meta name="keywords" content="ShiftPayStudio, free salary calculator, overtime calculator, work hours calculator, timesheet calculator, shift pay calculator">
-
 <meta name="author" content="ShiftPayStudio">
-
 <meta property="og:title" content="ShiftPayStudio | Free Salary & Overtime Calculator">
 <meta property="og:description" content="Calculate working hours, overtime and salary with ShiftPay. Free and easy to use.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shiftpaystudio.github.io/shiftpay/">
-
 <title>ShiftPayStudio | Free Salary & Overtime Calculator</title>
+
 
 <style>
 :root {
-  --navy:#102544;
-  --navy2:#18385f;
-  --blue:#3478f6;
-  --ink:#14243a;
-  --muted:#718096;
-  --bg:#f3f6fb;
-  --line:#e4eaf2;
-  --white:#fff;
-  --green:#16845b;
-  --shadow:0 12px 32px rgba(16,37,68,.08);
+  --navy:#102544; --navy2:#18385f; --blue:#3478f6; --ink:#14243a;
+  --muted:#718096; --bg:#f3f6fb; --line:#e4eaf2; --white:#fff;
+  --green:#16845b; --shadow:0 12px 32px rgba(16,37,68,.08);
 }
 * { box-sizing:border-box; }
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-}
-header {
-  background:linear-gradient(135deg,var(--navy),var(--navy2));
-  color:white;
-  padding:22px max(18px,calc((100% - 1050px)/2)) 28px;
-}
-.top {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-}
-.brand {
-  display:flex;
-  align-items:center;
-  gap:11px;
-  font-weight:800;
-  font-size:21px;
-}
-.logo {
-  width:38px;
-  height:38px;
-  border-radius:12px;
-  background:#fff;
-  display:grid;
-  place-items:center;
-  color:var(--navy);
-  font-weight:900;
-  font-size:20px;
-}
+body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+header { background:linear-gradient(135deg,var(--navy),var(--navy2)); color:white; padding:22px max(18px,calc((100% - 1050px)/2)) 28px; }
+.top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.brand { display:flex; align-items:center; gap:11px; font-weight:800; font-size:21px; }
+.logo { width:38px; height:38px; border-radius:12px; background:#fff; display:grid; place-items:center; color:var(--navy); font-weight:900; font-size:20px; }
 .controls { display:flex; gap:8px; }
-.controls select {
-  width:auto;
-  min-width:92px;
-  background:#ffffff18;
-  color:white;
-  border:1px solid #ffffff40;
-  border-radius:10px;
-  padding:9px;
-}
+.controls select { width:auto; min-width:92px; background:#ffffff18; color:white; border:1px solid #ffffff40; border-radius:10px; padding:9px; }
 .controls option { color:#14243a; }
 .hero { margin-top:25px; max-width:1050px; }
-.eyebrow {
-  color:#b9cbed;
-  font-size:12px;
-  text-transform:uppercase;
-  letter-spacing:1.5px;
-  font-weight:700;
-}
-.hero h1 {
-  font-size:clamp(25px,5vw,38px);
-  margin:7px 0;
-}
-.hero p {
-  color:#d4e0f1;
-  margin:0;
-  max-width:620px;
-  line-height:1.5;
-}
-main {
-  max-width:1050px;
-  margin:22px auto;
-  padding:0 16px 40px;
-}
-.grid {
-  display:grid;
-  grid-template-columns:1.15fr .85fr;
-  gap:16px;
-}
-.card {
-  background:white;
-  border:1px solid var(--line);
-  border-radius:18px;
-  padding:19px;
-  box-shadow:var(--shadow);
-}
+.eyebrow { color:#b9cbed; font-size:12px; text-transform:uppercase; letter-spacing:1.5px; font-weight:700; }
+.hero h1 { font-size:clamp(25px,5vw,38px); margin:7px 0; }
+.hero p { color:#d4e0f1; margin:0; max-width:620px; line-height:1.5; }
+main { max-width:1050px; margin:22px auto; padding:0 16px 40px; }
+.grid { display:grid; grid-template-columns:1.15fr .85fr; gap:16px; }
+.card { background:white; border:1px solid var(--line); border-radius:18px; padding:19px; box-shadow:var(--shadow); }
 .card h2 { font-size:17px; margin:0 0 16px; }
-.fields {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:13px;
-}
+.fields { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
 .field { display:flex; flex-direction:column; gap:6px; }
 .field.full { grid-column:1/-1; }
-label {
-  font-size:12px;
-  color:#5d6c80;
-  font-weight:700;
-}
-input,select {
-  width:100%;
-  border:1px solid #dbe3ee;
-  border-radius:10px;
-  padding:12px;
-  background:#fff;
-  color:var(--ink);
-  font:inherit;
-  min-width:0;
-}
-input:focus,select:focus {
-  outline:2px solid #b9d0ff;
-  border-color:var(--blue);
-}
-button {
-  border:0;
-  border-radius:11px;
-  padding:12px 15px;
-  font:inherit;
-  font-weight:750;
-  cursor:pointer;
-}
+label { font-size:12px; color:#5d6c80; font-weight:700; }
+input,select { width:100%; border:1px solid #dbe3ee; border-radius:10px; padding:12px; background:#fff; color:var(--ink); font:inherit; min-width:0; }
+input:focus,select:focus { outline:2px solid #b9d0ff; border-color:var(--blue); }
+button { border:0; border-radius:11px; padding:12px 15px; font:inherit; font-weight:750; cursor:pointer; }
 .primary { background:var(--blue); color:#fff; }
 .secondary { background:#edf3ff; color:#2456a6; }
 .danger { background:#fff0f0; color:#b42318; }
-.actions {
-  display:flex;
-  gap:9px;
-  flex-wrap:wrap;
-  margin-top:16px;
-}
-.result {
-  background:linear-gradient(145deg,#102544,#1e4778);
-  color:white;
-  border-radius:16px;
-  padding:18px;
-  margin-bottom:14px;
-}
+.actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:16px; }
+.result { background:linear-gradient(145deg,#102544,#1e4778); color:white; border-radius:16px; padding:18px; margin-bottom:14px; }
 .result .small { font-size:12px; color:#c5d5ec; }
-.amount {
-  font-size:clamp(27px,5vw,36px);
-  font-weight:850;
-  margin:5px 0 15px;
-  overflow-wrap:anywhere;
-}
-.stats {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-}
+.amount { font-size:clamp(27px,5vw,36px); font-weight:850; margin:5px 0 15px; overflow-wrap:anywhere; }
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .stat { background:#ffffff14; border-radius:11px; padding:11px; }
 .stat span { display:block; color:#c5d5ec; font-size:11px; }
 .stat strong { display:block; margin-top:4px; font-size:16px; }
-.hint {
-  font-size:12px;
-  color:var(--muted);
-  line-height:1.5;
-  margin-top:12px;
-}
-.summary {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-  margin-bottom:16px;
-}
-.tile {
-  background:#f5f8fd;
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:12px;
-}
+.hint { font-size:12px; color:var(--muted); line-height:1.5; margin-top:12px; }
+.summary { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+.tile { background:#f5f8fd; border:1px solid var(--line); border-radius:12px; padding:12px; }
 .tile span { display:block; color:var(--muted); font-size:11px; }
 .tile strong { display:block; margin-top:5px; font-size:17px; }
 .history { margin-top:16px; }
 .tablewrap { overflow-x:auto; }
-table {
-  border-collapse:collapse;
-  width:100%;
-  font-size:13px;
-}
-th,td {
-  text-align:left;
-  padding:11px 8px;
-  border-bottom:1px solid var(--line);
-  white-space:nowrap;
-}
-th {
-  color:var(--muted);
-  font-size:11px;
-  text-transform:uppercase;
-}
-td.note-cell {
-  white-space:normal;
-  min-width:130px;
-  max-width:240px;
-  overflow-wrap:anywhere;
-}
-.empty {
-  text-align:center;
-  color:var(--muted);
-  padding:22px;
-}
-.footer {
-  text-align:center;
-  color:var(--muted);
-  font-size:11px;
-  padding:20px 10px;
-}
-.pill {
-  display:inline-block;
-  background:#e8f7f0;
-  color:var(--green);
-  padding:4px 8px;
-  border-radius:30px;
-  font-size:11px;
-  font-weight:700;
-}
+table { border-collapse:collapse; width:100%; font-size:13px; }
+th,td { text-align:left; padding:11px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+th { color:var(--muted); font-size:11px; text-transform:uppercase; }
+td.note-cell { white-space:normal; min-width:130px; max-width:240px; overflow-wrap:anywhere; }
+.empty { text-align:center; color:var(--muted); padding:22px; }
+.footer { text-align:center; color:var(--muted); font-size:11px; padding:20px 10px; }
+.pill { display:inline-block; background:#e8f7f0; color:var(--green); padding:4px 8px; border-radius:30px; font-size:11px; font-weight:700; }
+.premium-wrap { margin-top:18px; }
+.premium-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.premium-price { font-size:22px; font-weight:850; color:var(--navy); }
+.premium-grid { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
+.premium-panel { background:#f7f9fd; border:1px solid var(--line); border-radius:13px; padding:14px; min-width:0; }
+.premium-panel h3 { font-size:14px; margin:0 0 10px; }
+.premium-panel p { font-size:12px; color:var(--muted); line-height:1.5; }
+.premium-panel .field { margin:8px 0; }
+.premium-panel button { margin:5px 5px 0 0; }
+.premium-features { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
+.premium-feature { background:#fff; border:1px solid var(--line); padding:10px; border-radius:10px; font-size:12px; font-weight:650; }
+.qr-image { display:block; width:min(100%,260px); height:auto; object-fit:contain; background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px; margin:10px auto; }
+.premium-output { margin-top:12px; padding:12px; background:#f5f8fd; border-radius:12px; font-size:13px; overflow-wrap:anywhere; }
+.premium-output:empty { display:none; }
+.premium-status { display:inline-block; background:#fff4d6; color:#805b00; padding:6px 10px; border-radius:30px; font-size:12px; font-weight:750; }
+.premium-muted { font-size:11px; color:var(--muted); line-height:1.5; }
 @media(max-width:760px) {
-  .grid { grid-template-columns:1fr; }
-  .fields { grid-template-columns:1fr 1fr; }
-  .summary { grid-template-columns:1fr 1fr; }
-  .card { padding:16px; }
-  header { padding-top:17px; }
+  .grid { grid-template-columns:1fr; } .fields { grid-template-columns:1fr 1fr; }
+  .summary { grid-template-columns:1fr 1fr; } .card { padding:16px; } header { padding-top:17px; }
 }
+@media(max-width:520px) { .premium-grid { grid-template-columns:1fr; } }
 @media(max-width:390px) {
-  .fields { grid-template-columns:1fr; }
-  .field.full { grid-column:auto; }
-  .controls select { min-width:76px; padding:8px; }
-  .brand { font-size:18px; }
+  .fields { grid-template-columns:1fr; } .field.full { grid-column:auto; }
+  .controls select { min-width:76px; padding:8px; } .brand { font-size:18px; }
+  .premium-features { grid-template-columns:1fr; }
 }
 </style>
 </head>
@@ -270,23 +109,16 @@ td.note-cell {
 <body>
 <header>
   <div class="top">
-    <div class="brand">
-      <div class="logo">S</div>ShiftPay
-    </div>
+    <div class="brand"><div class="logo">S</div>ShiftPay</div>
     <div class="controls">
       <select id="language" aria-label="Language">
-        <option value="en">English</option>
-        <option value="ms">Bahasa Melayu</option>
-        <option value="id">Indonesia</option>
-        <option value="es">Español</option>
-        <option value="fr">Français</option>
-        <option value="pt">Português</option>
-        <option value="hi">हिन्दी</option>
+        <option value="en">English</option><option value="ms">Bahasa Melayu</option>
+        <option value="id">Indonesia</option><option value="es">Español</option>
+        <option value="fr">Français</option><option value="pt">Português</option><option value="hi">हिन्दी</option>
       </select>
       <select id="currency" aria-label="Currency"></select>
     </div>
   </div>
-
   <div class="hero">
     <div class="eyebrow" data-i18n="eyebrow">GLOBAL WORK & PAY TOOL</div>
     <h1 data-i18n="headline">Know your hours. Know your earnings.</h1>
@@ -298,98 +130,41 @@ td.note-cell {
   <div class="grid">
     <section class="card">
       <h2 data-i18n="calculator">Salary calculator</h2>
-
       <div class="fields">
-        <div class="field">
-          <label data-i18n="date" for="workDate">WORK DATE</label>
-          <input id="workDate" type="date">
-        </div>
-
-        <div class="field">
-          <label data-i18n="rate" for="hourlyRate">HOURLY RATE</label>
-          <input id="hourlyRate" type="number" min="0" step="0.01" value="13">
-        </div>
-
-        <div class="field">
-          <label data-i18n="start" for="startTime">START TIME</label>
-          <input id="startTime" type="time" value="08:00">
-        </div>
-
-        <div class="field">
-          <label data-i18n="end" for="endTime">END TIME</label>
-          <input id="endTime" type="time" value="17:00">
-        </div>
-
-        <div class="field">
-          <label data-i18n="break" for="breakMins">UNPAID BREAK (MIN)</label>
-          <input id="breakMins" type="number" min="0" step="1" value="0">
-        </div>
-
-        <div class="field">
-          <label data-i18n="regular" for="regularHours">REGULAR HOURS / DAY</label>
-          <input id="regularHours" type="number" min="0" step="0.25" value="8">
-        </div>
-
-        <div class="field">
-          <label data-i18n="ot" for="otMultiplier">OVERTIME MULTIPLIER</label>
-          <input id="otMultiplier" type="number" min="1" step="0.1" value="1.5">
-        </div>
-
-        <div class="field">
-          <label data-i18n="note" for="note">NOTE (OPTIONAL)</label>
-          <input id="note" type="text" maxlength="80" placeholder="e.g. Night shift">
-        </div>
+        <div class="field"><label data-i18n="date" for="workDate">WORK DATE</label><input id="workDate" type="date"></div>
+        <div class="field"><label data-i18n="rate" for="hourlyRate">HOURLY RATE</label><input id="hourlyRate" type="number" min="0" step="0.01" value="13"></div>
+        <div class="field"><label data-i18n="start" for="startTime">START TIME</label><input id="startTime" type="time" value="08:00"></div>
+        <div class="field"><label data-i18n="end" for="endTime">END TIME</label><input id="endTime" type="time" value="17:00"></div>
+        <div class="field"><label data-i18n="break" for="breakHours">UNPAID BREAK (HOURS)</label><input id="breakHours" type="number" min="0" step="0.25" value="0"></div>
+        <div class="field"><label data-i18n="regular" for="regularHours">REGULAR HOURS / DAY</label><input id="regularHours" type="number" min="0" step="0.25" value="8"></div>
+        <div class="field"><label data-i18n="ot" for="otMultiplier">OVERTIME MULTIPLIER</label><input id="otMultiplier" type="number" min="1" step="0.1" value="1.5"></div>
+        <div class="field"><label data-i18n="note" for="note">NOTE (OPTIONAL)</label><input id="note" type="text" maxlength="80" placeholder="e.g. Night shift"></div>
       </div>
-
       <div class="actions">
         <button class="primary" id="calculate" data-i18n="calculate">Calculate pay</button>
         <button class="secondary" id="save" data-i18n="save">Save record</button>
         <button class="secondary" id="reset" data-i18n="reset">Reset</button>
       </div>
-
       <p class="hint" data-i18n="disclaimer">Estimate only. Set the regular hours and overtime multiplier according to your contract and local rules.</p>
     </section>
 
     <aside>
       <div class="result">
         <div class="small" data-i18n="estimated">ESTIMATED DAILY PAY</div>
-        <div class="amount" id="totalPay">RM 117.00</div>
-
+        <div class="amount" id="totalPay">RM 123.50</div>
         <div class="stats">
-          <div class="stat">
-            <span data-i18n="worked">Hours worked</span>
-            <strong id="hoursWorked">9.00 h</strong>
-          </div>
-          <div class="stat">
-            <span data-i18n="regularPay">Regular pay</span>
-            <strong id="regularPay">RM 104.00</strong>
-          </div>
-          <div class="stat">
-            <span data-i18n="otHours">Overtime hours</span>
-            <strong id="overtimeHours">1.00 h</strong>
-          </div>
-          <div class="stat">
-            <span data-i18n="otPay">Overtime pay</span>
-            <strong id="overtimePay">RM 19.50</strong>
-          </div>
+          <div class="stat"><span data-i18n="worked">Hours worked</span><strong id="hoursWorked">9.00 h</strong></div>
+          <div class="stat"><span data-i18n="regularPay">Regular pay</span><strong id="regularPay">RM 104.00</strong></div>
+          <div class="stat"><span data-i18n="otHours">Overtime hours</span><strong id="overtimeHours">1.00 h</strong></div>
+          <div class="stat"><span data-i18n="otPay">Overtime pay</span><strong id="overtimePay">RM 19.50</strong></div>
         </div>
       </div>
-
       <div class="card">
         <h2 data-i18n="monthly">This month's records</h2>
         <div class="summary">
-          <div class="tile">
-            <span data-i18n="days">Work days</span>
-            <strong id="monthDays">0</strong>
-          </div>
-          <div class="tile">
-            <span data-i18n="monthHours">Total hours</span>
-            <strong id="monthHours">0.00</strong>
-          </div>
-          <div class="tile">
-            <span data-i18n="monthPay">Total pay</span>
-            <strong id="monthPay">RM 0.00</strong>
-          </div>
+          <div class="tile"><span data-i18n="days">Work days</span><strong id="monthDays">0</strong></div>
+          <div class="tile"><span data-i18n="monthHours">Total hours</span><strong id="monthHours">0.00</strong></div>
+          <div class="tile"><span data-i18n="monthPay">Total pay</span><strong id="monthPay">RM 0.00</strong></div>
         </div>
         <button class="secondary" id="export" data-i18n="export">Export CSV</button>
       </div>
@@ -398,46 +173,83 @@ td.note-cell {
 
   <section class="card history">
     <h2 data-i18n="history">Work history</h2>
-    <div class="tablewrap">
-      <table>
-        <thead>
-          <tr>
-            <th data-i18n="thDate">Date</th>
-            <th data-i18n="thHours">Hours</th>
-            <th data-i18n="thOt">OT</th>
-            <th data-i18n="thPay">Pay</th>
-            <th data-i18n="thNote">Notes / Catatan</th>
-            <th data-i18n="thAction">Action</th>
-          </tr>
-        </thead>
-        <tbody id="historyBody">
-          <tr>
-            <td class="empty" colspan="6">No records yet</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="tablewrap"><table>
+      <thead><tr>
+        <th data-i18n="thDate">Date</th><th data-i18n="thHours">Hours</th><th data-i18n="thOt">OT</th>
+        <th data-i18n="thPay">Pay</th><th data-i18n="thNote">Notes / Catatan</th><th data-i18n="thAction">Action</th>
+      </tr></thead>
+      <tbody id="historyBody"><tr><td class="empty" colspan="6">No records yet</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <!-- ShiftPay Premium -->
+  <section class="card premium-wrap" id="premiumSection">
+    <div class="premium-head">
+      <div><h2 style="margin:0 0 6px">ShiftPay Premium</h2><div class="premium-muted">More tools to manage salary, overtime and work records.</div></div>
+      <div class="premium-price">RM9.90 <span style="font-size:12px;font-weight:600;color:#718096">/ 30 days</span></div>
+    </div>
+    <p><span class="premium-status" id="premiumStatus">Checking account status…</span></p>
+    <div class="premium-features" id="premiumFeatureList">
+      <div class="premium-feature">Monthly Salary Summary</div>
+      <div class="premium-feature">Work Calendar</div>
+      <div class="premium-feature">Advanced OT Calculator · 1.5x / 2.0x</div>
+      <div class="premium-feature">Salary Budget</div>
+      <div class="premium-feature">Salary Report PDF</div>
+    </div>
+
+    <div class="premium-panel" id="premiumAccountPanel">
+      <h3>Premium account</h3>
+      <div class="fields">
+        <div class="field"><label for="premiumEmail">EMAIL</label><input id="premiumEmail" type="email" autocomplete="email" placeholder="Your email"></div>
+        <div class="field"><label for="premiumPassword">PASSWORD</label><input id="premiumPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="premiumSignup" type="button">Create account</button>
+        <button class="secondary" id="premiumLogin" type="button">Log in</button>
+        <button class="danger" id="premiumLogout" type="button" hidden>Log out</button>
+      </div>
+      <p class="premium-muted">Create an account or log in to submit and check your Premium subscription.</p>
+    </div>
+
+    <div class="premium-panel" id="premiumPayment" hidden style="margin-top:13px">
+      <h3>Payment · TNG / DuitNow QR</h3>
+      <p>Pay RM9.90 using the merchant QR below. After payment, enter the transaction reference for manual verification.</p>
+      <img class="qr-image" src="IMG_20261205_194245.jpg" alt="ShiftPayStudio merchant DuitNow QR">
+      <div class="field"><label for="premiumReference">TRANSACTION REFERENCE</label><input id="premiumReference" type="text" maxlength="100" placeholder="Enter transaction reference"></div>
+      <button class="primary" id="premiumSubmit" type="button">Submit payment reference</button>
+      <p class="premium-muted">Premium is activated only after admin verifies the payment. No auto-debit. Never share your TNG PIN or password.</p>
+    </div>
+
+    <div class="premium-panel" id="premiumFeatures" hidden style="margin-top:13px">
+      <h3>Premium tools</h3>
+      <div class="fields">
+        <div class="field"><label for="premiumMonth">REPORT MONTH</label><input id="premiumMonth" type="month"></div>
+        <div class="field"><label for="budgetAmount">MONTHLY BUDGET (RM)</label><input id="budgetAmount" type="number" min="0" step="0.01" placeholder="e.g. 2500"></div>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="premiumSummary" type="button">Monthly Salary Summary</button>
+        <button class="secondary" id="premiumCalendar" type="button">Work Calendar</button>
+        <button class="secondary" id="premiumOT" type="button">Advanced OT</button>
+        <button class="secondary" id="premiumBudget" type="button">Salary Budget</button>
+        <button class="primary" id="premiumPDF" type="button">Salary Report PDF</button>
+      </div>
+      <div id="premiumOutput" class="premium-output" aria-live="polite"></div>
+      <p class="premium-muted">Advanced OT automatically uses 1.5x Monday–Saturday and 2.0x Sunday in the main calculator.</p>
     </div>
   </section>
-<div class="footer">
-  ShiftPay v1.0 · A product by ShiftPayStudio
-  <br>
-  Your data stays on this device ·
-  <span class="pill">Offline-ready after first visit</span>
-  <br>
-  <strong>ShiftPayStudio</strong> — Simple tools for smarter work.
- <br>
-<a href="about.html" style="color:#3478f6;text-decoration:none;font-weight:bold;">
-  About ShiftPayStudio
-</a> 
-  <br>
-  <span data-i18n="footnote">
-    ShiftPay is an estimation tool and is not payroll or legal advice.
-  </span>
-</div>
+
+  <div class="footer">
+    ShiftPay v1.0 · A product by ShiftPayStudio<br>
+    Your data stays on this device · <span class="pill">Offline-ready after first visit</span><br>
+    <strong>ShiftPayStudio</strong> — Simple tools for smarter work.<br>
+    <a href="about.html" style="color:#3478f6;text-decoration:none;font-weight:bold;">About ShiftPayStudio</a><br>
+    <span data-i18n="footnote">ShiftPay is an estimation tool and is not payroll or legal advice.</span>
+  </div>
 </main>
 
 <script src="app.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="premium.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
