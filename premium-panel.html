@@ -1,0 +1,39 @@
+<!-- Insert this block inside index.html, immediately before the footer. -->
+<section class="card" id="premiumBox" style="margin-top:16px">
+  <h2>ShiftPay Premium <span class="pill">RM9.90 / 30 hari</span></h2>
+  <p id="premiumStatus">Status: Free. Log masuk untuk menyemak langganan.</p>
+  <div class="fields">
+    <div class="field"><label for="premiumEmail">EMAIL</label><input id="premiumEmail" type="email" autocomplete="email" placeholder="Email anda"></div>
+    <div class="field"><label for="premiumPassword">KATA LALUAN</label><input id="premiumPassword" type="password" autocomplete="current-password" placeholder="Sekurang-kurangnya 8 aksara"></div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="premiumSignup">Daftar</button>
+    <button class="secondary" id="premiumLogin">Log masuk</button>
+    <button class="secondary" id="premiumLogout" hidden>Log keluar</button>
+  </div>
+  <div id="premiumPayment" hidden>
+    <hr style="border:0;border-top:1px solid #e4eaf2;margin:16px 0">
+    <p><strong>Bayar RM9.90 melalui TNG / DuitNow QR</strong></p>
+    <img src="IMG_20261205_194245.jpg" alt="ShiftPay Merchant DuitNow QR" style="display:block;width:min(100%,280px);margin:12px auto;border-radius:12px">
+    <p class="hint">Imbas QR di atas menggunakan aplikasi pembayaran anda. Pastikan nama penerima betul sebelum membuat bayaran.</p>
+    <div class="field"><label for="premiumReference">NOMBOR RUJUKAN TRANSAKSI</label><input id="premiumReference" maxlength="80" placeholder="Masukkan nombor rujukan selepas bayar"></div>
+    <div class="actions"><button class="primary" id="premiumSubmit">Hantar bukti bayaran</button></div>
+    <p class="hint">Akses hanya diaktifkan selepas semakan manual oleh admin. Jangan hantar PIN atau kata laluan TNG.</p>
+  </div>
+  <div id="premiumFeatures" hidden>
+    <hr style="border:0;border-top:1px solid #e4eaf2;margin:16px 0">
+    <h3>Fungsi Premium</h3>
+    <div class="fields">
+      <div class="field"><label for="premiumMonth">BULAN LAPORAN</label><input id="premiumMonth" type="month"></div>
+      <div class="field"><label for="budgetAmount">BAJET BULANAN (RM)</label><input id="budgetAmount" type="number" min="0" step="0.01" placeholder="Contoh 1500"></div>
+    </div>
+    <div class="actions">
+      <button class="secondary" id="premiumSummary">Monthly Salary Summary</button>
+      <button class="secondary" id="premiumCalendar">Work Calendar</button>
+      <button class="secondary" id="premiumOT">OT Calculator</button>
+      <button class="secondary" id="premiumBudget">Salary Budget</button>
+      <button class="primary" id="premiumPDF">Salary Report PDF</button>
+    </div>
+    <div id="premiumOutput" class="hint" aria-live="polite"></div>
+  </div>
+</section>
