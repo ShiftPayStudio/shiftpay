@@ -1,11 +1,14 @@
+
 {
-  "name": "ShiftPay — Salary & Shift Calculator",
+  "name": "ShiftPay - Salary & Shift Calculator",
   "short_name": "ShiftPay",
+  "id": "shiftpay",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f3f6fb",
   "theme_color": "#102544",
-  "description": "Global salary, overtime and shift calculator.",
+  "description": "A simple salary, overtime and shift calculator.",
   "icons": [
     {
       "src": "icon.svg",
