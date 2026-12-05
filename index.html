@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,15 +11,54 @@
 <title>ShiftPay — Salary & Shift Calculator</title>
 <style>
 :root{--navy:#102544;--navy2:#18385f;--blue:#3478f6;--ink:#14243a;--muted:#718096;--bg:#f3f6fb;--line:#e4eaf2;--white:#fff;--green:#16845b;--shadow:0 12px 32px rgba(16,37,68,.08)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:white;padding:22px max(18px,calc((100% - 1050px)/2)) 28px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:21px;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--navy);font-weight:900;font-size:20px}
-.controls{display:flex;gap:8px}.controls select{width:auto;min-width:92px;background:#ffffff18;color:white;border:1px solid #ffffff40;border-radius:10px;padding:9px}.controls option{color:#14243a}
-.hero{margin-top:25px;max-width:1050px}.eyebrow{color:#b9cbed;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700}.hero h1{font-size:clamp(25px,5vw,38px);margin:7px 0}.hero p{color:#d4e0f1;margin:0;max-width:620px;line-height:1.5}
-main{max-width:1050px;margin:22px auto;padding:0 16px 40px}.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:var(--shadow)}.card h2{font-size:17px;margin:0 0 16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:#5d6c80;font-weight:700}input,select{width:100%;border:1px solid #dbe3ee;border-radius:10px;padding:12px;background:#fff;color:var(--ink);font:inherit;min-width:0}input:focus,select:focus{outline:2px solid #b9d0ff;border-color:var(--blue)}
-button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:750;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:#edf3ff;color:#2456a6}.danger{background:#fff0f0;color:#b42318}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.result{background:linear-gradient(145deg,#102544,#1e4778);color:white;border-radius:16px;padding:18px;margin-bottom:14px}.result .small{font-size:12px;color:#c5d5ec}.amount{font-size:clamp(27px,5vw,36px);font-weight:850;margin:5px 0 15px;overflow-wrap:anywhere}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#ffffff14;border-radius:11px;padding:11px}.stat span{display:block;color:#c5d5ec;font-size:11px}.stat strong{display:block;margin-top:4px;font-size:16px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
-.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.tile{background:#f5f8fd;border:1px solid var(--line);border-radius:12px;padding:12px}.tile span{display:block;color:var(--muted);font-size:11px}.tile strong{display:block;margin-top:5px;font-size:17px}
-.history{margin-top:16px}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-size:11px;text-transform:uppercase}.empty{text-align:center;color:var(--muted);padding:22px}.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 10px}.pill{display:inline-block;background:#e8f7f0;color:var(--green);padding:4px 8px;border-radius:30px;font-size:11px;font-weight:700}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:21px;letter-spacing:.2px}
+.logo{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--navy);font-weight:900;font-size:20px}
+.controls{display:flex;gap:8px}
+.controls select{width:auto;min-width:92px;background:#ffffff18;color:white;border:1px solid #ffffff40;border-radius:10px;padding:9px}
+.controls option{color:#14243a}
+.hero{margin-top:25px;max-width:1050px}
+.eyebrow{color:#b9cbed;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700}
+.hero h1{font-size:clamp(25px,5vw,38px);margin:7px 0}
+.hero p{color:#d4e0f1;margin:0;max-width:620px;line-height:1.5}
+main{max-width:1050px;margin:22px auto;padding:0 16px 40px}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:var(--shadow)}
+.card h2{font-size:17px;margin:0 0 16px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:#5d6c80;font-weight:700}
+input,select{width:100%;border:1px solid #dbe3ee;border-radius:10px;padding:12px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+input:focus,select:focus{outline:2px solid #b9d0ff;border-color:var(--blue)}
+button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:750;cursor:pointer}
+.primary{background:var(--blue);color:#fff}
+.secondary{background:#edf3ff;color:#2456a6}
+.danger{background:#fff0f0;color:#b42318}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.result{background:linear-gradient(145deg,#102544,#1e4778);color:white;border-radius:16px;padding:18px;margin-bottom:14px}
+.result .small{font-size:12px;color:#c5d5ec}
+.amount{font-size:clamp(27px,5vw,36px);font-weight:850;margin:5px 0 15px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#ffffff14;border-radius:11px;padding:11px}
+.stat span{display:block;color:#c5d5ec;font-size:11px}
+.stat strong{display:block;margin-top:4px;font-size:16px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.tile{background:#f5f8fd;border:1px solid var(--line);border-radius:12px;padding:12px}
+.tile span{display:block;color:var(--muted);font-size:11px}
+.tile strong{display:block;margin-top:5px;font-size:17px}
+.history{margin-top:16px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:11px;text-transform:uppercase}
+.empty{text-align:center;color:var(--muted);padding:22px}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 10px}
+.pill{display:inline-block;background:#e8f7f0;color:var(--green);padding:4px 8px;border-radius:30px;font-size:11px;font-weight:700}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}.summary{grid-template-columns:1fr 1fr}.card{padding:16px}header{padding-top:17px}}
 @media(max-width:390px){.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.controls select{min-width:76px;padding:8px}.brand{font-size:18px}}
 </style>
@@ -29,7 +69,13 @@ button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:75
   <div class="brand"><div class="logo">S</div>ShiftPay</div>
   <div class="controls">
    <select id="language" aria-label="Language">
-    <option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="id">Indonesia</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="hi">हिन्दी</option>
+    <option value="en">English</option>
+    <option value="ms">Bahasa Melayu</option>
+    <option value="id">Indonesia</option>
+    <option value="es">Español</option>
+    <option value="fr">Français</option>
+    <option value="pt">Português</option>
+    <option value="hi">हिन्दी</option>
    </select>
    <select id="currency" aria-label="Currency"></select>
   </div>
@@ -40,19 +86,44 @@ button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:75
   <p data-i18n="subhead">Calculate regular pay and overtime, then keep your work records in one place.</p>
  </div>
 </header>
+
 <main>
  <div class="grid">
   <section class="card">
    <h2 data-i18n="calculator">Salary calculator</h2>
    <div class="fields">
-    <div class="field"><label data-i18n="date" for="workDate">WORK DATE</label><input id="workDate" type="date"></div>
-    <div class="field"><label data-i18n="rate" for="hourlyRate">HOURLY RATE</label><input id="hourlyRate" type="number" min="0" step="0.01" value="13"></div>
-    <div class="field"><label data-i18n="start" for="startTime">START TIME</label><input id="startTime" type="time" value="08:00"></div>
-    <div class="field"><label data-i18n="end" for="endTime">END TIME</label><input id="endTime" type="time" value="17:00"></div>
-    <div class="field"><label data-i18n="break" for="breakMins">UNPAID BREAK (MIN)</label><input id="breakMins" type="number" min="0" step="1" value="0"></div>
-    <div class="field"><label data-i18n="regular" for="regularHours">REGULAR HOURS / DAY</label><input id="regularHours" type="number" min="0" step="0.25" value="8"></div>
-    <div class="field"><label data-i18n="ot" for="otMultiplier">OVERTIME MULTIPLIER</label><input id="otMultiplier" type="number" min="1" step="0.1" value="1.5"></div>
-    <div class="field"><label data-i18n="note" for="note">NOTE (OPTIONAL)</label><input id="note" type="text" maxlength="80" placeholder="e.g. Night shift"></div>
+    <div class="field">
+     <label data-i18n="date" for="workDate">WORK DATE</label>
+     <input id="workDate" type="date">
+    </div>
+    <div class="field">
+     <label data-i18n="rate" for="hourlyRate">HOURLY RATE</label>
+     <input id="hourlyRate" type="number" min="0" step="0.01" value="13">
+    </div>
+    <div class="field">
+     <label data-i18n="start" for="startTime">START TIME</label>
+     <input id="startTime" type="time" value="08:00">
+    </div>
+    <div class="field">
+     <label data-i18n="end" for="endTime">END TIME</label>
+     <input id="endTime" type="time" value="17:00">
+    </div>
+    <div class="field">
+     <label data-i18n="break" for="breakMins">UNPAID BREAK (MIN)</label>
+     <input id="breakMins" type="number" min="0" step="1" value="0">
+    </div>
+    <div class="field">
+     <label data-i18n="regular" for="regularHours">REGULAR HOURS / DAY</label>
+     <input id="regularHours" type="number" min="0" step="0.25" value="8">
+    </div>
+    <div class="field">
+     <label data-i18n="ot" for="otMultiplier">OVERTIME MULTIPLIER</label>
+     <input id="otMultiplier" type="number" min="1" step="0.1" value="1.5">
+    </div>
+    <div class="field">
+     <label data-i18n="note" for="note">NOTE (OPTIONAL)</label>
+     <input id="note" type="text" maxlength="80" placeholder="e.g. Night shift">
+    </div>
    </div>
    <div class="actions">
     <button class="primary" id="calculate" data-i18n="calculate">Calculate pay</button>
@@ -61,6 +132,7 @@ button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:75
    </div>
    <p class="hint" data-i18n="disclaimer">Estimate only. Set the regular hours and overtime multiplier according to your contract and local rules.</p>
   </section>
+
   <aside>
    <div class="result">
     <div class="small" data-i18n="estimated">ESTIMATED DAILY PAY</div>
@@ -72,6 +144,7 @@ button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:75
      <div class="stat"><span data-i18n="otPay">Overtime pay</span><strong id="overtimePay">RM 19.50</strong></div>
     </div>
    </div>
+
    <div class="card">
     <h2 data-i18n="monthly">This month's records</h2>
     <div class="summary">
@@ -83,12 +156,43 @@ button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:75
    </div>
   </aside>
  </div>
+
  <section class="card history">
   <h2 data-i18n="history">Work history</h2>
-  <div class="tablewrap"><table><thead><tr><th data-i18n="thDate">Date</th><th data-i18n="thHours">Hours</th><th data-i18n="thOt">OT</th><th data-i18n="thPay">Pay</th><th data-i18n="thAction">Action</th></tr></thead><tbody id="historyBody"><tr><td class="empty" colspan="5">No records yet</td></tr></tbody></table></div>
+  <div class="tablewrap">
+   <table>
+    <thead>
+     <tr>
+      <th data-i18n="thDate">Date</th>
+      <th data-i18n="thHours">Hours</th>
+      <th data-i18n="thOt">OT</th>
+      <th data-i18n="thPay">Pay</th>
+      <th>Notes / Catatan</th>
+      <th data-i18n="thAction">Action</th>
+     </tr>
+    </thead>
+    <tbody id="historyBody">
+     <tr><td class="empty" colspan="6">No records yet</td></tr>
+    </tbody>
+   </table>
+  </div>
  </section>
- <div class="footer">ShiftPay v1.0 · Your data stays on this device · <span class="pill">Offline-ready after first visit</span><br><span data-i18n="footnote">ShiftPay is an estimation tool and is not payroll or legal advice.</span></div>
+
+ <div class="footer">
+  ShiftPay v1.0 · Your data stays on this device ·
+  <span class="pill">Offline-ready after first visit</span>
+  <br>
+  <span data-i18n="footnote">ShiftPay is an estimation tool and is not payroll or legal advice.</span>
+ </div>
 </main>
+
 <script src="app.js"></script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
-</body></html>
+<script>
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ });
+}
+</script>
+</body>
+</html>
