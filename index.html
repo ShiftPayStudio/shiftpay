@@ -18,7 +18,6 @@ html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(ellipse at 80% -10%,#123b70,transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
-
 .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
 .sidebar{position:sticky;top:0;height:100vh;padding:24px 16px;background:#071832;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:25px}
 .brand{padding:5px 12px}
@@ -31,14 +30,12 @@ button{cursor:pointer}
 .premium-mini{margin-top:auto;padding:16px;border:1px solid #80652c;border-radius:16px;background:linear-gradient(145deg,#26375a,#142747 55%,#382c17)}
 .premium-mini p{font-size:11px;line-height:1.5;color:#d4dfed}
 .gold{border:0;border-radius:999px;padding:10px 15px;background:linear-gradient(100deg,#ffe58b,#ffbd28);color:#342200;font-weight:800}
-
 main{padding:27px clamp(15px,3vw,40px) 90px;max-width:1500px;width:100%;margin:auto}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px}
 .top h1{font-size:clamp(22px,3vw,30px);margin:0}
 .top h1 em{font-style:normal;color:#45baff}
 .top p{color:var(--muted);font-size:13px;margin:7px 0}
 .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7ccfff,#2764d8);display:grid;place-items:center}
-
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
 .stat,.panel{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#0d2c55,#081a34);padding:18px;box-shadow:0 16px 38px #0003;min-width:0}
 .stat:nth-child(2){background:linear-gradient(135deg,#07534e,#0b2b45)}
@@ -46,7 +43,6 @@ main{padding:27px clamp(15px,3vw,40px) 90px;max-width:1500px;width:100%;margin:a
 .stat small{color:#c6dcf8}
 .stat strong{display:block;font-size:clamp(19px,2.5vw,28px);margin:12px 0 5px}
 .stat span{font-size:10px;color:#76e8c1}
-
 .two{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(220px,.8fr);gap:15px}
 .panel h2{font-size:15px;margin:0 0 17px}
 .range{display:flex;gap:4px;flex-wrap:wrap;margin:-5px 0 14px}
@@ -59,7 +55,6 @@ main{padding:27px clamp(15px,3vw,40px) 90px;max-width:1500px;width:100%;margin:a
 .ring:before{content:"";position:absolute;inset:11px;border-radius:50%;background:#0b2040}
 .ring b{z-index:1;font-size:28px}
 .goal p{font-size:11px;color:var(--muted)}
-
 .lower{display:grid;grid-template-columns:.9fr 1.1fr;gap:15px;margin-top:15px}
 .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
 .calendar div{padding:8px 1px;border-radius:8px;font-size:11px}
@@ -70,7 +65,6 @@ main{padding:27px clamp(15px,3vw,40px) 90px;max-width:1500px;width:100%;margin:a
 .record small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
 .record b{font-size:12px}
 .pay{margin-left:auto;color:var(--green);font-weight:800;font-size:12px;white-space:nowrap}
-
 .section{margin-top:17px}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .section-head h2{margin:0}
@@ -91,7 +85,6 @@ main{padding:27px clamp(15px,3vw,40px) 90px;max-width:1500px;width:100%;margin:a
 .result strong{display:block;margin-top:7px;font-size:17px}
 .result.total{grid-column:1/-1;background:linear-gradient(120deg,#0a4d82,#0c2e57)}
 .result.total strong{font-size:25px}
-
 table{width:100%;border-collapse:collapse;min-width:500px}
 th,td{text-align:left;padding:11px;border-bottom:1px solid #1b385c;font-size:11px}
 th{color:var(--muted)}
@@ -101,7 +94,6 @@ th{color:var(--muted)}
 .banner p{font-size:11px;color:#c8d5e7;margin:0}
 .benefits{font-size:11px;color:#e5edf8;line-height:2}
 footer{text-align:center;color:#7890af;font-size:10px;padding:25px}
-
 .mobile{display:none}
 .mobile button{flex:1;border:0;background:transparent;color:#b8cbe2;padding:7px 2px;font-size:10px;font-weight:600}
 .mobile button.active{color:#fff;background:#0d4380;border-radius:10px}
@@ -112,84 +104,21 @@ body[data-current-page="history"] main>[data-page]:not([data-page="history"]),
 body[data-current-page="premium"] main>[data-page]:not([data-page="premium"]){display:none!important}
 .page-title{font-size:19px;margin:0 0 5px}
 .page-subtitle{font-size:11px;color:var(--muted);margin:0 0 16px}
-
-/* SMART CLOCK */
-.clock-panel{
-  margin:0 0 17px;
-  padding:20px;
-  border:1px solid #24558a;
-  border-radius:19px;
-  background:linear-gradient(135deg,#102f58,#091b36);
-  box-shadow:0 16px 38px #0003;
-}
-.clock-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin-bottom:16px;
-}
+.clock-panel{margin:0 0 17px;padding:20px;border:1px solid #24558a;border-radius:19px;background:linear-gradient(135deg,#102f58,#091b36);box-shadow:0 16px 38px #0003}
+.clock-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
 .clock-head h2{font-size:17px;margin:0}
-.clock-live{
-  text-align:center;
-  padding:17px;
-  margin-bottom:15px;
-  border:1px solid #28527d;
-  border-radius:15px;
-  background:#071831;
-}
-.clock-live strong{
-  display:block;
-  font-size:clamp(28px,7vw,42px);
-  letter-spacing:1px;
-}
+.clock-live{text-align:center;padding:17px;margin-bottom:15px;border:1px solid #28527d;border-radius:15px;background:#071831}
+.clock-live strong{display:block;font-size:clamp(28px,7vw,42px);letter-spacing:1px}
 .clock-live small{color:var(--muted)}
-.clock-actions,.clock-buttons{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin:12px 0;
-}
-.clock-action{
-  flex:1;
-  min-width:130px;
-  padding:14px 10px;
-  border:0;
-  border-radius:12px;
-  color:white;
-  font-weight:800;
-}
+.clock-actions,.clock-buttons{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.clock-action{flex:1;min-width:130px;padding:14px 10px;border:0;border-radius:12px;color:white;font-weight:800}
 .clock-in{background:linear-gradient(100deg,#08a878,#087c68)}
 .clock-out{background:linear-gradient(100deg,#1688ff,#1456bd)}
-.clock-fields{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:11px;
-  margin-top:15px;
-}
-.clock-fields .field input,
-.clock-fields .field textarea{
-  width:100%;
-  min-width:0;
-  background:#071831;
-  color:white;
-  border:1px solid #23456e;
-  border-radius:10px;
-  padding:12px;
-}
+.clock-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:15px}
+.clock-fields .field input,.clock-fields .field textarea{width:100%;min-width:0;background:#071831;color:white;border:1px solid #23456e;border-radius:10px;padding:12px}
 .clock-fields .full{grid-column:1/-1}
-.clock-status{
-  color:#83d9bd;
-  font-size:11px;
-  min-height:16px;
-  margin-top:10px;
-}
-@media(max-width:480px){
-  .clock-panel{padding:14px}
-  .clock-fields{grid-template-columns:1fr}
-  .clock-fields .full{grid-column:auto}
-}
-
+.clock-status{color:#83d9bd;font-size:11px;min-height:16px;margin-top:10px}
+@media(max-width:480px){.clock-panel{padding:14px}.clock-fields{grid-template-columns:1fr}.clock-fields .full{grid-column:auto}}
 @media(max-width:850px){
 .app{display:block}
 .sidebar{display:none}
@@ -214,21 +143,18 @@ main{padding:18px 13px 90px}
 
 <body>
 <div class="app">
-
 <aside class="sidebar">
   <div class="brand">
     <div class="logo">S</div>
     <h2>ShiftPay</h2>
     <small>WORK SMART · EARN MORE</small>
   </div>
-
   <nav class="nav" aria-label="Main navigation">
     <button type="button" class="active" data-tab="home">⌂ &nbsp; Home</button>
     <button type="button" data-tab="calculator">▦ &nbsp; Calculator</button>
     <button type="button" data-tab="history">▤ &nbsp; History</button>
     <button type="button" data-tab="premium">♛ &nbsp; Premium</button>
   </nav>
-
   <div class="premium-mini">
     <b style="color:#ffd45c">♛ Go Premium</b>
     <p>Unlock PDF reports, advanced tools and more for RM9.90/month.</p>
@@ -237,7 +163,6 @@ main{padding:18px 13px 90px}
 </aside>
 
 <main id="dashboard">
-
 <header class="top" data-page="home">
   <div>
     <h1>Welcome to <em>ShiftPay</em></h1>
@@ -247,293 +172,114 @@ main{padding:18px 13px 90px}
 </header>
 
 <div class="stats" data-page="home">
-  <article class="stat">
-    <small>▣ &nbsp; Today's Pay</small>
-    <strong id="dashTodayPay">RM0.00</strong>
-    <span>Based on saved records</span>
-  </article>
-
-  <article class="stat">
-    <small>↗ &nbsp; This Week</small>
-    <strong id="dashWeekPay">RM0.00</strong>
-    <span>Weekly earnings</span>
-  </article>
-
-  <article class="stat">
-    <small>▰ &nbsp; This Month</small>
-    <strong id="dashMonthPay">RM0.00</strong>
-    <span>Monthly earnings</span>
-  </article>
+  <article class="stat"><small>▣ &nbsp; Today's Pay</small><strong id="dashTodayPay">RM0.00</strong><span>Based on saved records</span></article>
+  <article class="stat"><small>↗ &nbsp; This Week</small><strong id="dashWeekPay">RM0.00</strong><span>Weekly earnings</span></article>
+  <article class="stat"><small>▰ &nbsp; This Month</small><strong id="dashMonthPay">RM0.00</strong><span>Monthly earnings</span></article>
 </div>
 
-<!-- SMART CLOCK HOME PANEL -->
 <section class="clock-panel" id="smartClock" data-page="home">
-  <div class="clock-head">
-    <h2>⏱ ShiftPay Smart Clock</h2>
-    <span style="font-size:10px;color:#83d9bd">SHIFT TRACKER</span>
-  </div>
-
-  <div class="clock-live">
-    <strong id="clockLiveTime">--:--:--</strong>
-    <small id="clockLiveDate">Loading date...</small>
-  </div>
-
+  <div class="clock-head"><h2>⏱ ShiftPay Smart Clock</h2><span style="font-size:10px;color:#83d9bd">SHIFT TRACKER</span></div>
+  <div class="clock-live"><strong id="clockLiveTime">--:--:--</strong><small id="clockLiveDate">Loading date...</small></div>
   <div class="clock-actions">
-    <button type="button" class="clock-action clock-in" id="clockInNow">
-      ▶ Clock In Now
-    </button>
-    <button type="button" class="clock-action clock-out" id="clockOutNow">
-      ■ Clock Out Now
-    </button>
+    <button type="button" class="clock-action clock-in" id="clockInNow">▶ Clock In Now</button>
+    <button type="button" class="clock-action clock-out" id="clockOutNow">■ Clock Out Now</button>
   </div>
-
   <div class="clock-fields">
-    <div class="field">
-      <label for="clockWorkDate">WORK DATE</label>
-      <input type="date" id="clockWorkDate">
-    </div>
-
-    <div class="field">
-      <label for="clockStartTime">CLOCK IN TIME (EDITABLE)</label>
-      <input type="time" id="clockStartTime">
-    </div>
-
-    <div class="field">
-      <label for="clockEndTime">CLOCK OUT TIME (EDITABLE)</label>
-      <input type="time" id="clockEndTime">
-    </div>
-
-    <div class="field full">
-      <label for="clockNote">SHIFT NOTE</label>
-      <textarea id="clockNote" rows="2" placeholder="Add a note for this shift..."></textarea>
-    </div>
+    <div class="field"><label for="clockWorkDate">WORK DATE</label><input type="date" id="clockWorkDate"></div>
+    <div class="field"><label for="clockStartTime">CLOCK IN TIME (EDITABLE)</label><input type="time" id="clockStartTime"></div>
+    <div class="field"><label for="clockEndTime">CLOCK OUT TIME (EDITABLE)</label><input type="time" id="clockEndTime"></div>
+    <div class="field full"><label for="clockNote">SHIFT NOTE</label><textarea id="clockNote" rows="2" placeholder="Add a note for this shift..."></textarea></div>
   </div>
-
-  <div class="clock-status" id="clockStatus" aria-live="polite">
-    No clock-in recorded yet.
-  </div>
-
+  <div class="clock-status" id="clockStatus" aria-live="polite">No clock-in recorded yet.</div>
   <div class="clock-buttons">
-    <button type="button" class="primary" id="clockUseInCalculator">
-      Use Times in Calculator →
-    </button>
-    <button type="button" class="secondary" id="clockClear">
-      Clear Clock
-    </button>
+    <button type="button" class="primary" id="clockUseInCalculator">Use Times in Calculator →</button>
+    <button type="button" class="secondary" id="clockClear">Clear Clock</button>
   </div>
 </section>
 
 <section class="two" id="analytics" data-page="history">
   <article class="panel">
     <h2>▥ &nbsp; Income Overview</h2>
-    <div class="range">
-      <button class="active">7 Days</button>
-      <button>30 Days</button>
-      <button>3 Months</button>
-      <button>1 Year</button>
-    </div>
+    <div class="range"><button class="active">7 Days</button><button>30 Days</button><button>3 Months</button><button>1 Year</button></div>
     <div class="chart">
       <svg viewBox="0 0 700 190" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stop-color="#1688ff" stop-opacity=".5"/>
-            <stop offset="1" stop-color="#1688ff" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
+        <defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1688ff" stop-opacity=".5"/><stop offset="1" stop-color="#1688ff" stop-opacity="0"/></linearGradient></defs>
         <path d="M0 160 Q70 145 130 125 T260 105 T390 130 T520 65 T700 40 L700 190 L0 190Z" fill="url(#fill)"/>
         <path d="M0 160 Q70 145 130 125 T260 105 T390 130 T520 65 T700 40" fill="none" stroke="#27aaff" stroke-width="4"/>
       </svg>
     </div>
     <p style="color:var(--muted);font-size:10px">Visual preview. Analytics will be linked to saved records in a later update.</p>
   </article>
-
-  <article class="panel goal">
-    <h2>◎ &nbsp; Monthly Goal</h2>
-    <div class="ring"><b>—</b></div>
-    <p>Set a monthly income target to track progress.</p>
-  </article>
+  <article class="panel goal"><h2>◎ &nbsp; Monthly Goal</h2><div class="ring"><b>—</b></div><p>Set a monthly income target to track progress.</p></article>
 </section>
 
 <section class="lower" data-page="history">
   <article class="panel">
     <h2>▦ &nbsp; Work Calendar · Dec 2026</h2>
     <div class="calendar">
-      <div class="muted">SUN</div>
-      <div class="muted">MON</div>
-      <div class="muted">TUE</div>
-      <div class="muted">WED</div>
-      <div class="muted">THU</div>
-      <div class="muted">FRI</div>
-      <div class="muted">SAT</div>
-      <div></div><div></div>
-      <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div>
+      <div class="muted">SUN</div><div class="muted">MON</div><div class="muted">TUE</div><div class="muted">WED</div><div class="muted">THU</div><div class="muted">FRI</div><div class="muted">SAT</div>
+      <div></div><div></div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div>
       <div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div>
       <div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div>
       <div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div>
       <div>27</div><div>28</div><div>29</div><div>30</div><div>31</div>
     </div>
   </article>
-
   <article class="panel">
     <h2>▤ &nbsp; Recent Records</h2>
-    <div id="dashboardRecent">
-      <div class="record">
-        <div class="date">—</div>
-        <div>
-          <b>No saved records yet</b>
-          <small>Saved shifts will appear here</small>
-        </div>
-      </div>
-    </div>
+    <div id="dashboardRecent"><div class="record"><div class="date">—</div><div><b>No saved records yet</b><small>Saved shifts will appear here</small></div></div></div>
   </article>
 </section>
 
 <section class="section" id="calculatorCard" data-page="calculator">
-  <div class="section-head">
-    <div>
-      <h2>Salary Calculator</h2>
-      <p>Calculate daily pay and overtime.</p>
-    </div>
-  </div>
-
+  <div class="section-head"><div><h2>Salary Calculator</h2><p>Calculate daily pay and overtime.</p></div></div>
   <div class="calc">
     <article class="panel">
       <div class="fields">
-
-        <div class="field">
-          <label for="workDate">WORK DATE</label>
-          <input id="workDate" type="date">
-        </div>
-
-        <div class="field">
-          <label for="hourlyRate">HOURLY RATE</label>
-          <input id="hourlyRate" type="number" step=".01" min="0" placeholder="13.00">
-        </div>
-
-        <div class="field">
-          <label for="startTime">START TIME</label>
-          <input id="startTime" type="time">
-        </div>
-
-        <div class="field">
-          <label for="endTime">END TIME</label>
-          <input id="endTime" type="time">
-        </div>
-
-        <div class="field">
-          <label for="breakHours">UNPAID BREAK (HOURS)</label>
-          <input id="breakHours" type="number" min="0" step="0.25" value="0">
-        </div>
-
-        <div class="field">
-          <label for="regularHours">REGULAR HOURS / DAY</label>
-          <input id="regularHours" type="number" min="0" step=".25" value="8">
-        </div>
-
-        <div class="field">
-          <label for="otMultiplier">OVERTIME MULTIPLIER</label>
-          <input id="otMultiplier" type="number" min="1" step=".1" value="1.5">
-        </div>
-
-        <div class="field full">
-          <label for="note">NOTE (OPTIONAL)</label>
-          <textarea id="note" rows="2" placeholder="Add a note for this shift..."></textarea>
-        </div>
-
+        <div class="field"><label for="workDate">WORK DATE</label><input id="workDate" type="date"></div>
+        <div class="field"><label for="hourlyRate">HOURLY RATE</label><input id="hourlyRate" type="number" step=".01" min="0" placeholder="13.00"></div>
+        <div class="field"><label for="startTime">START TIME</label><input id="startTime" type="time"></div>
+        <div class="field"><label for="endTime">END TIME</label><input id="endTime" type="time"></div>
+        <div class="field"><label for="breakHours">UNPAID BREAK (HOURS)</label><input id="breakHours" type="number" min="0" step="0.25" value="0"></div>
+        <div class="field"><label for="regularHours">REGULAR HOURS / DAY</label><input id="regularHours" type="number" min="0" step=".25" value="8"></div>
+        <div class="field"><label for="otMultiplier">OVERTIME MULTIPLIER</label><input id="otMultiplier" type="number" min="1" step=".1" value="1.5"></div>
+        <div class="field full"><label for="note">NOTE (OPTIONAL)</label><textarea id="note" rows="2" placeholder="Add a note for this shift..."></textarea></div>
       </div>
-
       <div class="actions">
         <button class="primary" id="calculate" type="button">Calculate Pay</button>
         <button class="secondary" id="save" type="button">Save Record</button>
         <button class="secondary" id="reset" type="button">Reset</button>
       </div>
     </article>
-
     <article class="panel">
       <h2>Pay Breakdown</h2>
       <div class="results">
-
-        <div class="result total">
-          <small>Estimated Daily Pay</small>
-          <strong id="totalPay">RM0.00</strong>
-        </div>
-
-        <div class="result">
-          <small>Hours Worked</small>
-          <strong id="hoursWorked">0.00 h</strong>
-        </div>
-
-        <div class="result">
-          <small>Regular Pay</small>
-          <strong id="regularPay">RM0.00</strong>
-        </div>
-
-        <div class="result">
-          <small>Overtime Hours</small>
-          <strong id="overtimeHours">0.00 h</strong>
-        </div>
-
-        <div class="result">
-          <small>Overtime Pay</small>
-          <strong id="overtimePay">RM0.00</strong>
-        </div>
-
+        <div class="result total"><small>Estimated Daily Pay</small><strong id="totalPay">RM0.00</strong></div>
+        <div class="result"><small>Hours Worked</small><strong id="hoursWorked">0.00 h</strong></div>
+        <div class="result"><small>Regular Pay</small><strong id="regularPay">RM0.00</strong></div>
+        <div class="result"><small>Overtime Hours</small><strong id="overtimeHours">0.00 h</strong></div>
+        <div class="result"><small>Overtime Pay</small><strong id="overtimePay">RM0.00</strong></div>
       </div>
-
-      <p style="font-size:10px;line-height:1.6;color:var(--muted)">
-        Estimate only. Use the regular hours and overtime multiplier from your employment terms.
-      </p>
+      <p style="font-size:10px;line-height:1.6;color:var(--muted)">Estimate only. Use the regular hours and overtime multiplier from your employment terms.</p>
     </article>
   </div>
 </section>
 
 <section class="section panel" id="monthlyCard" data-page="history">
-  <div class="section-head">
-    <div>
-      <h2>Monthly Summary</h2>
-      <p>Totals from your saved work records.</p>
-    </div>
-  </div>
-
+  <div class="section-head"><div><h2>Monthly Summary</h2><p>Totals from your saved work records.</p></div></div>
   <div class="stats" style="margin:0">
-    <div class="result">
-      <small>Work Days</small>
-      <strong id="monthDays">0</strong>
-    </div>
-    <div class="result">
-      <small>Total Hours</small>
-      <strong id="monthHours">0.00 h</strong>
-    </div>
-    <div class="result">
-      <small>Total Pay</small>
-      <strong id="monthPay">RM0.00</strong>
-    </div>
+    <div class="result"><small>Work Days</small><strong id="monthDays">0</strong></div>
+    <div class="result"><small>Total Hours</small><strong id="monthHours">0.00 h</strong></div>
+    <div class="result"><small>Total Pay</small><strong id="monthPay">RM0.00</strong></div>
   </div>
-
-  <div class="actions">
-    <button class="secondary" id="export" type="button">Export Records</button>
-  </div>
+  <div class="actions"><button class="secondary" id="export" type="button">Export Records</button></div>
 </section>
 
 <section class="section panel" id="historySection" data-page="history">
-  <div class="section-head">
-    <div>
-      <h2>Work History</h2>
-      <p>Review your saved shifts.</p>
-    </div>
-  </div>
-
+  <div class="section-head"><div><h2>Work History</h2><p>Review your saved shifts.</p></div></div>
   <div class="table-wrap">
     <table>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Hours</th>
-          <th>Pay</th>
-          <th>Note</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
+      <thead><tr><th>Date</th><th>Hours</th><th>Pay</th><th>Note</th><th>Actions</th></tr></thead>
       <tbody id="historyBody"></tbody>
     </table>
   </div>
@@ -543,64 +289,28 @@ main{padding:18px 13px 90px}
   <div>
     <h2>♛ ShiftPay Premium</h2>
     <p>Unlock advanced analytics, PDF reports and more tools.</p>
-    <div id="premiumStatus" style="font-size:11px;color:#ffe39a;margin-top:8px">
-      Check your Premium status below.
-    </div>
+    <div id="premiumStatus" style="font-size:11px;color:#ffe39a;margin-top:8px">Check your Premium status below.</div>
   </div>
-
-  <div class="benefits">
-    ∞ Unlimited records<br>
-    ▤ PDF reports<br>
-    ▥ Advanced analytics<br>
-    ◇ Ad-free experience
-  </div>
-
-  <button class="gold" onclick="document.getElementById('premiumAccountPanel').scrollIntoView({behavior:'smooth'})">
-    Upgrade Now →
-  </button>
+  <div class="benefits">∞ Unlimited records<br>▤ PDF reports<br>▥ Advanced analytics<br>◇ Ad-free experience</div>
+  <button class="gold" onclick="document.getElementById('premiumAccountPanel').scrollIntoView({behavior:'smooth'})">Upgrade Now →</button>
 </section>
 
 <section class="section panel" id="premiumAccountPanel" data-page="premium">
-  <div class="section-head">
-    <div>
-      <h2>Premium Account</h2>
-      <p>Sign in or create your ShiftPay account.</p>
-    </div>
-  </div>
-
-  <div id="premiumFeatureList" style="color:var(--muted);font-size:12px;margin-bottom:14px">
-    Premium includes advanced tools and reports.
-  </div>
-
+  <div class="section-head"><div><h2>Premium Account</h2><p>Sign in or create your ShiftPay account.</p></div></div>
+  <div id="premiumFeatureList" style="color:var(--muted);font-size:12px;margin-bottom:14px">Premium includes advanced tools and reports.</div>
   <div class="fields">
-    <div class="field">
-      <label for="premiumEmail">EMAIL</label>
-      <input id="premiumEmail" type="email" placeholder="you@example.com">
-    </div>
-
-    <div class="field">
-      <label for="premiumPassword">PASSWORD</label>
-      <input id="premiumPassword" type="password" placeholder="Password">
-    </div>
+    <div class="field"><label for="premiumEmail">EMAIL</label><input id="premiumEmail" type="email" placeholder="you@example.com"></div>
+    <div class="field"><label for="premiumPassword">PASSWORD</label><input id="premiumPassword" type="password" placeholder="Password"></div>
   </div>
-
   <div class="actions">
     <button class="primary" id="premiumSignup" type="button">Create Account</button>
     <button class="secondary" id="premiumLogin" type="button">Login</button>
     <button class="secondary" id="premiumLogout" type="button">Logout</button>
   </div>
-
   <div id="premiumPayment" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
-    <div class="field">
-      <label for="premiumReference">PAYMENT REFERENCE</label>
-      <input id="premiumReference" type="text" placeholder="Payment reference">
-    </div>
-
-    <div class="actions">
-      <button class="gold" id="premiumSubmit" type="button">Submit Payment Reference</button>
-    </div>
+    <div class="field"><label for="premiumReference">PAYMENT REFERENCE</label><input id="premiumReference" type="text" placeholder="Payment reference"></div>
+    <div class="actions"><button class="gold" id="premiumSubmit" type="button">Submit Payment Reference</button></div>
   </div>
-
   <div id="premiumFeatures" hidden></div>
   <div id="premiumMonth" hidden></div>
   <div id="budgetAmount" hidden></div>
@@ -612,10 +322,7 @@ main{padding:18px 13px 90px}
   <div id="premiumOutput" hidden></div>
 </section>
 
-<footer data-page="home">
-  © 2026 ShiftPay · Work smart. Earn more. · Estimated calculations only.
-</footer>
-
+<footer data-page="home">© 2026 ShiftPay · Work smart. Earn more. · Estimated calculations only.</footer>
 </main>
 </div>
 
@@ -627,39 +334,33 @@ main{padding:18px 13px 90px}
 </nav>
 
 <script src="premium.js"></script>
+<script src="approval.js"></script>
 <script src="app.js"></script>
 <script src="smart-clock.js"></script>
 
 <script>
 document.querySelectorAll('.range button').forEach(b =>
   b.addEventListener('click',() => {
-    document.querySelectorAll('.range button').forEach(x =>
-      x.classList.remove('active')
-    );
+    document.querySelectorAll('.range button').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
   })
 );
 
-// Compact four-page navigation.
-// Existing calculator, history and Premium IDs stay unchanged.
 (function(){
   const pages = ['home','calculator','history','premium'];
 
   function showPage(page){
     if(!pages.includes(page)) page='home';
-
     document.body.dataset.currentPage=page;
 
     document.querySelectorAll('[data-page]').forEach(el => {
       const visible = el.dataset.page === page;
-
       el.classList.toggle('page-hidden',!visible);
       el.setAttribute('aria-hidden',visible?'false':'true');
     });
 
     document.querySelectorAll('[data-tab]').forEach(btn => {
       const active = btn.dataset.tab === page;
-
       btn.classList.toggle('active',active);
       btn.setAttribute('aria-current',active?'page':'false');
     });
@@ -668,11 +369,9 @@ document.querySelectorAll('.range button').forEach(b =>
   }
 
   window.shiftPayShowPage=showPage;
-
   document.querySelectorAll('[data-tab]').forEach(btn =>
     btn.addEventListener('click',() => showPage(btn.dataset.tab))
   );
-
   showPage('home');
 })();
 
@@ -685,6 +384,5 @@ if('serviceWorker' in navigator){
   );
 }
 </script>
-
 </body>
 </html>
