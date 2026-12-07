@@ -113,6 +113,83 @@ body[data-current-page="premium"] main>[data-page]:not([data-page="premium"]){di
 .page-title{font-size:19px;margin:0 0 5px}
 .page-subtitle{font-size:11px;color:var(--muted);margin:0 0 16px}
 
+/* SMART CLOCK */
+.clock-panel{
+  margin:0 0 17px;
+  padding:20px;
+  border:1px solid #24558a;
+  border-radius:19px;
+  background:linear-gradient(135deg,#102f58,#091b36);
+  box-shadow:0 16px 38px #0003;
+}
+.clock-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:16px;
+}
+.clock-head h2{font-size:17px;margin:0}
+.clock-live{
+  text-align:center;
+  padding:17px;
+  margin-bottom:15px;
+  border:1px solid #28527d;
+  border-radius:15px;
+  background:#071831;
+}
+.clock-live strong{
+  display:block;
+  font-size:clamp(28px,7vw,42px);
+  letter-spacing:1px;
+}
+.clock-live small{color:var(--muted)}
+.clock-actions,.clock-buttons{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:12px 0;
+}
+.clock-action{
+  flex:1;
+  min-width:130px;
+  padding:14px 10px;
+  border:0;
+  border-radius:12px;
+  color:white;
+  font-weight:800;
+}
+.clock-in{background:linear-gradient(100deg,#08a878,#087c68)}
+.clock-out{background:linear-gradient(100deg,#1688ff,#1456bd)}
+.clock-fields{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+  margin-top:15px;
+}
+.clock-fields .field input,
+.clock-fields .field textarea{
+  width:100%;
+  min-width:0;
+  background:#071831;
+  color:white;
+  border:1px solid #23456e;
+  border-radius:10px;
+  padding:12px;
+}
+.clock-fields .full{grid-column:1/-1}
+.clock-status{
+  color:#83d9bd;
+  font-size:11px;
+  min-height:16px;
+  margin-top:10px;
+}
+@media(max-width:480px){
+  .clock-panel{padding:14px}
+  .clock-fields{grid-template-columns:1fr}
+  .clock-fields .full{grid-column:auto}
+}
+
 @media(max-width:850px){
 .app{display:block}
 .sidebar{display:none}
@@ -188,6 +265,63 @@ main{padding:18px 13px 90px}
     <span>Monthly earnings</span>
   </article>
 </div>
+
+<!-- SMART CLOCK HOME PANEL -->
+<section class="clock-panel" id="smartClock" data-page="home">
+  <div class="clock-head">
+    <h2>⏱ ShiftPay Smart Clock</h2>
+    <span style="font-size:10px;color:#83d9bd">SHIFT TRACKER</span>
+  </div>
+
+  <div class="clock-live">
+    <strong id="clockLiveTime">--:--:--</strong>
+    <small id="clockLiveDate">Loading date...</small>
+  </div>
+
+  <div class="clock-actions">
+    <button type="button" class="clock-action clock-in" id="clockInNow">
+      ▶ Clock In Now
+    </button>
+    <button type="button" class="clock-action clock-out" id="clockOutNow">
+      ■ Clock Out Now
+    </button>
+  </div>
+
+  <div class="clock-fields">
+    <div class="field">
+      <label for="clockWorkDate">WORK DATE</label>
+      <input type="date" id="clockWorkDate">
+    </div>
+
+    <div class="field">
+      <label for="clockStartTime">CLOCK IN TIME (EDITABLE)</label>
+      <input type="time" id="clockStartTime">
+    </div>
+
+    <div class="field">
+      <label for="clockEndTime">CLOCK OUT TIME (EDITABLE)</label>
+      <input type="time" id="clockEndTime">
+    </div>
+
+    <div class="field full">
+      <label for="clockNote">SHIFT NOTE</label>
+      <textarea id="clockNote" rows="2" placeholder="Add a note for this shift..."></textarea>
+    </div>
+  </div>
+
+  <div class="clock-status" id="clockStatus" aria-live="polite">
+    No clock-in recorded yet.
+  </div>
+
+  <div class="clock-buttons">
+    <button type="button" class="primary" id="clockUseInCalculator">
+      Use Times in Calculator →
+    </button>
+    <button type="button" class="secondary" id="clockClear">
+      Clear Clock
+    </button>
+  </div>
+</section>
 
 <section class="two" id="analytics" data-page="history">
   <article class="panel">
@@ -286,7 +420,6 @@ main{padding:18px 13px 90px}
           <input id="endTime" type="time">
         </div>
 
-        <!-- FIXED: break is entered in HOURS, not minutes -->
         <div class="field">
           <label for="breakHours">UNPAID BREAK (HOURS)</label>
           <input id="breakHours" type="number" min="0" step="0.25" value="0">
@@ -495,6 +628,7 @@ main{padding:18px 13px 90px}
 
 <script src="premium.js"></script>
 <script src="app.js"></script>
+<script src="smart-clock.js"></script>
 
 <script>
 document.querySelectorAll('.range button').forEach(b =>
