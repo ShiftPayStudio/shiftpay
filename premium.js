@@ -1,43 +1,19 @@
-
-/* ShiftPay Premium - Stripe Sandbox subscriptions */
+/* ShiftPay Premium - Stripe Sandbox */
 (() => {
   'use strict';
 
   const SUPABASE_URL = 'https://sfiovkercsdxvbwpnbup.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_GW1XLknDWIiOal2kbSHdbA_QJ8l9sWn';
-
-  const CHECKOUT_FUNCTION =
-    `${SUPABASE_URL}/functions/v1/create-checkout-test`;
+  const CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/create-checkout-test`;
 
   const MONTHLY_PRICE = 'price_1UjwNEFpTAZkOm89vnSERD8e';
   const YEARLY_PRICE = 'price_1UjwMCFpTAZkOm896TuFkXgl';
 
   const $ = id => document.getElementById(id);
 
-  const required = [
-    'premiumStatus', 'premiumSignup', 'premiumLogin',
-    'premiumLogout', 'premiumPayment', 'premiumFeatures',
-    'premiumMonth', 'premiumBudget', 'premiumSummary',
-    'premiumCalendar', 'premiumOT', 'premiumPDF',
-    'premiumEmail', 'premiumPassword', 'premiumOutput'
-  ];
-
-  if (!required.every(id => $(id))) {
-    console.error('ShiftPay Premium: required HTML elements are missing.');
-    return;
-  }
-
-  if (!window.supabase ||
-      typeof window.supabase.createClient !== 'function') {
-    $('premiumStatus').textContent =
-      'Connection unavailable. Please refresh the page.';
-    return;
-  }
-
-  const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+  const db = window.supabase?.createClient
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
 
   let user = null;
   let session = null;
@@ -46,60 +22,62 @@
 
   function records() {
     try {
-      const data = JSON.parse(
-        localStorage.getItem('shiftpay_records') || '[]'
-      );
+      const data = JSON.parse(localStorage.getItem('shiftpay_records') || '[]');
       return Array.isArray(data) ? data : [];
     } catch (_) {
       return [];
     }
   }
 
-  function monthValue() {
+  function selectedMonth() {
     return $('premiumMonthInput')?.value ||
       new Date().toISOString().slice(0, 7);
   }
 
-  function monthlyRecords() {
-    return records().filter(record =>
-      String(record.date || '').startsWith(monthValue())
+  function monthRecords() {
+    return records().filter(r =>
+      String(r.date || '').startsWith(selectedMonth())
     );
   }
 
-  function sum(rows, key) {
-    return rows.reduce(
-      (total, row) => total + (Number(row[key]) || 0), 0
-    );
+  function sum(rows, field) {
+    return rows.reduce((total, r) =>
+      total + (Number(r[field]) || 0), 0);
   }
 
-  function money(value) {
-    return new Intl.NumberFormat('en-MY', {
-      style: 'currency',
-      currency: 'MYR'
-    }).format(Number(value) || 0);
+  function money(amount, currency = 'MYR') {
+    try {
+      return new Intl.NumberFormat('en-MY', {
+        style: 'currency',
+        currency
+      }).format(Number(amount) || 0);
+    } catch (_) {
+      return `${currency} ${(Number(amount) || 0).toFixed(2)}`;
+    }
   }
 
   function safe(value) {
-    return String(value ?? '').replace(/[&<>"']/g, char => ({
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
       '&': '&amp;',
       '<': '&lt;',
       '>': '&gt;',
       '"': '&quot;',
       "'": '&#39;'
-    })[char]);
+    })[c]);
   }
 
-  function output(html) {
+  function showOutput(html) {
     $('premiumOutput').hidden = false;
     $('premiumOutput').innerHTML = html;
   }
 
-  function setupInterface() {
+  function buildPremiumInterface() {
+    // Replace the old manual TNG payment reference form.
     $('premiumPayment').innerHTML = `
       <div style="margin-bottom:12px">
         <b>Choose your Premium plan</b>
         <p style="font-size:12px;color:var(--muted)">
-          Sandbox testing only. No real payment will be charged.
+          Stripe Sandbox testing. No real payment will be charged.
         </p>
       </div>
       <div class="actions">
@@ -112,14 +90,16 @@
       </div>
     `;
 
-    $('premiumFeatures').hidden = false;
+    // Build Premium tools using the existing HTML container.
     $('premiumFeatures').innerHTML = `
       <div style="margin-top:18px">
-        <b>Premium tools</b>
-        <div class="field" style="margin-top:12px">
+        <h3 style="font-size:15px">Premium tools</h3>
+
+        <div class="field">
           <label for="premiumMonthInput">SELECT MONTH</label>
           <input id="premiumMonthInput" type="month">
         </div>
+
         <div class="actions">
           <button class="secondary" id="premiumSummaryBtn" type="button">
             Monthly Salary Summary
@@ -137,7 +117,8 @@
             Salary Report PDF
           </button>
         </div>
-        <div class="field" style="margin-top:12px">
+
+        <div class="field" style="margin-top:14px">
           <label for="premiumBudgetInput">MONTHLY BUDGET (RM)</label>
           <input id="premiumBudgetInput" type="number"
             min="0" step="0.01" placeholder="Example: 3000">
@@ -145,40 +126,52 @@
       </div>
     `;
 
-    $('premiumOutput').hidden = false;
-    $('premiumOutput').style.marginTop = '16px';
-
-    $('premiumMonth').hidden = true;
-    $('premiumBudget').hidden = true;
-    $('premiumSummary').hidden = true;
-    $('premiumCalendar').hidden = true;
-    $('premiumOT').hidden = true;
-    $('premiumPDF').hidden = true;
-
     $('premiumMonthInput').value =
       new Date().toISOString().slice(0, 7);
+
+    // Hide old empty feature placeholders; keep the actual output.
+    ['premiumMonth', 'premiumSummary', 'premiumCalendar',
+     'premiumOT', 'premiumBudget', 'premiumPDF'].forEach(id => {
+      if ($(id)) $(id).hidden = true;
+    });
+
+    $('premiumOutput').style.marginTop = '14px';
+
+    // Connect buttons only after creating them.
+    $('premiumMonthly').onclick = () => startCheckout(MONTHLY_PRICE);
+    $('premiumYearly').onclick = () => startCheckout(YEARLY_PRICE);
+
+    $('premiumSummaryBtn').onclick = monthlySummary;
+    $('premiumCalendarBtn').onclick = workCalendar;
+    $('premiumOTBtn').onclick = advancedOT;
+    $('premiumBudgetBtn').onclick = salaryBudget;
+    $('premiumPDFBtn').onclick = salaryPDF;
   }
 
   function showState() {
     $('premiumSignup').hidden = !!user;
     $('premiumLogin').hidden = !!user;
     $('premiumLogout').hidden = !user;
+
     $('premiumPayment').hidden = !user || premium;
     $('premiumFeatures').hidden = !premium;
+
+    $('premiumFeatureList').textContent = premium
+      ? 'Premium active. Your advanced tools are unlocked.'
+      : 'Premium includes advanced tools and reports.';
   }
 
-  function updateCalculatorFlag() {
+  function updateCalculator() {
     window.shiftPayPremiumActive = premium;
     window.dispatchEvent(new Event('shiftpay-premium-state'));
   }
 
-  async function refresh() {
-    if (checking) return;
+  async function refreshStatus() {
+    if (!db || checking) return;
     checking = true;
 
     try {
       const result = await db.auth.getSession();
-
       if (result.error) throw result.error;
 
       session = result.data.session || null;
@@ -186,7 +179,7 @@
       premium = false;
 
       if (user) {
-        const [oldResult, stripeResult] = await Promise.all([
+        const [oldSub, stripeSub] = await Promise.all([
           db.from('subscriptions')
             .select('status,expires_at')
             .eq('user_id', user.id)
@@ -196,12 +189,12 @@
             .select('status,current_period_end')
             .eq('user_id', user.id)
             .order('current_period_end', { ascending: false })
-            .limit(1)
+            .limit(10)
         ]);
 
-        // Keep existing manually activated Premium access.
-        if (!oldResult.error && oldResult.data) {
-          const old = oldResult.data;
+        // Preserve existing manually activated Premium access.
+        if (!oldSub.error && oldSub.data) {
+          const old = oldSub.data;
 
           if (
             old.status === 'active' &&
@@ -212,14 +205,15 @@
           }
         }
 
-        // Check Stripe subscription updated by the webhook.
-        if (!stripeResult.error &&
-            Array.isArray(stripeResult.data)) {
-          premium = premium || stripeResult.data.some(item =>
+        // Stripe Sandbox subscription access.
+        if (!stripeSub.error && Array.isArray(stripeSub.data)) {
+          const stripeActive = stripeSub.data.some(item =>
             ['active', 'trialing'].includes(item.status) &&
             item.current_period_end &&
             new Date(item.current_period_end).getTime() > Date.now()
           );
+
+          premium = premium || stripeActive;
         }
       }
 
@@ -228,17 +222,17 @@
           'Free plan · Create an account or log in to upgrade.';
       } else if (premium) {
         $('premiumStatus').textContent =
-          'Premium active · All five Premium tools are unlocked.';
+          'Premium active · All Premium tools are unlocked.';
       } else {
         $('premiumStatus').textContent =
           'Logged in · Choose a Premium subscription below.';
       }
 
       showState();
-      updateCalculatorFlag();
+      updateCalculator();
 
     } catch (error) {
-      console.error('Premium status error:', error);
+      console.error('Premium status:', error);
       $('premiumStatus').textContent =
         'Unable to check Premium status. Please refresh.';
     } finally {
@@ -246,7 +240,10 @@
     }
   }
 
+  // Create account.
   $('premiumSignup').onclick = async () => {
+    if (!db) return alert('Supabase connection unavailable.');
+
     const email = $('premiumEmail').value.trim();
     const password = $('premiumPassword').value;
 
@@ -258,11 +255,14 @@
 
     if (error) return alert(error.message);
 
-    alert('Account request submitted. Check your email if confirmation is required, then log in.');
-    await refresh();
+    alert('Account request submitted. Check your email if confirmation is required.');
+    await refreshStatus();
   };
 
+  // Login.
   $('premiumLogin').onclick = async () => {
+    if (!db) return alert('Supabase connection unavailable.');
+
     const email = $('premiumEmail').value.trim();
     const password = $('premiumPassword').value;
 
@@ -277,18 +277,22 @@
 
     if (error) return alert(error.message);
 
-    await refresh();
+    await refreshStatus();
   };
 
+  // Logout.
   $('premiumLogout').onclick = async () => {
+    if (!db) return;
+
     const { error } = await db.auth.signOut();
 
     if (error) return alert(error.message);
 
-    output('');
-    await refresh();
+    showOutput('');
+    await refreshStatus();
   };
 
+  // Stripe Sandbox checkout.
   async function startCheckout(priceId) {
     if (!user || !session?.access_token) {
       return alert('Please log in first.');
@@ -303,15 +307,13 @@
       $('premiumYearly')
     ];
 
-    buttons.forEach(button => {
-      if (button) button.disabled = true;
-    });
+    buttons.forEach(b => b.disabled = true);
 
     $('premiumStatus').textContent =
       'Preparing secure Stripe Sandbox checkout...';
 
     try {
-      const response = await fetch(CHECKOUT_FUNCTION, {
+      const response = await fetch(CHECKOUT_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -324,34 +326,25 @@
       const data = await response.json();
 
       if (!response.ok || !data.url) {
-        throw new Error(
-          data.error || 'Unable to create checkout session.'
-        );
+        throw new Error(data.error || 'Checkout could not be created.');
       }
 
-      const checkoutUrl = new URL(data.url);
+      const checkout = new URL(data.url);
 
-      if (checkoutUrl.hostname !== 'checkout.stripe.com') {
+      if (checkout.hostname !== 'checkout.stripe.com') {
         throw new Error('Unexpected checkout address.');
       }
 
-      window.location.assign(checkoutUrl.href);
+      window.location.assign(checkout.href);
 
     } catch (error) {
       alert(error.message);
       $('premiumStatus').textContent =
         'Checkout could not start. Please try again.';
-      buttons.forEach(button => {
-        if (button) button.disabled = false;
-      });
+
+      buttons.forEach(b => b.disabled = false);
     }
   }
-
-  $('premiumMonthly').onclick = () =>
-    startCheckout(MONTHLY_PRICE);
-
-  $('premiumYearly').onclick = () =>
-    startCheckout(YEARLY_PRICE);
 
   function requirePremium() {
     if (!premium) {
@@ -361,101 +354,102 @@
     return true;
   }
 
-  // Monthly salary summary
-  $('premiumSummaryBtn').onclick = () => {
+  // Monthly salary summary.
+  function monthlySummary() {
     if (!requirePremium()) return;
 
-    const rows = monthlyRecords();
+    const rows = monthRecords();
 
-    output(`
-      <b>Monthly Salary Summary · ${safe(monthValue())}</b><br>
+    showOutput(`
+      <h3>Monthly Salary Summary · ${safe(selectedMonth())}</h3>
       Work days: ${rows.length}<br>
       Total hours: ${sum(rows, 'hours').toFixed(2)} h<br>
       Overtime: ${sum(rows, 'ot').toFixed(2)} h<br>
-      Estimated pay: <b>${money(sum(rows, 'total'))}</b>
+      Estimated pay:
+      <b>${money(sum(rows, 'total'))}</b>
     `);
-  };
+  }
 
-  // Work calendar
-  $('premiumCalendarBtn').onclick = () => {
+  // Work calendar.
+  function workCalendar() {
     if (!requirePremium()) return;
 
-    const rows = monthlyRecords().sort((a, b) =>
+    const rows = monthRecords().sort((a, b) =>
       String(a.date || '').localeCompare(String(b.date || ''))
     );
 
     if (!rows.length) {
-      return output(
-        `<b>Work Calendar · ${safe(monthValue())}</b><br>No work records found.`
+      return showOutput(
+        `<h3>Work Calendar</h3>No records for ${safe(selectedMonth())}.`
       );
     }
 
-    const body = rows.map(row => `
+    const body = rows.map(r => `
       <tr>
-        <td>${safe(row.date)}</td>
-        <td>${Number(row.hours || 0).toFixed(2)} h</td>
-        <td>${Number(row.ot || 0).toFixed(2)} h</td>
-        <td>${money(row.total)}</td>
-        <td>${safe(row.note || '-')}</td>
+        <td>${safe(r.date)}</td>
+        <td>${Number(r.hours || 0).toFixed(2)}</td>
+        <td>${Number(r.ot || 0).toFixed(2)}</td>
+        <td>${money(r.total, r.currency || 'MYR')}</td>
+        <td>${safe(r.note || '-')}</td>
       </tr>
     `).join('');
 
-    output(`
-      <b>Work Calendar · ${safe(monthValue())}</b>
-      <div class="tablewrap">
+    showOutput(`
+      <h3>Work Calendar · ${safe(selectedMonth())}</h3>
+      <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Date</th><th>Hours</th><th>OT</th><th>Pay</th><th>Note</th></tr>
+            <tr>
+              <th>Date</th><th>Hours</th><th>OT</th><th>Pay</th><th>Note</th>
+            </tr>
           </thead>
           <tbody>${body}</tbody>
         </table>
       </div>
     `);
-  };
+  }
 
-  // Advanced overtime calculator
-  $('premiumOTBtn').onclick = () => {
+  // Advanced OT calculator: Sunday 2x, other days 1.5x.
+  function advancedOT() {
     if (!requirePremium()) return;
 
-    const defaultDate =
-      $('workDate')?.value || new Date().toISOString().slice(0, 10);
+    const date = prompt(
+      'Work date (YYYY-MM-DD):',
+      $('workDate')?.value || new Date().toISOString().slice(0, 10)
+    );
 
-    const date = prompt('Work date (YYYY-MM-DD):', defaultDate);
     if (!date) return;
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
         Number.isNaN(new Date(`${date}T12:00:00`).getTime())) {
-      return alert('Enter a valid date in YYYY-MM-DD format.');
+      return alert('Enter a valid date.');
     }
 
     const hours = Number(prompt('Overtime hours:', '2'));
-
     if (!Number.isFinite(hours) || hours < 0) {
       return alert('Enter valid overtime hours.');
     }
 
-    const rate = Number($('hourlyRate')?.value || 13);
-
+    const rate = Number($('hourlyRate').value);
     if (!Number.isFinite(rate) || rate < 0) {
       return alert('Enter a valid hourly rate.');
     }
 
-    const sunday =
-      new Date(`${date}T12:00:00`).getDay() === 0;
-
+    const sunday = new Date(`${date}T12:00:00`).getDay() === 0;
     const multiplier = sunday ? 2 : 1.5;
 
-    output(`
-      <b>Advanced OT · ${safe(date)}</b><br>
+    showOutput(`
+      <h3>Advanced OT · ${safe(date)}</h3>
       Day: ${sunday ? 'Sunday' : 'Monday–Saturday'}<br>
-      Multiplier: <b>${multiplier.toFixed(1)}x</b><br>
+      Multiplier: <b>${multiplier}x</b><br>
       Hourly rate: ${money(rate)}<br>
-      Overtime pay: <b>${money(hours * rate * multiplier)}</b>
+      Overtime pay:
+      <b>${money(hours * rate * multiplier)}</b>
     `);
-  };
+  }
 
-  // Salary budget
-  $('premiumBudgetBtn').onclick = () => {
+  // Salary budget.
+  function salaryBudget() {
     if (!requirePremium()) return;
 
     const input = $('premiumBudgetInput');
@@ -465,38 +459,38 @@
       return alert('Enter a valid monthly budget.');
     }
 
-    const earned = sum(monthlyRecords(), 'total');
-    const remaining = budget - earned;
+    const earned = sum(monthRecords(), 'total');
 
-    output(`
-      <b>Salary Budget · ${safe(monthValue())}</b><br>
+    showOutput(`
+      <h3>Salary Budget · ${safe(selectedMonth())}</h3>
       Monthly budget: ${money(budget)}<br>
       Recorded pay: ${money(earned)}<br>
-      Remaining: <b>${money(remaining)}</b>
+      Remaining:
+      <b>${money(budget - earned)}</b>
     `);
-  };
+  }
 
-  // Salary report PDF
-  $('premiumPDFBtn').onclick = () => {
+  // Print / save salary report as PDF.
+  function salaryPDF() {
     if (!requirePremium()) return;
 
-    const rows = monthlyRecords().sort((a, b) =>
+    const rows = monthRecords().sort((a, b) =>
       String(a.date || '').localeCompare(String(b.date || ''))
     );
 
-    const tableRows = rows.map(row => `
+    const body = rows.map(r => `
       <tr>
-        <td>${safe(row.date)}</td>
-        <td>${Number(row.hours || 0).toFixed(2)}</td>
-        <td>${Number(row.ot || 0).toFixed(2)}</td>
-        <td>${money(row.total)}</td>
-        <td>${safe(row.note || '-')}</td>
+        <td>${safe(r.date)}</td>
+        <td>${Number(r.hours || 0).toFixed(2)}</td>
+        <td>${Number(r.ot || 0).toFixed(2)}</td>
+        <td>${money(r.total, r.currency || 'MYR')}</td>
+        <td>${safe(r.note || '-')}</td>
       </tr>
     `).join('');
 
     const report = `
       <h1>ShiftPay Salary Report</h1>
-      <p>Month: ${safe(monthValue())}</p>
+      <p>Month: ${safe(selectedMonth())}</p>
       <p>Work days: ${rows.length}<br>
       Total hours: ${sum(rows, 'hours').toFixed(2)}<br>
       OT hours: ${sum(rows, 'ot').toFixed(2)}</p>
@@ -505,7 +499,7 @@
         <thead>
           <tr><th>Date</th><th>Hours</th><th>OT</th><th>Pay</th><th>Note</th></tr>
         </thead>
-        <tbody>${tableRows}</tbody>
+        <tbody>${body}</tbody>
       </table>
     `;
 
@@ -522,10 +516,9 @@
         <meta charset="utf-8">
         <title>ShiftPay Salary Report</title>
         <style>
-          body{font:14px Arial,sans-serif;padding:24px;color:#14243a}
+          body{font:14px Arial;padding:24px;color:#14243a}
           table{border-collapse:collapse;width:100%}
           th,td{border:1px solid #ccd4df;padding:8px;text-align:left}
-          h1{color:#102544}
         </style>
       </head>
       <body>
@@ -538,26 +531,31 @@
     `);
 
     win.document.close();
-  };
+  }
 
-  setupInterface();
+  // Build the buttons before connecting their click actions.
+  buildPremiumInterface();
 
-  db.auth.onAuthStateChange(() => {
-    setTimeout(() => refresh(), 0);
-  });
-
-  // Show checkout result after returning from Stripe.
+  // Checkout return message.
   const params = new URLSearchParams(window.location.search);
 
   if (params.get('checkout') === 'success') {
     $('premiumStatus').textContent =
-      'Payment submitted. Confirming your Premium subscription...';
+      'Payment submitted. Confirming your subscription...';
     window.history.replaceState({}, '', window.location.pathname);
   } else if (params.get('checkout') === 'cancel') {
     $('premiumStatus').textContent =
-      'Checkout cancelled. You can try again when ready.';
+      'Checkout cancelled. You can try again.';
     window.history.replaceState({}, '', window.location.pathname);
   }
 
-  refresh();
+  if (db) {
+    db.auth.onAuthStateChange(() => {
+      setTimeout(refreshStatus, 0);
+    });
+    refreshStatus();
+  } else {
+    $('premiumStatus').textContent =
+      'Supabase connection unavailable. Please refresh.';
+  }
 })();
