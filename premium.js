@@ -6,8 +6,9 @@
   const SUPABASE_KEY = 'sb_publishable_GW1XLknDWIiOal2kbSHdbA_QJ8l9sWn';
   const CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/create-checkout-test`;
 
-  const MONTHLY_PRICE = 'price_1UjwNEFpTAZkOm89vnSERD8e';
-  const YEARLY_PRICE = 'price_1UjwMCFpTAZkOm896TuFkXgl';
+  // Correct Stripe Sandbox Price IDs
+  const MONTHLY_PRICE = 'price_1UjwMCFpTAZkOm896TuFkXgl';
+  const YEARLY_PRICE = 'price_1UjwNEFpTAZkOm89vnSERD8e';
 
   const $ = id => document.getElementById(id);
 
