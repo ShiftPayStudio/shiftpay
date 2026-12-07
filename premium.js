@@ -1,4 +1,3 @@
-
 /* ShiftPay Professional
    Company Payroll Dashboard
    Supabase Auth + Stripe Sandbox
