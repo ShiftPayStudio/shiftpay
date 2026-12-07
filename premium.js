@@ -60,11 +60,6 @@
   }
 
   function injectStyles() {
-    /*
-      IMPORTANT:
-      Reuse an existing style element and replace its contents.
-      Do not return early just because the style ID already exists.
-    */
     let style = $('shiftpayPremiumStyles');
 
     if (!style) {
@@ -73,13 +68,10 @@
     }
 
     style.textContent = `
-      /* Compact one-page Premium layout */
-
       #premiumSection {
         display: none !important;
       }
 
-      /* Make hidden controls stay hidden even if other CSS overrides them */
       #premiumAccountPanel [hidden],
       #premiumFeatures[hidden],
       #premiumPayment[hidden] {
@@ -280,6 +272,26 @@
         background: #123b63;
         color: #9bd2ff;
         font-size: 9px;
+      }
+
+      /* GOLD PREMIUM BADGE */
+      #premiumFeatures .sp-head .sp-tag {
+        background: linear-gradient(100deg, #ffe58b, #ffbd28) !important;
+        color: #342200 !important;
+        border: 1px solid #d9a62c;
+        font-weight: 800;
+      }
+
+      /* GOLD PREMIUM NAVIGATION */
+      .nav button[data-tab="premium"],
+      .mobile button[data-tab="premium"] {
+        color: #ffd45c !important;
+      }
+
+      .nav button[data-tab="premium"].active,
+      .nav button[data-tab="premium"]:hover,
+      .mobile button[data-tab="premium"].active {
+        color: #ffd45c !important;
       }
 
       .sp-action {
@@ -826,7 +838,6 @@
     buildPayment();
     renderDashboard();
 
-    // Move status into the compact account panel.
     const status = $('premiumStatus');
     const accountPanel = $('premiumAccountPanel');
 
