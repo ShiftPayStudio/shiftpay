@@ -60,19 +60,36 @@
   }
 
   function injectStyles() {
-    if ($('shiftpayPremiumStyles')) return;
+    /*
+      IMPORTANT:
+      Reuse an existing style element and replace its contents.
+      Do not return early just because the style ID already exists.
+    */
+    let style = $('shiftpayPremiumStyles');
 
-    const style = document.createElement('style');
-    style.id = 'shiftpayPremiumStyles';
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'shiftpayPremiumStyles';
+    }
+
     style.textContent = `
-      /* One compact Premium page */
+      /* Compact one-page Premium layout */
+
       #premiumSection {
         display: none !important;
       }
 
+      /* Make hidden controls stay hidden even if other CSS overrides them */
+      #premiumAccountPanel [hidden],
+      #premiumFeatures[hidden],
+      #premiumPayment[hidden] {
+        display: none !important;
+      }
+
       #premiumAccountPanel {
-        padding: 12px !important;
-        margin-top: 8px;
+        padding: 10px !important;
+        margin-top: 6px !important;
+        margin-bottom: 10px !important;
       }
 
       #premiumAccountPanel .section-head,
@@ -84,12 +101,12 @@
         display: block !important;
         color: #b8d8ff !important;
         font-size: 11px !important;
-        margin: 0 0 10px !important;
+        margin: 0 0 8px !important;
         line-height: 1.5;
       }
 
       #premiumAccountPanel .fields {
-        gap: 8px;
+        gap: 7px;
         margin-bottom: 8px;
       }
 
@@ -98,27 +115,28 @@
       }
 
       #premiumAccountPanel input {
-        padding: 10px;
-        font-size: 13px;
+        padding: 9px;
+        font-size: 12px;
       }
 
       #premiumAccountPanel .actions {
-        gap: 7px;
+        gap: 6px;
         flex-wrap: wrap;
+        margin-top: 6px;
       }
 
       #premiumAccountPanel .actions button {
-        padding: 9px 12px;
+        padding: 8px 11px;
         font-size: 11px;
       }
 
       #premiumPayment {
-        margin-top: 10px !important;
-        padding-top: 10px !important;
+        margin-top: 8px !important;
+        padding-top: 8px !important;
       }
 
       #premiumFeatures {
-        margin-top: 10px;
+        margin-top: 8px;
       }
 
       .sp-dashboard {
@@ -316,7 +334,9 @@
       }
     `;
 
-    document.head.appendChild(style);
+    if (!style.isConnected) {
+      document.head.appendChild(style);
+    }
   }
 
   function buildPayment() {
