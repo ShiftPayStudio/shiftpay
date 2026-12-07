@@ -1,4 +1,7 @@
-/* ShiftPay Premium - Stripe Sandbox */
+
+/* ShiftPay Premium Dashboard
+   Stripe Sandbox + Supabase Auth
+*/
 (() => {
   'use strict';
 
@@ -6,7 +9,6 @@
   const SUPABASE_KEY = 'sb_publishable_GW1XLknDWIiOal2kbSHdbA_QJ8l9sWn';
   const CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/create-checkout-test`;
 
-  // Correct Stripe Sandbox Price IDs
   const MONTHLY_PRICE = 'price_1UjwMCFpTAZkOm896TuFkXgl';
   const YEARLY_PRICE = 'price_1UjwNEFpTAZkOm89vnSERD8e';
 
@@ -20,64 +22,96 @@
   let session = null;
   let premium = false;
   let checking = false;
+  let activeModule = 'overview';
 
-  function records() {
-    try {
-      const data = JSON.parse(localStorage.getItem('shiftpay_records') || '[]');
-      return Array.isArray(data) ? data : [];
-    } catch (_) {
-      return [];
-    }
-  }
+  const modules = [
+    { id: 'overview', name: 'Company Dashboard', icon: '▦' },
+    { id: 'employees', name: 'Employee Management', icon: '♙' },
+    { id: 'payroll', name: 'Multi-Employee Payroll', icon: '＄' },
+    { id: 'payslips', name: 'Payslip Studio (PDF)', icon: '▤' },
+    { id: 'departments', name: 'Company & Department Setup', icon: '▣' },
+    { id: 'reports', name: 'Payroll Reports & Export', icon: '▥' },
+    { id: 'approval', name: 'Payroll Approval & Audit Trail', icon: '✓' }
+  ];
 
-  function selectedMonth() {
-    return $('premiumMonthInput')?.value ||
-      new Date().toISOString().slice(0, 7);
-  }
-
-  function monthRecords() {
-    return records().filter(r =>
-      String(r.date || '').startsWith(selectedMonth())
-    );
-  }
-
-  function sum(rows, field) {
-    return rows.reduce((total, r) =>
-      total + (Number(r[field]) || 0), 0);
-  }
-
-  function money(amount, currency = 'MYR') {
-    try {
-      return new Intl.NumberFormat('en-MY', {
-        style: 'currency',
-        currency
-      }).format(Number(amount) || 0);
-    } catch (_) {
-      return `${currency} ${(Number(amount) || 0).toFixed(2)}`;
-    }
+  function money(value) {
+    return new Intl.NumberFormat('en-MY', {
+      style: 'currency',
+      currency: 'MYR'
+    }).format(Number(value) || 0);
   }
 
   function safe(value) {
-    return String(value ?? '').replace(/[&<>"']/g, c => ({
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
       '&': '&amp;',
       '<': '&lt;',
       '>': '&gt;',
       '"': '&quot;',
       "'": '&#39;'
-    })[c]);
+    })[char]);
   }
 
   function showOutput(html) {
-    $('premiumOutput').hidden = false;
-    $('premiumOutput').innerHTML = html;
+    const output = $('premiumOutput');
+    if (!output) return;
+    output.hidden = false;
+    output.innerHTML = html;
   }
 
-  function buildPremiumInterface() {
-    // Replace the old manual TNG payment reference form.
-    $('premiumPayment').innerHTML = `
+  function injectStyles() {
+    if ($('shiftpayPremiumStyles')) return;
+
+    const style = document.createElement('style');
+    style.id = 'shiftpayPremiumStyles';
+    style.textContent = `
+      #premiumFeatures{margin-top:20px}
+      .sp-dashboard{color:var(--text,#edf5ff)}
+      .sp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+      .sp-head h2{font-size:21px;margin:0 0 5px}
+      .sp-muted{color:var(--muted,#9bb1cf);font-size:12px}
+      .sp-layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:14px}
+      .sp-nav{display:grid;gap:6px;align-content:start}
+      .sp-nav button{width:100%;text-align:left;background:#091b35;border:1px solid #1b3c68;color:#c8d9ee;border-radius:10px;padding:11px;font-size:12px}
+      .sp-nav button.active{background:#1059a5;border-color:#278cff;color:white}
+      .sp-content{min-width:0;background:linear-gradient(145deg,#0d2c55,#081a34);border:1px solid #1b3c68;border-radius:16px;padding:16px}
+      .sp-content h3{font-size:16px;margin:0 0 7px}
+      .sp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0}
+      .sp-kpi{background:#071831;border:1px solid #1b3c68;border-radius:12px;padding:12px;min-width:0}
+      .sp-kpi small{display:block;color:#9bb1cf;font-size:10px}
+      .sp-kpi strong{display:block;font-size:18px;margin-top:8px;overflow-wrap:anywhere}
+      .sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .sp-panel{background:#071831;border:1px solid #1b3c68;border-radius:12px;padding:13px;min-width:0}
+      .sp-panel h4{font-size:12px;margin:0 0 10px}
+      .sp-empty{padding:20px 10px;text-align:center;color:#9bb1cf;font-size:12px;line-height:1.7}
+      .sp-list{display:grid;gap:8px}
+      .sp-row{display:flex;justify-content:space-between;gap:10px;padding:10px;border-bottom:1px solid #1b3c68;font-size:11px}
+      .sp-tag{display:inline-block;padding:5px 8px;border-radius:20px;background:#123b63;color:#9bd2ff;font-size:10px}
+      .sp-action{border:0;border-radius:9px;padding:10px 13px;background:#147bea;color:white;font-weight:700;font-size:11px}
+      .sp-note{padding:13px;border:1px solid #80652c;background:#302817;border-radius:11px;color:#f4d98e;font-size:11px;line-height:1.6;margin-top:13px}
+      .sp-coming{margin-top:13px;padding:15px;border:1px dashed #31577e;border-radius:12px;color:#b9cbe0;font-size:12px;line-height:1.7}
+      @media(max-width:650px){
+        .sp-layout{grid-template-columns:1fr}
+        .sp-nav{grid-template-columns:1fr 1fr}
+        .sp-nav button{font-size:10px;padding:9px}
+        .sp-kpis{grid-template-columns:1fr 1fr}
+        .sp-grid{grid-template-columns:1fr}
+        .sp-content{padding:12px}
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function buildPayment() {
+    const payment = $('premiumPayment');
+    if (!payment) return;
+
+    payment.innerHTML = `
       <div style="margin-bottom:12px">
-        <b>Choose your Premium plan</b>
-        <p style="font-size:12px;color:var(--muted)">
+        <b>Choose your ShiftPay Premium plan</b>
+        <p class="sp-muted">
+          RM20 per month or RM250 per year.
+        </p>
+        <p class="sp-muted">
           Stripe Sandbox testing. No real payment will be charged.
         </p>
       </div>
@@ -91,75 +125,190 @@
       </div>
     `;
 
-    // Build Premium tools using the existing HTML container.
-    $('premiumFeatures').innerHTML = `
-      <div style="margin-top:18px">
-        <h3 style="font-size:15px">Premium tools</h3>
+    $('premiumMonthly').onclick = () => startCheckout(MONTHLY_PRICE);
+    $('premiumYearly').onclick = () => startCheckout(YEARLY_PRICE);
+  }
 
-        <div class="field">
-          <label for="premiumMonthInput">SELECT MONTH</label>
-          <input id="premiumMonthInput" type="month">
+  function moduleContent(id) {
+    if (id === 'overview') {
+      return `
+        <h3>Company Payroll Dashboard</h3>
+        <p class="sp-muted">Your company payroll overview.</p>
+
+        <div class="sp-kpis">
+          <div class="sp-kpi">
+            <small>Active Employees</small>
+            <strong>0</strong>
+          </div>
+          <div class="sp-kpi">
+            <small>Payroll This Month</small>
+            <strong>${money(0)}</strong>
+          </div>
+          <div class="sp-kpi">
+            <small>Overtime Hours</small>
+            <strong>0.0h</strong>
+          </div>
+          <div class="sp-kpi">
+            <small>Pending Approvals</small>
+            <strong>0</strong>
+          </div>
         </div>
 
-        <div class="actions">
-          <button class="secondary" id="premiumSummaryBtn" type="button">
-            Monthly Salary Summary
-          </button>
-          <button class="secondary" id="premiumCalendarBtn" type="button">
-            Work Calendar
-          </button>
-          <button class="secondary" id="premiumOTBtn" type="button">
-            Advanced OT Calculator
-          </button>
-          <button class="secondary" id="premiumBudgetBtn" type="button">
-            Salary Budget
-          </button>
-          <button class="secondary" id="premiumPDFBtn" type="button">
-            Salary Report PDF
-          </button>
+        <div class="sp-grid">
+          <div class="sp-panel">
+            <h4>Payroll Overview</h4>
+            <div class="sp-empty">
+              <div style="font-size:27px">▥</div>
+              Payroll chart will appear when payroll data is available.
+            </div>
+          </div>
+          <div class="sp-panel">
+            <h4>Pending Approvals</h4>
+            <div class="sp-empty">
+              <div style="font-size:27px">✓</div>
+              No payroll approvals yet.
+            </div>
+          </div>
+          <div class="sp-panel">
+            <h4>Recent Payroll Runs</h4>
+            <div class="sp-empty">No payroll runs created yet.</div>
+          </div>
+          <div class="sp-panel">
+            <h4>Company Activity</h4>
+            <div class="sp-empty">Company activity will appear here.</div>
+          </div>
+        </div>
+      `;
+    }
+
+    const descriptions = {
+      employees: {
+        title: 'Employee Management',
+        text: 'Manage employee profiles, employment details, hourly rates and work information.',
+        items: ['Add employee profiles', 'Edit employee details', 'Set hourly salary rates', 'View employee records']
+      },
+      payroll: {
+        title: 'Multi-Employee Payroll',
+        text: 'Prepare payroll calculations for multiple employees in one company.',
+        items: ['Create a payroll period', 'Calculate regular salary', 'Calculate overtime pay', 'Review payroll totals']
+      },
+      payslips: {
+        title: 'Payslip Studio (PDF)',
+        text: 'Prepare professional payslips for employees.',
+        items: ['Company payslip design', 'Employee salary breakdown', 'Overtime and deduction details', 'PDF payslip output']
+      },
+      departments: {
+        title: 'Company & Department Setup',
+        text: 'Set up company information and organise employees by department.',
+        items: ['Company profile', 'Department management', 'Job titles and positions', 'Company payroll settings']
+      },
+      reports: {
+        title: 'Payroll Reports & Export',
+        text: 'Review payroll records and prepare company reports.',
+        items: ['Monthly payroll report', 'Overtime report', 'Employee salary report', 'Export payroll data']
+      },
+      approval: {
+        title: 'Payroll Approval & Audit Trail',
+        text: 'Track payroll review, approval status and changes.',
+        items: ['Payroll review workflow', 'Approval status', 'Activity history', 'Audit records']
+      }
+    };
+
+    const item = descriptions[id];
+    if (!item) return '<div class="sp-empty">Module not found.</div>';
+
+    return `
+      <h3>${safe(item.title)}</h3>
+      <p class="sp-muted">${safe(item.text)}</p>
+
+      <div class="sp-panel" style="margin-top:15px">
+        <h4>Module Features</h4>
+        <div class="sp-list">
+          ${item.items.map(text => `
+            <div class="sp-row">
+              <span>${safe(text)}</span>
+              <span class="sp-tag">Planned</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="sp-coming">
+        <b>Next development stage</b><br>
+        This module is part of the new ShiftPay Premium system.
+        Its working functions will be added step by step.
+      </div>
+    `;
+  }
+
+  function renderDashboard() {
+    const container = $('premiumFeatures');
+    if (!container) return;
+
+    const current = modules.find(m => m.id === activeModule) || modules[0];
+
+    container.innerHTML = `
+      <div class="sp-dashboard">
+        <div class="sp-head">
+          <div>
+            <h2>ShiftPay Professional</h2>
+            <div class="sp-muted">
+              Company payroll management workspace
+            </div>
+          </div>
+          <span class="sp-tag">PREMIUM</span>
         </div>
 
-        <div class="field" style="margin-top:14px">
-          <label for="premiumBudgetInput">MONTHLY BUDGET (RM)</label>
-          <input id="premiumBudgetInput" type="number"
-            min="0" step="0.01" placeholder="Example: 3000">
+        <div class="sp-layout">
+          <nav class="sp-nav" aria-label="Premium modules">
+            ${modules.map(m => `
+              <button type="button"
+                class="${m.id === activeModule ? 'active' : ''}"
+                data-sp-module="${m.id}">
+                ${m.icon} &nbsp; ${safe(m.name)}
+              </button>
+            `).join('')}
+          </nav>
+
+          <section class="sp-content">
+            ${moduleContent(current.id)}
+          </section>
+        </div>
+
+        <div class="sp-note">
+          This is the new Premium dashboard foundation.
+          Company data and payroll processing will be connected
+          as each module is developed.
         </div>
       </div>
     `;
 
-    $('premiumMonthInput').value =
-      new Date().toISOString().slice(0, 7);
-
-    // Hide old empty feature placeholders; keep the actual output.
-    ['premiumMonth', 'premiumSummary', 'premiumCalendar',
-     'premiumOT', 'premiumBudget', 'premiumPDF'].forEach(id => {
-      if ($(id)) $(id).hidden = true;
+    container.querySelectorAll('[data-sp-module]').forEach(button => {
+      button.addEventListener('click', () => {
+        activeModule = button.dataset.spModule;
+        renderDashboard();
+      });
     });
-
-    $('premiumOutput').style.marginTop = '14px';
-
-    // Connect buttons only after creating them.
-    $('premiumMonthly').onclick = () => startCheckout(MONTHLY_PRICE);
-    $('premiumYearly').onclick = () => startCheckout(YEARLY_PRICE);
-
-    $('premiumSummaryBtn').onclick = monthlySummary;
-    $('premiumCalendarBtn').onclick = workCalendar;
-    $('premiumOTBtn').onclick = advancedOT;
-    $('premiumBudgetBtn').onclick = salaryBudget;
-    $('premiumPDFBtn').onclick = salaryPDF;
   }
 
   function showState() {
-    $('premiumSignup').hidden = !!user;
-    $('premiumLogin').hidden = !!user;
-    $('premiumLogout').hidden = !user;
+    if ($('premiumSignup')) $('premiumSignup').hidden = !!user;
+    if ($('premiumLogin')) $('premiumLogin').hidden = !!user;
+    if ($('premiumLogout')) $('premiumLogout').hidden = !user;
 
-    $('premiumPayment').hidden = !user || premium;
-    $('premiumFeatures').hidden = !premium;
+    if ($('premiumPayment')) {
+      $('premiumPayment').hidden = !user || premium;
+    }
 
-    $('premiumFeatureList').textContent = premium
-      ? 'Premium active. Your advanced tools are unlocked.'
-      : 'Premium includes advanced tools and reports.';
+    if ($('premiumFeatures')) {
+      $('premiumFeatures').hidden = !premium;
+    }
+
+    if ($('premiumFeatureList')) {
+      $('premiumFeatureList').textContent = premium
+        ? 'Premium active. Your Professional dashboard is unlocked.'
+        : 'Premium includes company payroll management and reports.';
+    }
   }
 
   function updateCalculator() {
@@ -193,10 +342,8 @@
             .limit(10)
         ]);
 
-        // Preserve existing manually activated Premium access.
         if (!oldSub.error && oldSub.data) {
           const old = oldSub.data;
-
           if (
             old.status === 'active' &&
             old.expires_at &&
@@ -206,27 +353,27 @@
           }
         }
 
-        // Stripe Sandbox subscription access.
         if (!stripeSub.error && Array.isArray(stripeSub.data)) {
           const stripeActive = stripeSub.data.some(item =>
             ['active', 'trialing'].includes(item.status) &&
             item.current_period_end &&
             new Date(item.current_period_end).getTime() > Date.now()
           );
-
           premium = premium || stripeActive;
         }
       }
 
-      if (!user) {
-        $('premiumStatus').textContent =
-          'Free plan · Create an account or log in to upgrade.';
-      } else if (premium) {
-        $('premiumStatus').textContent =
-          'Premium active · All Premium tools are unlocked.';
-      } else {
-        $('premiumStatus').textContent =
-          'Logged in · Choose a Premium subscription below.';
+      if ($('premiumStatus')) {
+        if (!user) {
+          $('premiumStatus').textContent =
+            'Free plan · Create an account or log in to upgrade.';
+        } else if (premium) {
+          $('premiumStatus').textContent =
+            'Premium active · Professional dashboard unlocked.';
+        } else {
+          $('premiumStatus').textContent =
+            'Logged in · Choose a Premium subscription below.';
+        }
       }
 
       showState();
@@ -234,38 +381,37 @@
 
     } catch (error) {
       console.error('Premium status:', error);
-      $('premiumStatus').textContent =
-        'Unable to check Premium status. Please refresh.';
+      if ($('premiumStatus')) {
+        $('premiumStatus').textContent =
+          'Unable to check Premium status. Please refresh.';
+      }
     } finally {
       checking = false;
     }
   }
 
-  // Create account.
-  $('premiumSignup').onclick = async () => {
+  async function signup() {
     if (!db) return alert('Supabase connection unavailable.');
 
-    const email = $('premiumEmail').value.trim();
-    const password = $('premiumPassword').value;
+    const email = $('premiumEmail')?.value.trim() || '';
+    const password = $('premiumPassword')?.value || '';
 
     if (!email || password.length < 8) {
       return alert('Enter a valid email and password with at least 8 characters.');
     }
 
     const { error } = await db.auth.signUp({ email, password });
-
     if (error) return alert(error.message);
 
     alert('Account request submitted. Check your email if confirmation is required.');
     await refreshStatus();
-  };
+  }
 
-  // Login.
-  $('premiumLogin').onclick = async () => {
+  async function login() {
     if (!db) return alert('Supabase connection unavailable.');
 
-    const email = $('premiumEmail').value.trim();
-    const password = $('premiumPassword').value;
+    const email = $('premiumEmail')?.value.trim() || '';
+    const password = $('premiumPassword')?.value || '';
 
     if (!email || !password) {
       return alert('Enter your email and password.');
@@ -277,23 +423,19 @@
     });
 
     if (error) return alert(error.message);
-
     await refreshStatus();
-  };
+  }
 
-  // Logout.
-  $('premiumLogout').onclick = async () => {
+  async function logout() {
     if (!db) return;
 
     const { error } = await db.auth.signOut();
-
     if (error) return alert(error.message);
 
     showOutput('');
     await refreshStatus();
-  };
+  }
 
-  // Stripe Sandbox checkout.
   async function startCheckout(priceId) {
     if (!user || !session?.access_token) {
       return alert('Please log in first.');
@@ -303,15 +445,13 @@
       return alert('Your Premium subscription is already active.');
     }
 
-    const buttons = [
-      $('premiumMonthly'),
-      $('premiumYearly')
-    ];
+    const buttons = [$('premiumMonthly'), $('premiumYearly')];
+    buttons.filter(Boolean).forEach(button => button.disabled = true);
 
-    buttons.forEach(b => b.disabled = true);
-
-    $('premiumStatus').textContent =
-      'Preparing secure Stripe Sandbox checkout...';
+    if ($('premiumStatus')) {
+      $('premiumStatus').textContent =
+        'Preparing secure Stripe Sandbox checkout...';
+    }
 
     try {
       const response = await fetch(CHECKOUT_URL, {
@@ -340,223 +480,56 @@
 
     } catch (error) {
       alert(error.message);
+
+      if ($('premiumStatus')) {
+        $('premiumStatus').textContent =
+          'Checkout could not start. Please try again.';
+      }
+
+      buttons.filter(Boolean).forEach(button => button.disabled = false);
+    }
+  }
+
+  function init() {
+    injectStyles();
+    buildPayment();
+    renderDashboard();
+
+    if ($('premiumSignup')) $('premiumSignup').onclick = signup;
+    if ($('premiumLogin')) $('premiumLogin').onclick = login;
+    if ($('premiumLogout')) $('premiumLogout').onclick = logout;
+
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get('checkout') === 'success') {
+      if ($('premiumStatus')) {
+        $('premiumStatus').textContent =
+          'Payment submitted. Confirming your subscription...';
+      }
+      window.history.replaceState({}, '', window.location.pathname);
+
+    } else if (params.get('checkout') === 'cancel') {
+      if ($('premiumStatus')) {
+        $('premiumStatus').textContent =
+          'Checkout cancelled. You can try again.';
+      }
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+
+    if (db) {
+      db.auth.onAuthStateChange(() => {
+        setTimeout(refreshStatus, 0);
+      });
+      refreshStatus();
+    } else if ($('premiumStatus')) {
       $('premiumStatus').textContent =
-        'Checkout could not start. Please try again.';
-
-      buttons.forEach(b => b.disabled = false);
+        'Supabase connection unavailable. Please refresh.';
     }
   }
 
-  function requirePremium() {
-    if (!premium) {
-      alert('This tool is available to Premium members only.');
-      return false;
-    }
-    return true;
-  }
-
-  // Monthly salary summary.
-  function monthlySummary() {
-    if (!requirePremium()) return;
-
-    const rows = monthRecords();
-
-    showOutput(`
-      <h3>Monthly Salary Summary · ${safe(selectedMonth())}</h3>
-      Work days: ${rows.length}<br>
-      Total hours: ${sum(rows, 'hours').toFixed(2)} h<br>
-      Overtime: ${sum(rows, 'ot').toFixed(2)} h<br>
-      Estimated pay:
-      <b>${money(sum(rows, 'total'))}</b>
-    `);
-  }
-
-  // Work calendar.
-  function workCalendar() {
-    if (!requirePremium()) return;
-
-    const rows = monthRecords().sort((a, b) =>
-      String(a.date || '').localeCompare(String(b.date || ''))
-    );
-
-    if (!rows.length) {
-      return showOutput(
-        `<h3>Work Calendar</h3>No records for ${safe(selectedMonth())}.`
-      );
-    }
-
-    const body = rows.map(r => `
-      <tr>
-        <td>${safe(r.date)}</td>
-        <td>${Number(r.hours || 0).toFixed(2)}</td>
-        <td>${Number(r.ot || 0).toFixed(2)}</td>
-        <td>${money(r.total, r.currency || 'MYR')}</td>
-        <td>${safe(r.note || '-')}</td>
-      </tr>
-    `).join('');
-
-    showOutput(`
-      <h3>Work Calendar · ${safe(selectedMonth())}</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th><th>Hours</th><th>OT</th><th>Pay</th><th>Note</th>
-            </tr>
-          </thead>
-          <tbody>${body}</tbody>
-        </table>
-      </div>
-    `);
-  }
-
-  // Advanced OT calculator: Sunday 2x, other days 1.5x.
-  function advancedOT() {
-    if (!requirePremium()) return;
-
-    const date = prompt(
-      'Work date (YYYY-MM-DD):',
-      $('workDate')?.value || new Date().toISOString().slice(0, 10)
-    );
-
-    if (!date) return;
-
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-        Number.isNaN(new Date(`${date}T12:00:00`).getTime())) {
-      return alert('Enter a valid date.');
-    }
-
-    const hours = Number(prompt('Overtime hours:', '2'));
-    if (!Number.isFinite(hours) || hours < 0) {
-      return alert('Enter valid overtime hours.');
-    }
-
-    const rate = Number($('hourlyRate').value);
-    if (!Number.isFinite(rate) || rate < 0) {
-      return alert('Enter a valid hourly rate.');
-    }
-
-    const sunday = new Date(`${date}T12:00:00`).getDay() === 0;
-    const multiplier = sunday ? 2 : 1.5;
-
-    showOutput(`
-      <h3>Advanced OT · ${safe(date)}</h3>
-      Day: ${sunday ? 'Sunday' : 'Monday–Saturday'}<br>
-      Multiplier: <b>${multiplier}x</b><br>
-      Hourly rate: ${money(rate)}<br>
-      Overtime pay:
-      <b>${money(hours * rate * multiplier)}</b>
-    `);
-  }
-
-  // Salary budget.
-  function salaryBudget() {
-    if (!requirePremium()) return;
-
-    const input = $('premiumBudgetInput');
-    const budget = Number(input.value);
-
-    if (input.value === '' || !Number.isFinite(budget) || budget < 0) {
-      return alert('Enter a valid monthly budget.');
-    }
-
-    const earned = sum(monthRecords(), 'total');
-
-    showOutput(`
-      <h3>Salary Budget · ${safe(selectedMonth())}</h3>
-      Monthly budget: ${money(budget)}<br>
-      Recorded pay: ${money(earned)}<br>
-      Remaining:
-      <b>${money(budget - earned)}</b>
-    `);
-  }
-
-  // Print / save salary report as PDF.
-  function salaryPDF() {
-    if (!requirePremium()) return;
-
-    const rows = monthRecords().sort((a, b) =>
-      String(a.date || '').localeCompare(String(b.date || ''))
-    );
-
-    const body = rows.map(r => `
-      <tr>
-        <td>${safe(r.date)}</td>
-        <td>${Number(r.hours || 0).toFixed(2)}</td>
-        <td>${Number(r.ot || 0).toFixed(2)}</td>
-        <td>${money(r.total, r.currency || 'MYR')}</td>
-        <td>${safe(r.note || '-')}</td>
-      </tr>
-    `).join('');
-
-    const report = `
-      <h1>ShiftPay Salary Report</h1>
-      <p>Month: ${safe(selectedMonth())}</p>
-      <p>Work days: ${rows.length}<br>
-      Total hours: ${sum(rows, 'hours').toFixed(2)}<br>
-      OT hours: ${sum(rows, 'ot').toFixed(2)}</p>
-      <h2>Total pay: ${money(sum(rows, 'total'))}</h2>
-      <table>
-        <thead>
-          <tr><th>Date</th><th>Hours</th><th>OT</th><th>Pay</th><th>Note</th></tr>
-        </thead>
-        <tbody>${body}</tbody>
-      </table>
-    `;
-
-    const win = window.open('', '_blank');
-
-    if (!win) {
-      return alert('Allow pop-ups to create the PDF report.');
-    }
-
-    win.document.write(`
-      <!doctype html>
-      <html>
-      <head>
-        <meta charset="utf-8">
-        <title>ShiftPay Salary Report</title>
-        <style>
-          body{font:14px Arial;padding:24px;color:#14243a}
-          table{border-collapse:collapse;width:100%}
-          th,td{border:1px solid #ccd4df;padding:8px;text-align:left}
-        </style>
-      </head>
-      <body>
-        ${report}
-        <script>
-          window.onload=()=>window.print();
-        <\/script>
-      </body>
-      </html>
-    `);
-
-    win.document.close();
-  }
-
-  // Build the buttons before connecting their click actions.
-  buildPremiumInterface();
-
-  // Checkout return message.
-  const params = new URLSearchParams(window.location.search);
-
-  if (params.get('checkout') === 'success') {
-    $('premiumStatus').textContent =
-      'Payment submitted. Confirming your subscription...';
-    window.history.replaceState({}, '', window.location.pathname);
-  } else if (params.get('checkout') === 'cancel') {
-    $('premiumStatus').textContent =
-      'Checkout cancelled. You can try again.';
-    window.history.replaceState({}, '', window.location.pathname);
-  }
-
-  if (db) {
-    db.auth.onAuthStateChange(() => {
-      setTimeout(refreshStatus, 0);
-    });
-    refreshStatus();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
   } else {
-    $('premiumStatus').textContent =
-      'Supabase connection unavailable. Please refresh.';
+    init();
   }
 })();
