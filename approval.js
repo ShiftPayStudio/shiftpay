@@ -1,6 +1,7 @@
 
 /* ShiftPay Approval & Audit Trail
-   Add-on for ShiftPay Professional
+   Owner + Assigned Approver
+   Uses secure database RPC for payroll decisions
    Navy + Gold theme
 */
 (() => {
@@ -23,6 +24,7 @@
   );
 
   let observerStarted = false;
+  let contextCache = null;
 
   function escapeHTML(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({
@@ -36,6 +38,7 @@
 
   function notify(message, isError = false) {
     const box = document.getElementById('premiumOutput');
+
     if (!box) {
       alert(message);
       return;
@@ -48,26 +51,67 @@
       </div>`;
   }
 
-  async function getContext() {
+  async function getContext(forceRefresh = false) {
+    if (contextCache && !forceRefresh) {
+      return contextCache;
+    }
+
     const auth = await db.auth.getSession();
+
     if (auth.error) throw auth.error;
 
     const user = auth.data.session?.user;
-    if (!user) throw new Error('Sila login semula.');
 
-    const result = await db.from('companies')
+    if (!user) {
+      throw new Error('Sila login semula.');
+    }
+
+    // Check whether this user owns a company.
+    const owned = await db.from('companies')
       .select('id')
       .eq('owner_id', user.id)
+      .order('created_at', { ascending: true })
       .limit(1)
       .maybeSingle();
 
-    if (result.error) throw result.error;
-    if (!result.data) throw new Error('Company tidak dijumpai.');
+    if (owned.error) throw owned.error;
 
-    return {
+    if (owned.data) {
+      contextCache = {
+        user,
+        companyId: owned.data.id,
+        role: 'owner',
+        canDecide: true
+      };
+
+      return contextCache;
+    }
+
+    // Otherwise, check active company membership.
+    const membership = await db.from('company_members')
+      .select('company_id,role,status')
+      .eq('user_id', user.id)
+      .eq('status', 'active')
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    if (membership.error) throw membership.error;
+
+    if (!membership.data) {
+      throw new Error('Akaun ini belum mempunyai akses kepada syarikat.');
+    }
+
+    const role = membership.data.role;
+
+    contextCache = {
       user,
-      companyId: result.data.id
+      companyId: membership.data.company_id,
+      role,
+      canDecide: role === 'approver'
     };
+
+    return contextCache;
   }
 
   function approvalContent() {
@@ -75,15 +119,29 @@
     const content = host?.querySelector('.sp-content');
     const heading = content?.querySelector('h3');
 
-    if (!heading ||
-        !heading.textContent.includes('Payroll Approval')) {
+    if (
+      !heading ||
+      !heading.textContent.includes('Payroll Approval')
+    ) {
       return null;
     }
 
     return content;
   }
 
-  function addApprovalButtons(content) {
+  async function addApprovalButtons(content) {
+    let context;
+
+    try {
+      context = await getContext();
+    } catch (error) {
+      console.error('ShiftPay approval access:', error);
+      return;
+    }
+
+    // Only Owner and assigned Approver can decide payroll.
+    if (!context.canDecide) return;
+
     content.querySelectorAll('.sp-row').forEach(row => {
       const review = row.querySelector(
         'button[data-action^="review-run:"]'
@@ -96,6 +154,7 @@
       const runId = review.dataset.action.split(':')[1];
 
       if (status !== 'submitted') return;
+
       if (row.querySelector('.sp-approval-actions')) return;
 
       const actions = document.createElement('div');
@@ -136,9 +195,11 @@
       if (!confirm('Approve this payroll?')) return;
     } else {
       reason = prompt('Enter rejection reason:');
+
       if (reason === null) return;
 
       reason = reason.trim();
+
       if (!reason) {
         alert('Rejection reason is required.');
         return;
@@ -148,67 +209,49 @@
     btn.disabled = true;
 
     try {
-      const context = await getContext();
+      const context = await getContext(true);
 
-      const payload = decision === 'approved'
-        ? {
-            status: 'approved',
-            approved_by: context.user.id,
-            approved_at: new Date().toISOString()
-          }
-        : {
-            status: 'rejected'
-          };
-
-      const update = await db.from('payroll_runs')
-        .update(payload)
-        .eq('id', runId)
-        .eq('company_id', context.companyId)
-        .eq('status', 'submitted')
-        .select('id,status')
-        .maybeSingle();
-
-      if (update.error) throw update.error;
-
-      if (!update.data) {
+      if (!context.canDecide) {
         throw new Error(
-          'Payroll tidak dikemas kini. Mungkin status sudah berubah.'
+          'Akaun ini tidak mempunyai kebenaran untuk meluluskan payroll.'
         );
       }
 
-      const audit = await db.from('audit_logs').insert({
-        company_id: context.companyId,
-        user_id: context.user.id,
-        action: decision,
-        entity_type: 'payroll_run',
-        entity_id: runId,
-        details: {
-          decision,
-          reason: reason || null,
-          recorded_at: new Date().toISOString()
-        }
+      // The database checks:
+      // 1. Owner or assigned Approver permission.
+      // 2. User cannot approve their own payroll.
+      // 3. Payroll must have submitted status.
+      // 4. Rejection requires a reason.
+      // 5. Audit record is written in the same transaction.
+      const result = await db.rpc('shiftpay_decide_payroll', {
+        target_run: runId,
+        decision: decision,
+        rejection_reason: reason || null
       });
 
+      if (result.error) throw result.error;
+
       const content = approvalContent();
+
       const row = content?.querySelector(
         `button[data-run-id="${CSS.escape(runId)}"]`
       )?.closest('.sp-row');
 
       if (row) {
         const tag = row.querySelector('.sp-tag');
-        if (tag) tag.textContent = decision;
+
+        if (tag) {
+          tag.textContent = decision;
+        }
 
         row.querySelector('.sp-approval-actions')?.remove();
       }
 
-      if (audit.error) {
-        notify(
-          `Payroll ${decision}, tetapi audit log gagal disimpan: ${audit.error.message}`,
-          true
-        );
-      } else {
-        notify(`Payroll berjaya ${decision}. Audit log direkodkan.`);
-      }
+      notify(
+        decision === 'approved'
+          ? 'Payroll berjaya diluluskan. Audit trail direkodkan.'
+          : 'Payroll ditolak. Sebab penolakan dan audit trail direkodkan.'
+      );
 
       await loadAuditTrail();
 
@@ -245,6 +288,7 @@
 
   async function loadAuditTrail() {
     const content = approvalContent();
+
     if (!content) return;
 
     const panel = ensureAuditPanel(content);
@@ -255,10 +299,12 @@
     `;
 
     try {
-      const context = await getContext();
+      const context = await getContext(true);
 
       const result = await db.from('audit_logs')
-        .select('action,entity_type,entity_id,details,created_at,user_id')
+        .select(
+          'action,entity_type,entity_id,details,created_at,user_id'
+        )
         .eq('company_id', context.companyId)
         .order('created_at', { ascending: false })
         .limit(50);
@@ -313,25 +359,28 @@
     }
   }
 
-  function enhanceApproval() {
+  async function enhanceApproval() {
     const content = approvalContent();
+
     if (!content) return;
 
-    addApprovalButtons(content);
+    await addApprovalButtons(content);
 
     const panel = ensureAuditPanel(content);
 
     if (panel.dataset.loaded !== 'yes') {
       panel.dataset.loaded = 'yes';
-      loadAuditTrail();
+      await loadAuditTrail();
     }
   }
 
   function init() {
     if (observerStarted) return;
+
     observerStarted = true;
 
     const host = document.getElementById('premiumFeatures');
+
     if (!host) return;
 
     const observer = new MutationObserver(() => {
@@ -345,6 +394,11 @@
 
     enhanceApproval();
   }
+
+  // Clear cached context when authentication changes.
+  db.auth.onAuthStateChange(() => {
+    contextCache = null;
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
