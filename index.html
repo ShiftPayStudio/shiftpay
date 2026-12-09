@@ -51,7 +51,7 @@ body[data-current-page="attendance"] main>[data-page]:not([data-page="history"])
 
 </style></head><body>
 <div class="app"><aside class="sidebar"><div class="brand"><div class="logo">S</div><h2>ShiftPay</h2><small>WORK SMART · EARN MORE</small></div><nav class="nav" aria-label="Main navigation"><button type="button" class="active" data-tab="home">⌂ &nbsp; Home</button><button type="button" data-tab="calculator">▦ &nbsp; Calculator</button><button type="button" data-tab="attendance">🗓 &nbsp; Attendance</button><button type="button" data-tab="premium">♛ &nbsp; Premium</button></nav><div class="premium-mini"><b style="color:#ffd45c">♛ Go Premium</b><p>Unlock PDF reports, advanced tools and more for RM9.90/month.</p><button class="gold" onclick="window.shiftPayShowPage('premium')">Explore Premium →</button></div></aside>
-<main id="dashboard"><header class="top" data-page="home"><div><h1>Welcome to <em>ShiftPay</em></h1><p>Track your income. Understand your work. Earn smarter.</p></div><div style="display:flex;align-items:center;gap:10px"><div class="avatar">👤</div></div></header>
+<main id="dashboard"><header class="top" data-page="home"><div><h1>Welcome to <em>ShiftPay</em></h1><p>Track your income. Understand your work. Earn smarter.</p></div><div style="display:flex;align-items:center;gap:10px"><button class="avatar" id="openProfile" type="button" aria-label="Open My Profile" title="My Profile">👤</button></div></header>
 <div class="stats" data-page="home" data-financial><article class="stat"><small>▣ &nbsp; Today's Pay</small><strong id="dashTodayPay">RM0.00</strong><span>Based on saved records</span></article><article class="stat"><small>↗ &nbsp; This Week</small><strong id="dashWeekPay">RM0.00</strong><span>Weekly earnings</span></article><article class="stat"><small>▰ &nbsp; This Month</small><strong id="dashMonthPay">RM0.00</strong><span>Monthly earnings</span></article></div>
 <section class="clock-panel" id="smartClock" data-page="home">
   <div class="clock-head"><h2>🕒 Smart Clock</h2><span class="clock-status" id="clockStatus">Sedia untuk Clock In</span></div>
@@ -77,10 +77,53 @@ body[data-current-page="attendance"] main>[data-page]:not([data-page="history"])
 <article class="panel" data-financial><h2>Pay Breakdown</h2><div class="results"><div class="result total"><small>Estimated Daily Pay</small><strong id="totalPay">RM0.00</strong></div><div class="result"><small>Hours Worked</small><strong id="hoursWorked">0.00 h</strong></div><div class="result"><small>Regular Pay</small><strong id="regularPay">RM0.00</strong></div><div class="result"><small>Overtime Hours</small><strong id="overtimeHours">0.00 h</strong></div><div class="result"><small>Overtime Pay</small><strong id="overtimePay">RM0.00</strong></div></div><p style="font-size:10px;line-height:1.6;color:var(--muted)">Estimate only. Use the regular hours and overtime multiplier from your employment terms.</p></article></div></section>
 <section class="section panel" id="monthlyCard" data-page="history" data-financial hidden><div id="monthDays">0</div><div id="monthHours">0.00 h</div><div id="monthPay">RM0.00</div></section>
 <section class="section panel" id="historySection" data-page="history"><div class="section-head"><div><h2>Work History</h2><p>Review your saved shifts.</p></div><button class="secondary" id="export" type="button">Export PDF</button></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Day Type</th><th>Hours</th><th>Pay</th><th>Note</th><th>Actions</th></tr></thead><tbody id="historyBody"></tbody></table></div></section>
+
+<section class="section" id="profilePage" data-page="profile">
+  <div class="section-head">
+    <div><h2>My Profile</h2><p>Your personal and work details for ShiftPay.</p></div>
+    <button class="secondary" type="button" id="profileBack">← Home</button>
+  </div>
+  <article class="panel" style="margin-bottom:14px">
+    <h2>Personal Information</h2>
+    <div class="fields">
+      <div class="field"><label for="profileName">FULL NAME</label><input id="profileName" type="text" maxlength="80" placeholder="Your name"></div>
+      <div class="field"><label for="profileEmail">EMAIL (OPTIONAL)</label><input id="profileEmail" type="email" maxlength="120" placeholder="you@example.com"></div>
+      <div class="field"><label for="profileCountry">COUNTRY</label><input id="profileCountry" type="text" maxlength="80" placeholder="e.g. Malaysia"></div>
+    </div>
+  </article>
+  <article class="panel" style="margin-bottom:14px">
+    <h2>Work Information</h2>
+    <div class="fields">
+      <div class="field"><label for="profileCompany">COMPANY</label><input id="profileCompany" type="text" maxlength="100" placeholder="Company name"></div>
+      <div class="field"><label for="profilePosition">JOB TITLE</label><input id="profilePosition" type="text" maxlength="80" placeholder="Your position"></div>
+      <div class="field"><label for="profileRate">DEFAULT HOURLY RATE</label><input id="profileRate" type="number" min="0" step="0.01" placeholder="13.00"></div>
+      <div class="field"><label for="profileRegular">REGULAR HOURS / DAY</label><input id="profileRegular" type="number" min="0" max="24" step="0.25" placeholder="8"></div>
+      <div class="field"><label for="profileBreak">DEFAULT UNPAID BREAK (HOURS)</label><input id="profileBreak" type="number" min="0" max="24" step="0.25" placeholder="0"></div>
+      <div class="field"><label for="profileOT">DEFAULT OT MULTIPLIER</label><input id="profileOT" type="number" min="1" max="5" step="0.1" placeholder="1.5"></div>
+    </div>
+    <p style="font-size:10px;color:var(--muted);line-height:1.5;margin-bottom:0">These are saved profile defaults. They will only be copied into the Calculator when you choose Apply to Calculator.</p>
+  </article>
+  <article class="panel" style="margin-bottom:14px">
+    <h2>Language & Currency</h2>
+    <div class="fields">
+      <div class="field"><label for="profileLanguage">LANGUAGE</label><select id="profileLanguage"><option value="en">English</option><option value="ms">Bahasa Melayu</option><option value="id">Bahasa Indonesia</option><option value="es">Español</option><option value="fr">Français</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="ar">العربية</option></select></div>
+      <div class="field"><label for="profileCurrency">CURRENCY</label><select id="profileCurrency"></select></div>
+    </div>
+  </article>
+  <div class="actions">
+    <button class="primary" id="profileSave" type="button">Save Profile</button>
+    <button class="secondary" id="profileApply" type="button">Apply to Calculator</button>
+    <button class="secondary" id="profileReset" type="button">Clear Profile</button>
+  </div>
+  <p id="profileMessage" role="status" aria-live="polite" style="font-size:11px;color:var(--green);min-height:18px"></p>
+  <p style="font-size:10px;color:var(--muted);line-height:1.5">Profile information is stored locally on this device. It is not an online account and does not sync to other devices.</p>
+</section>
+
 <section class="banner" id="premiumSection" data-page="premium"><div><h2>♛ ShiftPay Premium</h2><p>Unlock advanced analytics, PDF reports and more tools.</p><div id="premiumStatus" style="font-size:11px;color:#ffe39a;margin-top:8px">Check your Premium status below.</div></div><div class="benefits">∞ Unlimited records<br>▤ PDF reports<br>▥ Advanced analytics<br>◇ Ad-free experience</div><button class="gold" onclick="document.getElementById('premiumAccountPanel').scrollIntoView({behavior:'smooth'})">Upgrade Now →</button></section>
 <section class="section panel" id="premiumAccountPanel" data-page="premium"><div class="section-head"><div><h2>Premium Account</h2><p>Sign in or create your ShiftPay account.</p></div></div><div id="premiumFeatureList" style="color:var(--muted);font-size:12px;margin-bottom:14px">Premium includes advanced tools and reports.</div><div class="fields"><div class="field"><label for="premiumEmail">EMAIL</label><input id="premiumEmail" type="email" placeholder="you@example.com"></div><div class="field"><label for="premiumPassword">PASSWORD</label><input id="premiumPassword" type="password" placeholder="Password"></div></div><div class="actions"><button class="primary" id="premiumSignup" type="button">Create Account</button><button class="secondary" id="premiumLogin" type="button">Login</button><button class="secondary" id="premiumLogout" type="button">Logout</button></div><div id="premiumPayment" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><div class="field"><label for="premiumReference">PAYMENT REFERENCE</label><input id="premiumReference" type="text" placeholder="Payment reference"></div><div class="actions"><button class="gold" id="premiumSubmit" type="button">Submit Payment Reference</button></div></div><div id="premiumFeatures" hidden></div><div id="premiumMonth" hidden></div><div id="budgetAmount" hidden></div><div id="premiumSummary" hidden></div><div id="premiumCalendar" hidden></div><div id="premiumOT" hidden></div><div id="premiumBudget" hidden></div><div id="premiumPDF" hidden></div><div id="premiumOutput" hidden></div></section>
 <footer data-page="home">© 2026 ShiftPay · Work smart. Earn more. · Estimated calculations only.</footer></main></div>
 <nav class="mobile" aria-label="Bottom navigation"><button type="button" class="active" data-tab="home">⌂<br>Home</button><button type="button" data-tab="calculator">▦<br>Calculator</button><button type="button" data-tab="attendance">🗓<br>Attendance</button><button type="button" data-tab="premium">♛<br>Premium</button></nav>
+<script src="profile.js?v=20261209-profile1"></script>
 <script src="premium.js"></script>
 <script src="premium-dates.js"></script>
 <script src="approval.js"></script>
@@ -92,7 +135,7 @@ document.querySelectorAll('.range button').forEach(b=>b.addEventListener('click'
 
 // Compact four-page navigation. Existing calculator, history and Premium IDs stay unchanged.
 (function(){
-  const pages=['home','attendance','calculator','premium'];
+  const pages=['home','attendance','calculator','premium','profile'];
   function showPage(page){
     if(!pages.includes(page)) page='home';
     const contentPage=page==='attendance'?'history':page;
