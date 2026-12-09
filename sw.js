@@ -1,5 +1,5 @@
 
-const CACHE = 'shiftpay-v19';
+const CACHE = 'shiftpay-v20';
 
 const ASSETS = [
   './',
@@ -9,7 +9,10 @@ const ASSETS = [
   './app.js',
   './profile.js',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './shiftpay-icon.svg',
+  './icon192.png',
+  './icon%20512.png'
 ];
 
 self.addEventListener('install', event => {
