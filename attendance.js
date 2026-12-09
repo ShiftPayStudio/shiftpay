@@ -522,7 +522,7 @@
   }
 
   function downloadTimesheet() {
-    const month = $('spTimesheetMonth').value || monthKey(today());
+    const month = monthKey(today());
 
     const dates = Object.keys(attendance)
       .filter(date => monthKey(date) === month)
@@ -678,33 +678,7 @@
       </div>
 
       <div class="sp-actions" style="margin-top:14px">
-        <button class="sp-btn alt" id="spShowTimesheet" type="button">Download Timesheet</button>
-      </div>
-
-      <div class="sp-card" id="spTimesheetPanel" hidden>
-        <h2>Monthly Timesheet</h2>
-        <label for="spTimesheetMonth">SELECT MONTH</label>
-        <input id="spTimesheetMonth" type="month">
-        <div class="sp-stats" style="margin:14px 0">
-          <div class="sp-stat">Working days<strong id="spTotalDays">0</strong></div>
-          <div class="sp-stat">Paid hours<strong id="spTotalHours">0 h</strong></div>
-          <div class="sp-stat">OT hours<strong id="spTotalOT">0 h</strong></div>
-        </div>
-        <div id="spMonthSalary" style="margin:12px 0"></div>
-        <div class="sp-table-wrap">
-          <table>
-            <thead><tr>
-              <th>Date</th><th>Status</th><th>Clock In</th><th>Clock Out</th>
-              <th>Paid Hours</th><th>OT Hours</th><th>Hourly Rate</th>
-              <th>Regular Pay</th><th>OT Pay</th><th>Daily Total</th>
-              <th>Note</th><th>Action</th>
-            </tr></thead>
-            <tbody id="spTimesheetBody"></tbody>
-          </table>
-        </div>
-        <div class="sp-actions">
-          <button class="sp-btn" id="spDownload">Download Timesheet CSV</button>
-        </div>
+        <button class="sp-btn alt" id="spDownload" type="button">Download Timesheet CSV</button>
       </div>
     `;
 
@@ -725,20 +699,7 @@
 
     $('spSave').addEventListener('click', saveEditor);
     $('spClear').addEventListener('click', clearEditor);
-    $('spShowTimesheet').addEventListener('click', () => {
-      const panel = $('spTimesheetPanel');
-      const opening = panel.hidden;
-      panel.hidden = !opening;
-      $('spShowTimesheet').textContent = opening
-        ? 'Hide Timesheet'
-        : 'Download Timesheet';
-      if (opening) {
-        renderTimesheet();
-        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
     $('spDownload').addEventListener('click', downloadTimesheet);
-    $('spTimesheetMonth').addEventListener('change', renderTimesheet);
 
     ['spStart','spEnd','spBreak','spStatus','spNote'].forEach(id => {
       $(id).addEventListener('input', updatePreview);
