@@ -334,6 +334,7 @@
   }
 
   function calc() {
+    const dayStatus = $('dayStatus')?.value || 'Work';
     const start = timeMinutes($('startTime')?.value);
     const end = timeMinutes($('endTime')?.value);
     const rate = Number($('hourlyRate')?.value);
@@ -358,14 +359,13 @@
       $('otMultiplier').readOnly = false;
     }
 
-    let minutes = end - start;
-    if (minutes < 0) minutes += 1440;
-
-    if (breakMinutes > minutes) {
-      return null;
+    let minutes = 0;
+    if (dayStatus === 'Work') {
+      minutes = end - start;
+      if (minutes < 0) minutes += 1440;
+      if (breakMinutes > minutes) return null;
+      minutes -= breakMinutes;
     }
-
-    minutes -= breakMinutes;
 
     const hours = minutes / 60;
     const regular = Math.min(hours, regularLimit);
@@ -374,6 +374,7 @@
     const otPay = ot * rate * multiplier;
 
     current = {
+      status:dayStatus,
       hours, regular, ot, regularPay, otPay,
       total:regularPay+otPay,
       hourlyRate:rate,
@@ -438,6 +439,7 @@
     editingId = r.id;
 
     $('workDate').value = r.date || localDateString();
+    if ($('dayStatus')) $('dayStatus').value = r.status || 'Work';
     $('hourlyRate').value = r.hourlyRate ?? '';
     $('startTime').value = r.startTime || '';
     $('endTime').value = r.endTime || '';
@@ -598,6 +600,7 @@
     const record = {
       id:editingId ?? Date.now(),
       date,
+      status:$('dayStatus')?.value || 'Work',
       hours:result.hours,
       regular:result.regular,
       ot:result.ot,
@@ -637,6 +640,7 @@
   function resetForm() {
     cancelEdit();
     $('workDate').value = localDateString();
+    if ($('dayStatus')) $('dayStatus').value = 'Work';
     $('hourlyRate').value =
       localStorage.getItem('shiftpay_last_hourly_rate') || '';
     $('startTime').value = '08:00';
