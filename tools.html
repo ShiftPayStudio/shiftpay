@@ -115,6 +115,13 @@
 
 @media(max-width:560px){.wrap{padding:15px 12px 40px}.grid{gap:9px}.tool{padding:13px;min-height:137px}.hero{padding:18px}.panel{padding:13px}.head{margin-bottom:15px}}
 @media print{body{background:#fff;color:#111}.wrap,.head,.hero,.grid,.panel:not(#resumePanel),.panel-head,.actions,.muted,.foot{display:none!important}#resumePanel{display:block!important;border:0;background:#fff;padding:0;margin:0}.preview{margin:0;padding:0;border-radius:0}.preview h2{color:#172d1b}}
+
+.resume-studio{border:1px solid #29452f;border-radius:20px;padding:16px;background:radial-gradient(ellipse at 0 0,#1b3521 0,transparent 45%),#0b120d;margin:12px 0 18px}.studio-kicker{font-size:9px;font-weight:900;letter-spacing:1.8px;color:#b7ff78}.studio-title{font-size:20px;font-weight:850;letter-spacing:-.5px;margin:6px 0}.studio-copy{font-size:11px;color:#a8bca9;line-height:1.55;max-width:520px}
+.template-card{padding:10px;background:linear-gradient(145deg,#152219,#0a100c);border-color:#304b35;border-radius:15px}.template-card.active{background:linear-gradient(145deg,#1b3020,#0c140e);box-shadow:0 0 0 1px #b7ff78,0 8px 22px #0005}.mini-cv{height:135px;padding:15px 12px;gap:8px;border:1px solid #dce5d9;box-shadow:0 6px 16px #0005}.mini-cv i{height:35px;margin:-15px -12px 3px}.mini-cv b{height:6px;width:64%;background:#48614a}.mini-cv em{height:4px}.mini-cv:after{top:72px;height:48px}.template-card>strong{font-size:12px;margin-top:10px}.template-card:after{content:'PREVIEW';display:block;color:#b7ff78;font-size:8px;font-weight:900;letter-spacing:1px;margin-top:8px}
+.resume-stepper{display:flex;gap:7px;margin:0 0 15px;overflow-x:auto;padding-bottom:4px}.resume-step{flex:1;min-width:75px;border:1px solid #2e4432;background:#101a13;color:#a9bba9;border-radius:11px;padding:9px 8px;text-align:left;font-size:10px}.resume-step b{display:block;color:#effff4;font-size:11px;margin-bottom:3px}.resume-step.active{background:#203a24;border-color:#b7ff78;color:#c9f8ae}.resume-step.active b{color:#b7ff78}.resume-progress{height:4px;background:#233528;border-radius:9px;overflow:hidden;margin:0 0 16px}.resume-progress span{display:block;height:100%;width:25%;background:linear-gradient(90deg,#78b94b,#caff91);transition:width .2s}.resume-step-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.resume-step-title h3{font-size:15px;margin:0;color:#effff4}.resume-step-title small{font-size:10px;color:#9bb4a3}.resume-form-grid .field{padding:10px 11px;border:1px solid #263d2b;border-radius:12px;background:#0b130d;margin:6px 0}.resume-form-grid .field label{color:#c5d8c4}.resume-form-grid .field input,.resume-form-grid .field textarea{background:#080e09;border-color:#304a35}.resume-form-grid .field:focus-within{border-color:#82bb57;box-shadow:0 0 0 2px #82bb571c}.resume-step-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #253a29;padding-top:13px;margin-top:14px}.resume-step-actions .btn{min-width:105px}.resume-step-actions .step-note{font-size:9px;color:#8fa591}
+.resume-layout{grid-template-columns:minmax(0,.95fr) minmax(320px,1.05fr);gap:20px}.preview-shell{background:linear-gradient(145deg,#18251b,#0c130e);border:1px solid #304a35;border-radius:16px;padding:12px}.preview-shell .panel-head{margin:2px 2px 12px}.preview-shell .resume-preview{position:static;box-shadow:0 12px 30px #0005}
+@media(max-width:760px){.resume-layout{grid-template-columns:1fr}.preview-shell{order:-1}.resume-preview{position:static}.template-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:430px){.mini-cv{height:105px;padding:12px 9px}.mini-cv i{margin:-12px -9px 2px}.mini-cv:after{top:62px;height:34px}.resume-studio{padding:13px}.resume-step{min-width:68px;padding:8px 6px}}
+
 </style>
 </head>
 <body>
@@ -146,7 +153,7 @@
 </section>
 
 <section class="panel" id="resumePanel" hidden>
-<div class="panel-head"><div><h2>Professional Resume Builder</h2><p class="sub">Choose a design, complete your details and preview a polished CV. Everything stays in this browser.</p></div><button class="close" data-close>✕</button></div>
+<div class="panel-head"><div><h2>Resume Studio</h2><p class="sub">Create a job-ready CV with a professional layout.</p></div><button class="close" data-close>✕</button></div><div class="resume-studio"><div class="studio-kicker">SHIFTPAY · CAREER TOOLS</div><div class="studio-title">Make your next move count.</div><div class="studio-copy">Choose a visual style, add your career details and export a polished resume ready to share with employers.</div></div>
 <div class="template-intro"><div><strong>Choose a resume design</strong><p class="sub">Tap a design to preview it first. Your current resume will only change when you press Use this template.</p></div><span class="template-count">9 DESIGNS</span></div>
 <div class="template-gallery" role="group" aria-label="Resume templates">
 <button type="button" class="template-card active" data-template="modern"><span class="mini-cv mini-modern"><i></i><b></b><em></em><em></em><em></em><small></small></span><strong>Modern</strong><small>Professional · green</small></button>
@@ -163,6 +170,7 @@
 <div class="template-modal-card"><div class="template-modal-head"><div><strong id="templateModalTitle">Template preview</strong><p class="sub">Preview with your current details</p></div><button type="button" class="close" id="closeTemplateModal">✕</button></div><div id="templateModalPreview" class="resume-preview modern"></div><div class="template-modal-actions"><button type="button" class="btn alt" id="cancelTemplate">Cancel</button><button type="button" class="btn" id="useTemplate">Use this template</button></div></div></div>
 <div class="resume-layout">
 <div id="resumeForm">
+<div class="resume-stepper" role="tablist" aria-label="Resume sections"><button type="button" class="resume-step active" data-resume-step="0"><b>01 · Profile</b>Contact details</button><button type="button" class="resume-step" data-resume-step="1"><b>02 · Experience</b>Work history</button><button type="button" class="resume-step" data-resume-step="2"><b>03 · Skills</b>Education & skills</button><button type="button" class="resume-step" data-resume-step="3"><b>04 · Extras</b>Projects & more</button></div><div class="resume-progress"><span id="resumeProgressBar"></span></div><div class="resume-step-title"><h3 id="resumeStepHeading">Personal profile</h3><small id="resumeStepCount">STEP 1 OF 4</small></div>
 <div class="resume-form-grid">
 <div class="field wide"><label>PROFILE PHOTO (OPTIONAL)</label><div class="photo-row"><img id="cvPhotoPreview" class="photo-preview" alt="Profile photo preview" hidden><input id="cvPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div><span class="hint">Use a clear, professional headshot. Image is embedded in your resume preview.</span></div>
 <div class="field"><label>FULL NAME *</label><input id="cvName" placeholder="Your full name" maxlength="90"></div>
@@ -179,14 +187,16 @@
 <div class="field"><label>CERTIFICATIONS</label><textarea id="cvCertifications" placeholder="Safety & Health course, First Aid, etc."></textarea></div>
 <div class="field wide"><label>PROJECTS / ACHIEVEMENTS (OPTIONAL)</label><textarea id="cvProjects" placeholder="Project name — what you contributed and the result"></textarea></div>
 </div>
+<div class="resume-step-actions"><span class="step-note" id="resumeStepHint">Start with your name and contact details.</span><div class="actions" style="margin:0"><button type="button" class="btn alt" id="resumeStepBack" disabled>Back</button><button type="button" class="btn" id="resumeStepNext">Next step →</button></div></div>
 <div class="resume-tools"><button class="btn" id="previewResume">Update Preview</button><button class="btn alt" id="saveResumeDraft">Save Draft</button><button class="btn alt" id="loadResumeDraft">Load Draft</button><button class="btn alt" id="clearResume">Clear Form</button></div>
 <p class="hint">Tip: use short bullet points and describe results where possible. Avoid adding sensitive personal information such as ID numbers.</p>
 </div>
-<div>
-<div class="panel-head"><div><h2 style="font-size:14px">Live Preview</h2><p class="sub">Your selected template appears here.</p></div></div>
+<div class="preview-shell">
+<div class="panel-head"><div><h2 style="font-size:14px">Live resume preview</h2><p class="sub">Your design updates as you complete the form.</p></div><span class="template-count">A4 FORMAT</span></div>
 <div id="resumePreview" class="resume-preview modern"><div class="cv-top"><h2>Your Name</h2><div class="cv-role">Your Profession</div><div class="cv-contact">Email · Phone · Location</div></div><div class="cv-body"><div class="cv-section"><h3>Professional Summary</h3><p>Your professional summary will appear here.</p></div><div class="cv-section"><h3>Experience</h3><p>Your work experience will appear here.</p></div><div class="cv-section"><h3>Education & Skills</h3><p>Your qualifications and skills will appear here.</p></div></div></div>
 <div class="actions"><button class="btn" id="printResume">Print / Save as PDF</button><button class="btn alt" id="downloadResumeHtml">Download Resume</button></div>
 <div class="status" id="resumeStatus" aria-live="polite"></div>
+</div>
 </div>
 </div>
 </section>
@@ -236,6 +246,31 @@
   cv(targetId).className='resume-preview '+templateOverride;
   cv('resumeStatus').textContent='Preview updated. Review your details before exporting.';
  }
+
+ // Guided four-step editor; keeps existing field IDs and draft compatibility.
+ const resumeStepGroups=[['cvPhoto','cvName','cvRole','cvEmail','cvPhone','cvLocation','cvLink'],['cvSummary','cvExperience'],['cvEducation','cvSkills','cvLanguages','cvCertifications'],['cvProjects']];
+ const resumeStepTitles=['Personal profile','Experience & summary','Education & skills','Additional details'];
+ const resumeStepHints=['Start with your name and contact details.','Describe your strengths and the impact of your work.','Add qualifications, practical skills and certificates.','Add projects or achievements that make you stand out.'];
+ let activeResumeStep=0;
+ const allResumeFields=Array.from(document.querySelectorAll('#resumeForm .resume-form-grid .field'));
+ function showResumeStep(step){
+  activeResumeStep=Math.max(0,Math.min(3,step));
+  const allowed=new Set(resumeStepGroups[activeResumeStep]);
+  allResumeFields.forEach(field=>{const input=field.querySelector('input[id],textarea[id]');field.hidden=!input||!allowed.has(input.id);});
+  document.querySelectorAll('[data-resume-step]').forEach((button,index)=>{button.classList.toggle('active',index===activeResumeStep);button.setAttribute('aria-selected',index===activeResumeStep?'true':'false');});
+  cv('resumeStepHeading').textContent=resumeStepTitles[activeResumeStep];
+  cv('resumeStepCount').textContent='STEP '+(activeResumeStep+1)+' OF 4';
+  cv('resumeStepHint').textContent=resumeStepHints[activeResumeStep];
+  cv('resumeProgressBar').style.width=((activeResumeStep+1)*25)+'%';
+  cv('resumeStepBack').disabled=activeResumeStep===0;
+  cv('resumeStepNext').textContent=activeResumeStep===3?'Back to profile ↑':'Next step →';
+ }
+ document.querySelectorAll('[data-resume-step]').forEach(button=>button.addEventListener('click',()=>showResumeStep(Number(button.dataset.resumeStep))));
+ cv('resumeStepBack').addEventListener('click',()=>showResumeStep(activeResumeStep-1));
+ cv('resumeStepNext').addEventListener('click',()=>showResumeStep(activeResumeStep===3?0:activeResumeStep+1));
+ showResumeStep(0);
+ cvIds.forEach(id=>cv(id).addEventListener('input',()=>{if(val('cvName'))buildResume();}));
+
  let pendingTemplate='modern';
  const templateModal=cv('templateModal');
  function closeTemplatePreview(){templateModal.hidden=true;}
