@@ -1,176 +1,592 @@
-/* ShiftPay Attendance Calendar + shared salary records */
+/* ShiftPay Attendance + Monthly Timesheet */
 'use strict';
 (() => {
-  const AKEY='shiftpay_attendance', RKEY='shiftpay_records';
-  const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
-  const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
-  const money=n=>'RM'+(Number(n)||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
-  let selectedDate=today(), viewDate=new Date(), attendance={}, breakManual=false;
-  try { const x=JSON.parse(localStorage.getItem(AKEY)||'{}'); attendance=x&&typeof x==='object'&&!Array.isArray(x)?x:{}; } catch(_){}
-  function salaryRecords(){try{const x=JSON.parse(localStorage.getItem(RKEY)||'[]');return Array.isArray(x)?x:[];}catch(_){return [];}}
-  function writeRecords(list){
-    try{
-      localStorage.setItem(RKEY,JSON.stringify(list));
-      if(typeof records!=='undefined'){records=list;if(typeof render==='function')render();}
-    }catch(_){alert('Rekod gaji tidak dapat diselaraskan. Semak ruang storan telefon.');}
-  }
-  function saveAttendance(){try{localStorage.setItem(AKEY,JSON.stringify(attendance));return true;}catch(_){alert('Tidak dapat menyimpan. Ruang storan telefon mungkin penuh.');return false;}}
-  function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function salaryRecord(date){return salaryRecords().find(r=>r.date===date);}
-  function statusFor(date){return attendance[date]?.status||(salaryRecord(date)?'Hadir':'');}
+  const AKEY = 'shiftpay_attendance';
+  const RKEY = 'shiftpay_records';
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
 
-  function styles(){
-    if($('spAttendanceStyle'))return;
-    const s=document.createElement('style');s.id='spAttendanceStyle';s.textContent=`
-      #analytics,#historySection,#monthlyCard{display:none!important}
-      #spAttendancePanel{grid-column:1/-1}.sp-cal-head{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
-      .sp-cal-head b{text-transform:capitalize;font-size:15px}.sp-cal-head button{background:#102746;color:white;border:1px solid #345578;border-radius:9px;padding:5px 17px;font-size:22px}
-      .sp-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-      .sp-day-name{text-align:center;color:#9bb1cf;font-size:10px;padding:7px 0}
-      .sp-day{min-height:47px;border:1px solid #23456e;background:#071831;color:white;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700}
-      .sp-day.empty{visibility:hidden}.sp-day small{font-size:8px}.sp-day.present{background:#075a48;border-color:#20b88c}
-      .sp-day.leave{background:#54421c;border-color:#b98b35}.sp-day.absent{background:#642d3a;border-color:#d45b70}
-      .sp-day.rest{background:#253c60;border-color:#5479a9}.sp-day.holiday{background:#5a481b;border-color:#e3c04d;color:#ffe38a}
-      .sp-day.is-today{outline:2px solid #1688ff;outline-offset:1px}
-      .sp-legend{display:flex;flex-wrap:wrap;gap:9px 14px;margin-top:15px;color:#c5d5e9;font-size:10px}
-      .sp-report-mini{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px;padding:9px 11px;border:1px solid #28486c;border-radius:12px;background:#081a33}
-      .sp-report-mini small{display:block;color:#9bb1cf;font-size:9px;margin-top:4px}.sp-report-mini button{padding:8px 12px;font-size:10px}
-      .sp-back{margin-bottom:12px;padding:9px 13px}#spEditDateTitle{font-size:16px;margin:3px 0 16px}
-      .sp-edit-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sp-edit-fields .full{grid-column:1/-1}
-      .sp-edit-fields select,.sp-edit-fields textarea,.sp-edit-fields input:not([type=checkbox]){width:100%;padding:12px;border-radius:10px;border:1px solid #345578;background:#071831;color:white}
-      .sp-hours{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:9px}
-      .sp-hours>div{padding:12px;border:1px solid #23456e;border-radius:11px;background:#081a33}
-      .sp-hours small{display:block;color:#9bb1cf;font-size:9px;margin-bottom:6px}.sp-hours b{font-size:18px;color:#75e2bd}
-      .sp-holiday{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:#f3d77b;font-size:11px}
-      .sp-holiday input{width:17px;height:17px;accent-color:#e4bc45}
-      .sp-break-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid #345578;border-radius:10px;background:#081a33}
-      .sp-break-line strong{color:#75e2bd;font-size:13px}
-      .sp-break-line button,.sp-break-auto{border:1px solid #345578;background:#102746;color:#dceaff;border-radius:8px;padding:7px 10px;font-size:10px;font-weight:700}
-      .sp-break-auto{margin-top:7px}.sp-break-help{display:block;color:#9bb1cf;font-size:9px;margin-top:6px}
-      @media(max-width:480px){.sp-day{min-height:42px;border-radius:8px}.sp-edit-fields{grid-template-columns:1fr}
-      .sp-edit-fields .full,.sp-hours{grid-column:auto}.sp-report-mini{align-items:flex-start}
-}`;
-    document.head.appendChild(s);
-  }
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  };
 
-  function autoBreakHours(){
-    const start=$('spStart')?.value||'',end=$('spEnd')?.value||'';if(!start||!end)return 0;
-    const mins=v=>{const [h,m]=v.split(':').map(Number);return h*60+m;};
-    const a=mins(start);let b=mins(end);if(b<=a)b+=1440;
-    const lunch=Math.max(0,Math.min(b,780)-Math.max(a,720));
-    const extra=b>1200?60:0;
-    return (lunch+extra)/60;
-  }
-  function refreshBreakUI(){
-    const input=$('spBreak');if(!input)return;
-    if(!breakManual)input.value=autoBreakHours().toFixed(2);
-    const v=Math.max(0,Number(input.value||0));
-    if($('spBreakLabel'))$('spBreakLabel').textContent=(breakManual?'Manual · ':'Auto · ')+v.toFixed(2)+' jam';
-    input.hidden=!breakManual;if($('spBreakAuto'))$('spBreakAuto').hidden=!breakManual;
-  }
-  function setBreakManual(){if(!breakManual){$('spBreak').value=autoBreakHours().toFixed(2);breakManual=true;}refreshBreakUI();calculateTimes();}
-  function setBreakAuto(){breakManual=false;refreshBreakUI();calculateTimes();}
-  function calculateTimes(){
-    const start=$('spStart')?.value||'',end=$('spEnd')?.value||'';
-    if(!breakManual)refreshBreakUI();
-    const breakHours=Math.max(0,Number($('spBreak')?.value||0));
-    if(!start||!end){$('spPaidHours').textContent='0.00 jam';$('spOTHours').textContent='0.00 jam';return{hours:0,ot:0,breakHours};}
-    const mins=v=>{const [h,m]=v.split(':').map(Number);return h*60+m;};
-    let duration=mins(end)-mins(start);if(duration<0)duration+=1440;
-    duration=Math.max(0,duration-breakHours*60);
-    const hours=duration/60,isSunday=new Date(selectedDate+'T12:00:00').getDay()===0;
-    const ot=isSunday?hours:Math.max(0,hours-8);
-    $('spPaidHours').textContent=hours.toFixed(2)+' jam';$('spOTHours').textContent=ot.toFixed(2)+' jam';
-    return{hours,ot,breakHours,isSunday};
-  }
-  function syncSalary(date,times,note,start,end,status){
-    const list=salaryRecords(),idx=list.findIndex(r=>r.date===date);
-    if(status!=='Hadir'||!start||!end){if(idx>=0){list.splice(idx,1);writeRecords(list);}return;}
-    const existing=idx>=0?list[idx]:{},rate=13;
-    const regular=times.isSunday?0:Math.min(times.hours,8),ot=times.isSunday?times.hours:Math.max(0,times.hours-8);
-    const multiplier=times.isSunday?2:1.5,regularPay=regular*rate,otPay=ot*rate*multiplier;
-    const record={...existing,id:existing.id||('attendance-'+date),date,startTime:start,endTime:end,breakHours:times.breakHours,
-      hours:times.hours,regular,ot,regularPay,otPay,total:regularPay+otPay,currency:'MYR',hourlyRate:rate,otMultiplier:multiplier,
-      note:note||(existing.note||''),attendanceManaged:true};
-    if(idx>=0)list[idx]=record;else list.push(record);writeRecords(list);
-  }
-
-  function showCalendar(){$('spCalendarView').hidden=false;$('spEditView').hidden=true;$('spCalendarPanelTitle').textContent='🗓️ Kalendar Kehadiran';}
-  function showEditor(date){
-    selectedDate=date;const saved=attendance[date]||{},salary=salaryRecord(date);
-    $('spEditDateTitle').textContent=new Date(date+'T00:00:00').toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-    $('spStart').value=saved.start||salary?.startTime||'';$('spEnd').value=saved.end||salary?.endTime||'';
-    breakManual=!!saved.breakManual;$('spBreak').value=breakManual?(saved.breakHours??0):'0';refreshBreakUI();
-    $('spStatus').value=saved.status||(salary?'Hadir':'Hadir');$('spHoliday').checked=!!saved.holiday;$('spNote').value=saved.note||salary?.note||'';
-    calculateTimes();$('spCalendarView').hidden=true;$('spEditView').hidden=false;$('spCalendarPanelTitle').textContent='✎ Edit Kehadiran';
-    $('spAttendancePanel').scrollIntoView({behavior:'smooth',block:'start'});
-  }
-  function buildCalendar(){
-    const y=viewDate.getFullYear(),m=viewDate.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
-    const label=new Intl.DateTimeFormat('ms-MY',{month:'long',year:'numeric'}).format(viewDate);
-    let html=`<div class="sp-cal-head"><button type="button" id="spPrev">‹</button><b>${esc(label)}</b><button type="button" id="spNext">›</button></div><div class="sp-cal-grid">`;
-    ['A','I','S','R','K','J','S'].forEach(x=>html+=`<div class="sp-day-name">${x}</div>`);
-    for(let i=0;i<first;i++)html+='<div class="sp-day empty"></div>';
-    for(let d=1;d<=days;d++){
-      const date=`${y}-${pad(m+1)}-${pad(d)}`,status=statusFor(date),holiday=!!attendance[date]?.holiday;
-      const cls=holiday?'holiday':status==='Hadir'?'present':status==='Cuti'?'leave':status==='Tidak Hadir'?'absent':status==='Hari Rehat'?'rest':'';
-      html+=`<button type="button" class="sp-day ${cls} ${date===today()?'is-today':''}" data-date="${date}"><span>${d}</span>${status||holiday?'<small>●</small>':''}</button>`;
+  const read = (key, fallback) => {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return value ?? fallback;
+    } catch {
+      return fallback;
     }
-    html+='</div>';$('spCalendar').innerHTML=html;
-    $('spPrev').onclick=()=>{viewDate=new Date(y,m-1,1);buildCalendar();};
-    $('spNext').onclick=()=>{viewDate=new Date(y,m+1,1);buildCalendar();};
-    $('spCalendar').querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>showEditor(b.dataset.date));
-  }
-  function saveSelected(){
-    const t=calculateTimes(),status=$('spStatus').value,note=$('spNote').value.trim(),start=$('spStart').value,end=$('spEnd').value;
-    attendance[selectedDate]={start,end,breakHours:t.breakHours,breakManual,hours:t.hours,ot:t.ot,status,holiday:$('spHoliday').checked,note,updatedAt:new Date().toISOString()};
-    if(!saveAttendance())return;syncSalary(selectedDate,t,note,start,end,status);
-    buildCalendar();showCalendar();alert('Rekod kehadiran dan gaji berjaya disimpan.');
-  }
-  function clearSelected(){
-    if(!confirm('Kosongkan rekod kehadiran untuk tarikh ini?'))return;
-    delete attendance[selectedDate];if(!saveAttendance())return;
-    const list=salaryRecords(),next=list.filter(r=>!(r.date===selectedDate&&r.attendanceManaged));
-    if(next.length!==list.length)writeRecords(next);buildCalendar();showCalendar();
-  }
-  function monthlyReport(){
-    const y=viewDate.getFullYear(),m=viewDate.getMonth(),mk=`${y}-${pad(m+1)}`,days=new Date(y,m+1,0).getDate(),recordsNow=salaryRecords();let rows='';
-    for(let d=1;d<=days;d++){
-      const date=`${mk}-${pad(d)}`,a=attendance[date],rs=recordsNow.filter(r=>r.date===date);if(!a&&!rs.length)continue;
-      const status=a?.holiday?'Cuti umum':(a?.status||'Hadir'),hours=a?.hours??rs.reduce((s,r)=>s+Number(r.hours||0),0),ot=a?.ot??rs.reduce((s,r)=>s+Number(r.ot||0),0),note=a?.note||rs.map(r=>r.note||'').filter(Boolean).join('; ');
-      rows+=`<tr><td>${date}</td><td>${esc(status)}</td><td>${esc(a?.start||'')}</td><td>${esc(a?.end||'')}</td><td>${Number(hours||0).toFixed(2)}</td><td>${Number(ot||0).toFixed(2)}</td><td>${esc(note)}</td></tr>`;
+  };
+
+  const write = (key, value) =>
+    localStorage.setItem(key, JSON.stringify(value));
+
+  let attendance = read(AKEY, {});
+  let records = read(RKEY, []);
+  if (!attendance || typeof attendance !== 'object' || Array.isArray(attendance)) attendance = {};
+  if (!Array.isArray(records)) records = [];
+
+  let selectedDate = today();
+  let shownMonth = new Date(`${today()}T12:00:00`);
+  let editingDate = null;
+
+  const getDate = date => {
+    if (attendance[date]) return attendance[date];
+    return {
+      start: '08:00',
+      end: '17:00',
+      breakMinutes: 60,
+      status: 'Work',
+      note: ''
+    };
+  };
+
+  const saveAttendance = (date, data) => {
+    attendance[date] = data;
+    write(AKEY, attendance);
+  };
+
+  const timeMinutes = value => {
+    if (!value || !value.includes(':')) return 0;
+    const [h, m] = value.split(':').map(Number);
+    return h * 60 + m;
+  };
+
+  const duration = (start, end) => {
+    let mins = timeMinutes(end) - timeMinutes(start);
+    if (mins < 0) mins += 1440;
+    return mins;
+  };
+
+  const money = (amount, currency) => {
+    if (amount === null || amount === undefined || !Number.isFinite(Number(amount))) return '—';
+    try {
+      return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: currency || 'MYR'
+      }).format(Number(amount));
+    } catch {
+      return `${currency || ''} ${Number(amount).toFixed(2)}`;
     }
-    const title=new Intl.DateTimeFormat('ms-MY',{month:'long',year:'numeric'}).format(viewDate);
-    const doc=`<!doctype html><html><head><meta charset="utf-8"><title>ShiftPay ${esc(title)}</title><style>body{font-family:Arial;padding:20px;color:#17243a}table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:7px;text-align:left;font-size:11px}th{background:#eaf1fa}@media print{button{display:none}}</style></head><body><h1>ShiftPay Attendance Report</h1><h3>${esc(title)}</h3><table><thead><tr><th>Date</th><th>Status</th><th>Clock In</th><th>Clock Out</th><th>Paid Hours</th><th>OT</th><th>Note</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No records</td></tr>'}</tbody></table><p>Generated by ShiftPay. Estimated values only.</p><button onclick="window.print()">Print / Save as PDF</button></body></html>`;
-    const url=URL.createObjectURL(new Blob([doc],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=`ShiftPay-${mk}.html`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
-    alert('Fail laporan HTML dimuat turun. Buka fail itu dan pilih Print > Save as PDF.');
+  };
+
+  const sameDateRecord = date =>
+    records.find(r => r && r.date === date && !r.attendanceManaged);
+
+  const lastValue = (key, fallback = '') =>
+    localStorage.getItem(key) || fallback;
+
+  function calculateDay(date, data) {
+    const totalMinutes = duration(data.start, data.end);
+    const breakMinutes = Math.max(0, Number(data.breakMinutes) || 0);
+    const paidMinutes = Math.max(0, totalMinutes - breakMinutes);
+    const hours = paidMinutes / 60;
+
+    const source = sameDateRecord(date);
+    const rateValue = source?.hourlyRate ?? lastValue('shiftpay_last_hourly_rate', '');
+    const rate = rateValue === '' ? null : Number(rateValue);
+
+    const regularValue = source?.regularHours ?? lastValue('shiftpay_last_regular_hours', '8');
+    const regularHours = Math.max(0, Number(regularValue) || 8);
+
+    const isSunday = new Date(`${date}T12:00:00`).getDay() === 0;
+    const multiplierValue = source?.otMultiplier ??
+      lastValue('shiftpay_last_ot_multiplier', '');
+    const multiplier = multiplierValue === ''
+      ? (isSunday ? 2 : 1.5)
+      : Number(multiplierValue);
+
+    const currency = source?.currency || lastValue('shiftpay_last_currency', 'MYR');
+    const overtimeHours = isSunday ? hours : Math.max(0, hours - regularHours);
+    const normalHours = Math.max(0, hours - overtimeHours);
+
+    if (rate === null || !Number.isFinite(rate) || rate <= 0) {
+      return {
+        hours, overtimeHours, normalHours, rate: null,
+        regularPay: null, overtimePay: null, totalPay: null,
+        currency, multiplier, regularHours
+      };
+    }
+
+    const regularPay = normalHours * rate;
+    const overtimePay = overtimeHours * rate * multiplier;
+
+    return {
+      hours, overtimeHours, normalHours, rate,
+      regularPay, overtimePay,
+      totalPay: regularPay + overtimePay,
+      currency, multiplier, regularHours
+    };
   }
 
-  function install(){
-    const lower=document.querySelector('.lower[data-page="history"]');if(!lower||$('spAttendancePanel'))return;
-    styles();if($('analytics'))$('analytics').style.display='none';if($('historySection'))$('historySection').style.display='none';
-    const old=document.querySelector('.lower[data-page="history"] > article:first-child');if(old)old.style.display='none';
-    const panel=document.createElement('article');panel.className='panel';panel.id='spAttendancePanel';
-    panel.innerHTML=`<h2 id="spCalendarPanelTitle">🗓️ Kalendar Kehadiran</h2>
-      <div id="spCalendarView"><div id="spCalendar"></div><div class="sp-legend"><span>🟢 Hadir</span><span>🟡 Cuti</span><span>🔴 Tidak hadir</span><span>🔵 Rehat</span><span>🟨 Cuti umum</span></div>
-      <div class="sp-report-mini"><div><b>Rekod Bulanan</b><small>Eksport kehadiran dan catatan.</small></div><button type="button" class="gold" id="spPDF">Download</button></div></div>
-      <div id="spEditView" hidden><button type="button" class="secondary sp-back" id="spBack">← Kembali ke Kalendar</button><h3 id="spEditDateTitle"></h3>
-      <div class="sp-edit-fields"><div class="field"><label for="spStart">WAKTU MASUK</label><input type="time" id="spStart"></div>
-      <div class="field"><label for="spEnd">WAKTU KELUAR</label><input type="time" id="spEnd"></div>
-      <div class="field full"><label>POTONGAN REHAT</label><div class="sp-break-line"><strong id="spBreakLabel">Auto · 0.00 jam</strong><button type="button" id="spBreakEdit">✏️ Edit</button></div>
-      <input type="number" min="0" step="0.25" id="spBreak" value="0" hidden><button type="button" class="sp-break-auto" id="spBreakAuto" hidden>↩ Kembali ke Auto</button>
-      <small class="sp-break-help">Auto: rehat bertindih 12:00–13:00, tambah 1 jam jika waktu keluar selepas 20:00.</small></div>
-      <div class="sp-hours"><div><small>JUMLAH JAM DIBAYAR</small><b id="spPaidHours">0.00 jam</b></div><div><small>JUMLAH OT HARI INI</small><b id="spOTHours">0.00 jam</b></div></div>
-      <div class="field full"><label for="spStatus">STATUS KEHADIRAN</label><select id="spStatus"><option value="Hadir">Hadir bekerja</option><option value="Cuti">Cuti</option><option value="Tidak Hadir">Tidak hadir</option><option value="Hari Rehat">Hari rehat</option></select></div>
-      <label class="sp-holiday"><input type="checkbox" id="spHoliday">Tandakan sebagai cuti umum</label>
-      <div class="field full"><label for="spNote">CATATAN</label><textarea id="spNote" rows="3" placeholder="Contoh: INJECTION PUMPS (K. HANIF)"></textarea></div></div>
-      <div class="actions"><button type="button" class="primary" id="spSave">✚ SIMPAN REKOD</button><button type="button" class="secondary" id="spClear">↺ KOSONGKAN</button></div></div>`;
-    lower.appendChild(panel);
-    $('spBack').onclick=showCalendar;$('spBreakEdit').onclick=setBreakManual;$('spBreakAuto').onclick=setBreakAuto;
-    $('spSave').onclick=saveSelected;$('spClear').onclick=clearSelected;$('spPDF').onclick=monthlyReport;
-    ['spStart','spEnd'].forEach(id=>$(id).addEventListener('input',()=>{if(!breakManual)refreshBreakUI();calculateTimes();}));
-    $('spBreak').addEventListener('input',calculateTimes);
-    buildCalendar();showCalendar();
+  function syncSalary(date, data) {
+    const result = calculateDay(date, data);
+    const index = records.findIndex(r =>
+      r && r.date === date && r.attendanceManaged === true
+    );
+
+    // If there is no hourly rate, keep attendance hours but do not invent salary.
+    const record = {
+      id: `attendance-${date}`,
+      date,
+      hours: Number(result.hours.toFixed(2)),
+      hoursWorked: Number(result.hours.toFixed(2)),
+      overtimeHours: Number(result.overtimeHours.toFixed(2)),
+      hourlyRate: result.rate,
+      regularHours: result.regularHours,
+      otMultiplier: result.multiplier,
+      regularPay: result.regularPay,
+      overtimePay: result.overtimePay,
+      pay: result.totalPay,
+      totalPay: result.totalPay,
+      currency: result.currency,
+      note: data.note || '',
+      attendanceManaged: true
+    };
+
+    if (index >= 0) records[index] = record;
+    else records.push(record);
+
+    write(RKEY, records);
+    window.dispatchEvent(new Event('shiftpay-records-updated'));
+    return result;
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+
+  function monthKey(date) {
+    return date.slice(0, 7);
+  }
+
+  function monthLabel(date) {
+    return new Date(`${date}T12:00:00`).toLocaleDateString(undefined, {
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  function renderCalendar() {
+    const year = shownMonth.getFullYear();
+    const month = shownMonth.getMonth();
+    const firstDay = new Date(year, month, 1).getDay();
+    const days = new Date(year, month + 1, 0).getDate();
+
+    const title = $('spMonthTitle');
+    const grid = $('spCalendarGrid');
+    if (!title || !grid) return;
+
+    title.textContent = shownMonth.toLocaleDateString(undefined, {
+      month: 'long',
+      year: 'numeric'
+    });
+
+    grid.innerHTML = '';
+    ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(day => {
+      const el = document.createElement('div');
+      el.className = 'sp-weekday';
+      el.textContent = day;
+      grid.appendChild(el);
+    });
+
+    for (let i = 0; i < firstDay; i++) {
+      const blank = document.createElement('div');
+      blank.className = 'sp-day blank';
+      grid.appendChild(blank);
+    }
+
+    for (let day = 1; day <= days; day++) {
+      const date = `${year}-${pad(month+1)}-${pad(day)}`;
+      const item = attendance[date];
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'sp-day';
+      if (date === selectedDate) el.classList.add('selected');
+      if (date === today()) el.classList.add('today');
+      if (item) el.classList.add('has-record');
+      el.innerHTML = `<span>${day}</span>${item ? '<i></i>' : ''}`;
+      el.addEventListener('click', () => {
+        selectedDate = date;
+        editingDate = date;
+        renderCalendar();
+        loadEditor(date);
+      });
+      grid.appendChild(el);
+    }
+  }
+
+  function loadEditor(date) {
+    const data = getDate(date);
+    $('spSelectedDate').textContent = new Date(`${date}T12:00:00`)
+      .toLocaleDateString(undefined, {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+    $('spStart').value = data.start || '08:00';
+    $('spEnd').value = data.end || '17:00';
+    $('spBreak').value = data.breakMinutes ?? 60;
+    $('spStatus').value = data.status || 'Work';
+    $('spNote').value = data.note || '';
+
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const date = editingDate || selectedDate;
+    const data = {
+      start: $('spStart').value,
+      end: $('spEnd').value,
+      breakMinutes: Number($('spBreak').value) || 0,
+      status: $('spStatus').value,
+      note: $('spNote').value.trim()
+    };
+
+    const result = calculateDay(date, data);
+    $('spPaidHours').textContent = `${result.hours.toFixed(2)} h`;
+    $('spOTHours').textContent = `${result.overtimeHours.toFixed(2)} h`;
+    $('spDailyPay').textContent = result.totalPay === null
+      ? 'Set hourly rate in Calculator'
+      : money(result.totalPay, result.currency);
+  }
+
+  function saveEditor() {
+    const date = editingDate || selectedDate;
+    const data = {
+      start: $('spStart').value,
+      end: $('spEnd').value,
+      breakMinutes: Math.max(0, Number($('spBreak').value) || 0),
+      status: $('spStatus').value,
+      note: $('spNote').value.trim()
+    };
+
+    if (data.status === 'Work' && (!data.start || !data.end)) {
+      alert('Please enter clock-in and clock-out time.');
+      return;
+    }
+
+    saveAttendance(date, data);
+    syncSalary(date, data);
+    renderCalendar();
+    renderTimesheet();
+    updatePreview();
+    alert('Attendance saved successfully.');
+  }
+
+  function clearEditor() {
+    const date = editingDate || selectedDate;
+    if (!confirm(`Delete Attendance for ${date}?`)) return;
+
+    delete attendance[date];
+    write(AKEY, attendance);
+
+    records = records.filter(r =>
+      !(r && r.date === date && r.attendanceManaged === true)
+    );
+    write(RKEY, records);
+    window.dispatchEvent(new Event('shiftpay-records-updated'));
+
+    loadEditor(date);
+    renderCalendar();
+    renderTimesheet();
+  }
+
+  function renderTimesheet() {
+    const monthInput = $('spTimesheetMonth');
+    const body = $('spTimesheetBody');
+    if (!monthInput || !body) return;
+
+    const month = monthInput.value || monthKey(today());
+    body.innerHTML = '';
+
+    const dates = Object.keys(attendance)
+      .filter(date => monthKey(date) === month)
+      .sort();
+
+    const totals = {};
+    let days = 0;
+    let totalHours = 0;
+    let totalOT = 0;
+
+    dates.forEach(date => {
+      const data = attendance[date];
+      const result = calculateDay(date, data);
+
+      if (data.status !== 'Off' && data.status !== 'Leave') days++;
+      totalHours += result.hours;
+      totalOT += result.overtimeHours;
+
+      const currency = result.currency || 'MYR';
+      if (!totals[currency]) {
+        totals[currency] = { regular: 0, overtime: 0, total: 0, hasRate: true };
+      }
+
+      if (result.totalPay === null) {
+        totals[currency].hasRate = false;
+      } else {
+        totals[currency].regular += result.regularPay;
+        totals[currency].overtime += result.overtimePay;
+        totals[currency].total += result.totalPay;
+      }
+
+      const tr = document.createElement('tr');
+      const cells = [
+        date,
+        data.status || 'Work',
+        data.start || '—',
+        data.end || '—',
+        `${result.hours.toFixed(2)} h`,
+        `${result.overtimeHours.toFixed(2)} h`,
+        result.rate === null ? '—' : money(result.rate, currency),
+        result.regularPay === null ? '—' : money(result.regularPay, currency),
+        result.overtimePay === null ? '—' : money(result.overtimePay, currency),
+        result.totalPay === null ? '—' : money(result.totalPay, currency),
+        data.note || ''
+      ];
+
+      cells.forEach(value => {
+        const td = document.createElement('td');
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      const action = document.createElement('td');
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.textContent = 'Edit';
+      edit.className = 'sp-small-btn';
+      edit.addEventListener('click', () => {
+        selectedDate = date;
+        editingDate = date;
+        renderCalendar();
+        loadEditor(date);
+        $('spAttendanceEditor').scrollIntoView({ behavior: 'smooth' });
+      });
+      action.appendChild(edit);
+      tr.appendChild(action);
+      body.appendChild(tr);
+    });
+
+    $('spTotalDays').textContent = days;
+    $('spTotalHours').textContent = `${totalHours.toFixed(2)} h`;
+    $('spTotalOT').textContent = `${totalOT.toFixed(2)} h`;
+
+    const salaryBox = $('spMonthSalary');
+    salaryBox.innerHTML = '';
+
+    Object.entries(totals).forEach(([currency, total]) => {
+      const line = document.createElement('div');
+      line.className = 'sp-salary-line';
+      line.textContent = total.hasRate
+        ? `${currency}: Regular ${money(total.regular, currency)} | OT ${money(total.overtime, currency)} | Total ${money(total.total, currency)}`
+        : `${currency}: Salary unavailable — enter hourly rate in Calculator.`;
+      salaryBox.appendChild(line);
+    });
+
+    if (!dates.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 12;
+      td.textContent = 'No attendance records for this month.';
+      tr.appendChild(td);
+      body.appendChild(tr);
+    }
+  }
+
+  function downloadTimesheet() {
+    const month = $('spTimesheetMonth').value || monthKey(today());
+    const dates = Object.keys(attendance)
+      .filter(date => monthKey(date) === month)
+      .sort();
+
+    const rows = dates.map(date => {
+      const data = attendance[date];
+      const r = calculateDay(date, data);
+      return [
+        date, data.status || 'Work', data.start || '', data.end || '',
+        r.hours.toFixed(2), r.overtimeHours.toFixed(2),
+        r.rate ?? '', r.regularPay ?? '', r.overtimePay ?? '',
+        r.totalPay ?? '', r.currency, data.note || ''
+      ];
+    });
+
+    const headers = [
+      'Date','Status','Clock In','Clock Out','Paid Hours','OT Hours',
+      'Hourly Rate','Regular Pay','OT Pay','Daily Total','Currency','Note'
+    ];
+
+    const csv = [headers, ...rows]
+      .map(row => row.map(value =>
+        `"${String(value ?? '').replace(/"/g, '""')}"`
+      ).join(','))
+      .join('\r\n');
+
+    const blob = new Blob(['\ufeff' + csv], {
+      type: 'text/csv;charset=utf-8;'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ShiftPay-Timesheet-${month}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function install() {
+    const host = document.querySelector('.lower[data-page="history"]');
+    if (!host || $('spAttendancePanel')) return;
+
+    const panel = document.createElement('section');
+    panel.id = 'spAttendancePanel';
+    panel.innerHTML = `
+      <style>
+        #spAttendancePanel{color:inherit;margin:18px 0;font-size:14px}
+        #spAttendancePanel .sp-card{background:var(--card,#101d29);border:1px solid var(--border,rgba(255,255,255,.1));border-radius:16px;padding:16px;margin:14px 0}
+        #spAttendancePanel button,#spAttendancePanel input,#spAttendancePanel select{font:inherit}
+        #spAttendancePanel button{cursor:pointer}
+        #spAttendancePanel input,#spAttendancePanel select{background:var(--input,#0b1722);color:inherit;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:9px;padding:10px;max-width:100%;width:100%;box-sizing:border-box}
+        #spAttendancePanel label{display:block;margin:10px 0 5px;font-size:12px;opacity:.8}
+        #spAttendancePanel .sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        #spAttendancePanel .sp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+        #spAttendancePanel .sp-btn{border:0;border-radius:9px;padding:10px 14px;background:#9be15d;color:#102018;font-weight:700}
+        #spAttendancePanel .sp-btn.alt{background:#263b4d;color:white}
+        #spAttendancePanel .sp-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
+        #spAttendancePanel .sp-weekday{text-align:center;font-size:11px;opacity:.7;padding:5px 0}
+        #spAttendancePanel .sp-day{min-height:42px;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:8px;background:transparent;color:inherit;position:relative}
+        #spAttendancePanel .sp-day.selected{outline:2px solid #9be15d}
+        #spAttendancePanel .sp-day.today{font-weight:800}
+        #spAttendancePanel .sp-day.has-record:after{content:'';position:absolute;width:5px;height:5px;border-radius:50%;background:#9be15d;bottom:4px;left:calc(50% - 2px)}
+        #spAttendancePanel .sp-day.blank{visibility:hidden}
+        #spAttendancePanel .sp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+        #spAttendancePanel .sp-stat{background:rgba(155,225,93,.08);border-radius:10px;padding:10px;min-width:0}
+        #spAttendancePanel .sp-stat strong{display:block;font-size:16px;margin-top:5px;overflow-wrap:anywhere}
+        #spAttendancePanel .sp-table-wrap{overflow-x:auto}
+        #spAttendancePanel table{border-collapse:collapse;width:100%;min-width:1100px;font-size:12px}
+        #spAttendancePanel th,#spAttendancePanel td{padding:9px;border-bottom:1px solid var(--border,rgba(255,255,255,.12));text-align:left;white-space:nowrap}
+        #spAttendancePanel th{opacity:.75}
+        #spAttendancePanel .sp-small-btn{background:#263b4d;color:white;border:0;border-radius:6px;padding:6px 9px}
+        #spAttendancePanel .sp-salary-line{padding:8px 0;border-bottom:1px solid var(--border,rgba(255,255,255,.12));overflow-wrap:anywhere}
+        @media(max-width:520px){#spAttendancePanel .sp-grid{grid-template-columns:1fr}#spAttendancePanel .sp-stats{grid-template-columns:1fr 1fr}}
+      </style>
+
+      <div class="sp-card">
+        <h2>Attendance Calendar</h2>
+        <div class="sp-actions">
+          <button class="sp-btn alt" id="spPrevMonth">‹ Previous</button>
+          <strong id="spMonthTitle" style="align-self:center"></strong>
+          <button class="sp-btn alt" id="spNextMonth">Next ›</button>
+        </div>
+        <div class="sp-calendar" id="spCalendarGrid"></div>
+      </div>
+
+      <div class="sp-card" id="spAttendanceEditor">
+        <h2>Daily Attendance</h2>
+        <p id="spSelectedDate"></p>
+        <div class="sp-grid">
+          <div>
+            <label for="spStart">CLOCK IN</label>
+            <input id="spStart" type="time" value="08:00">
+          </div>
+          <div>
+            <label for="spEnd">CLOCK OUT</label>
+            <input id="spEnd" type="time" value="17:00">
+          </div>
+          <div>
+            <label for="spBreak">UNPAID BREAK (MINUTES)</label>
+            <input id="spBreak" type="number" min="0" step="1" value="60">
+          </div>
+          <div>
+            <label for="spStatus">STATUS</label>
+            <select id="spStatus">
+              <option value="Work">Work</option>
+              <option value="Off">Day Off</option>
+              <option value="Leave">Leave</option>
+              <option value="Holiday">Public Holiday</option>
+            </select>
+          </div>
+          <div style="grid-column:1/-1">
+            <label for="spNote">NOTE</label>
+            <input id="spNote" type="text" placeholder="Optional note">
+          </div>
+        </div>
+
+        <div class="sp-stats" style="margin-top:14px">
+          <div class="sp-stat">Paid hours<strong id="spPaidHours">0 h</strong></div>
+          <div class="sp-stat">Overtime<strong id="spOTHours">0 h</strong></div>
+          <div class="sp-stat">Estimated pay<strong id="spDailyPay">—</strong></div>
+        </div>
+        <div class="sp-actions">
+          <button class="sp-btn" id="spSave">Save Attendance</button>
+          <button class="sp-btn alt" id="spClear">Delete Day</button>
+        </div>
+      </div>
+
+      <div class="sp-card">
+        <h2>Monthly Timesheet</h2>
+        <label for="spTimesheetMonth">SELECT MONTH</label>
+        <input id="spTimesheetMonth" type="month">
+        <div class="sp-stats" style="margin:14px 0">
+          <div class="sp-stat">Working days<strong id="spTotalDays">0</strong></div>
+          <div class="sp-stat">Paid hours<strong id="spTotalHours">0 h</strong></div>
+          <div class="sp-stat">OT hours<strong id="spTotalOT">0 h</strong></div>
+        </div>
+        <div id="spMonthSalary" style="margin:12px 0"></div>
+        <div class="sp-table-wrap">
+          <table>
+            <thead><tr>
+              <th>Date</th><th>Status</th><th>Clock In</th><th>Clock Out</th>
+              <th>Paid Hours</th><th>OT Hours</th><th>Hourly Rate</th>
+              <th>Regular Pay</th><th>OT Pay</th><th>Daily Total</th>
+              <th>Note</th><th>Action</th>
+            </tr></thead>
+            <tbody id="spTimesheetBody"></tbody>
+          </table>
+        </div>
+        <div class="sp-actions">
+          <button class="sp-btn" id="spDownload">Download Timesheet CSV</button>
+        </div>
+      </div>
+    `;
+
+    host.prepend(panel);
+
+    $('spTimesheetMonth').value = monthKey(today());
+
+    $('spPrevMonth').addEventListener('click', () => {
+      shownMonth.setMonth(shownMonth.getMonth() - 1);
+      renderCalendar();
+    });
+
+    $('spNextMonth').addEventListener('click', () => {
+      shownMonth.setMonth(shownMonth.getMonth() + 1);
+      renderCalendar();
+    });
+
+    $('spSave').addEventListener('click', saveEditor);
+    $('spClear').addEventListener('click', clearEditor);
+    $('spDownload').addEventListener('click', downloadTimesheet);
+    $('spTimesheetMonth').addEventListener('change', renderTimesheet);
+
+    ['spStart','spEnd','spBreak','spStatus','spNote'].forEach(id => {
+      $(id).addEventListener('input', updatePreview);
+      $(id).addEventListener('change', updatePreview);
+    });
+
+    renderCalendar();
+    loadEditor(selectedDate);
+    renderTimesheet();
+  }
+
+  // Refresh the timesheet when Calculator saves or edits a salary record.
+  window.addEventListener('shiftpay-records-updated', () => {
+    records = read(RKEY, []);
+    if (!Array.isArray(records)) records = [];
+    renderTimesheet();
+    updatePreview();
+  });
+
+  // Wait until the Attendance page exists in the document.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', install);
+  } else {
+    install();
+  }
 })();
