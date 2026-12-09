@@ -703,6 +703,7 @@
     $('export').onclick = exportCSV;
 
     $('workDate').addEventListener('change',calc);
+    $('dayStatus')?.addEventListener('change',calc);
     $('breakHours').addEventListener('input',calc);
     $('startTime').addEventListener('change',calc);
     $('endTime').addEventListener('change',calc);
