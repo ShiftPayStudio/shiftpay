@@ -77,7 +77,7 @@ body[data-current-page="attendance"] main>[data-page]:not([data-page="history"])
 <section class="section" id="calculatorCard" data-page="calculator"><div class="section-head"><div><h2>Salary Calculator</h2><p>Calculate daily pay and overtime.</p></div></div><div class="calc"><article class="panel"><div class="fields">
 <div class="field"><label for="workDate">WORK DATE</label><input id="workDate" type="date"></div><div class="field"><label for="hourlyRate">HOURLY RATE</label><input id="hourlyRate" type="number" step=".01" min="0" placeholder="13.00"></div>
 <div class="field"><label for="startTime">START TIME</label><input id="startTime" type="time"></div><div class="field"><label for="endTime">END TIME</label><input id="endTime" type="time"></div>
-<div class="field"><label for="breakHours">UNPAID BREAK (MIN)</label><input id="breakHours" type="number" min="0" value="0"></div><div class="field"><label for="regularHours">REGULAR HOURS / DAY</label><input id="regularHours" type="number" min="0" step=".25" value="8"></div>
+<div class="field"><label for="breakHours">UNPAID BREAK (HOURS)</label><input id="breakHours" type="number" min="0" step="0.25" value="0"></div><div class="field"><label for="regularHours">REGULAR HOURS / DAY</label><input id="regularHours" type="number" min="0" step=".25" value="8"></div>
 <div class="field"><label for="otMultiplier">OVERTIME MULTIPLIER</label><input id="otMultiplier" type="number" min="1" step=".1" value="1.5"></div><div class="field full"><label for="note">NOTE (OPTIONAL)</label><textarea id="note" rows="2" placeholder="Add a note for this shift..."></textarea></div></div><div class="actions"><button class="primary" id="calculate" type="button">Calculate Pay</button><button class="secondary" id="save" type="button">Save Record</button><button class="secondary" id="reset" type="button">Reset</button></div></article>
 <article class="panel" data-financial><h2>Pay Breakdown</h2><div class="results"><div class="result total"><small>Estimated Daily Pay</small><strong id="totalPay">RM0.00</strong></div><div class="result"><small>Hours Worked</small><strong id="hoursWorked">0.00 h</strong></div><div class="result"><small>Regular Pay</small><strong id="regularPay">RM0.00</strong></div><div class="result"><small>Overtime Hours</small><strong id="overtimeHours">0.00 h</strong></div><div class="result"><small>Overtime Pay</small><strong id="overtimePay">RM0.00</strong></div></div><p style="font-size:10px;line-height:1.6;color:var(--muted)">Estimate only. Use the regular hours and overtime multiplier from your employment terms.</p></article></div></section>
 <section class="section panel" id="monthlyCard" data-page="history" data-financial hidden><div id="monthDays">0</div><div id="monthHours">0.00 h</div><div id="monthPay">RM0.00</div></section>
@@ -89,9 +89,9 @@ body[data-current-page="attendance"] main>[data-page]:not([data-page="history"])
 <script src="premium.js"></script>
 <script src="premium-dates.js"></script>
 <script src="approval.js"></script>
-<script src="app.js?v=20261209-fix1"></script>
+<script src="app.js?v=20261209-fix2"></script>
 <script src="smart-clock.js"></script>
-<script src="attendance.js?v=20261209-fix8"></script>
+<script src="attendance.js?v=20261209-fix9"></script>
 <script>
 document.querySelectorAll('.range button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.range button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}));
 
