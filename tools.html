@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d0a">
+<title>ShiftPay Tools</title>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<style>
+:root{--bg:#080d0a;--panel:#111b14;--line:#2b4030;--text:#effff4;--muted:#9bb4a3;--green:#b7ff78;--green2:#78b94b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.wrap{max-width:1100px;margin:auto;padding:24px 18px 60px}.head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.mark{width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#d5ff9b,#659d3b);display:grid;place-items:center;color:#101a0d;font-size:22px;font-weight:900}.brand b{font-size:20px;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.back{border:1px solid var(--line);background:#111b14;color:#eaffdf;border-radius:10px;padding:10px 13px}.hero{padding:23px;border:1px solid #405b43;border-radius:20px;background:linear-gradient(135deg,#1c2d1b,#101810 65%,#0b100c);margin-bottom:20px}.eyebrow{color:var(--green);font-size:10px;font-weight:800;letter-spacing:1.5px}.hero h1{font-size:clamp(25px,5vw,36px);margin:9px 0}.hero p{color:#b5c7b9;max-width:600px;line-height:1.6;margin:0;font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.tool{background:linear-gradient(145deg,#111b14,#0b100c);border:1px solid var(--line);border-radius:17px;padding:17px;text-align:left;color:var(--text);min-height:145px;transition:.15s}.tool:hover{border-color:#85b75e;transform:translateY(-2px)}.tool .ico{width:42px;height:42px;border-radius:12px;background:#1c2e1d;color:var(--green);display:grid;place-items:center;font-size:22px;margin-bottom:13px}.tool b{display:block;font-size:15px}.tool small{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:6px}.tag{display:inline-block;color:#dfffbd;background:#233820;border-radius:20px;padding:4px 8px;font-size:9px;margin-top:10px}.panel{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:18px;background:#0e1610}.panel[hidden]{display:none}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.panel h2{font-size:18px;margin:0}.sub{color:var(--muted);font-size:11px;line-height:1.5;margin:6px 0 0}.close{border:1px solid var(--line);background:#152117;color:#dfffcf;border-radius:9px;padding:7px 10px}.btn{border:0;border-radius:10px;background:linear-gradient(100deg,#b7ff78,#78b94b);color:#10200a;font-weight:800;padding:11px 15px}.btn.alt{background:#17251a;border:1px solid #405b43;color:#eaffdf}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:10px;font-weight:800;color:#b8cbb9;letter-spacing:.4px}.field input,.field textarea,.field select{width:100%;background:#080d0a;color:#effff4;border:1px solid #344b38;border-radius:10px;padding:11px}.field textarea{min-height:90px;resize:vertical}.editor{min-height:300px;background:#f9fff8;color:#172019;border-radius:12px;padding:18px;outline:none;line-height:1.6;overflow:auto}.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.toolbar button{background:#17251a;border:1px solid #405b43;color:#eaffdf;border-radius:8px;padding:7px 10px}.status{font-size:11px;color:var(--green);min-height:18px;margin-top:10px}.filebox{border:1px dashed #57734a;border-radius:13px;padding:18px;text-align:center;background:#0a120c}.filebox input{max-width:100%;color:var(--muted)}.preview{background:#fff;color:#202820;border-radius:12px;padding:22px;margin-top:15px;line-height:1.5}.preview h2{color:#223b25;border-bottom:2px solid #8fbf6b;padding-bottom:8px}.preview h3{font-size:13px;color:#35583a;margin:15px 0 5px}.preview p,.preview li{font-size:12px}.muted{color:var(--muted);font-size:10px;line-height:1.5;margin-top:20px}.foot{text-align:center;color:#718a76;font-size:10px;padding:25px 0 0}
+@media(max-width:560px){.wrap{padding:15px 12px 40px}.grid{gap:9px}.tool{padding:13px;min-height:137px}.hero{padding:18px}.panel{padding:13px}.head{margin-bottom:15px}}
+@media print{body{background:#fff;color:#111}.wrap,.head,.hero,.grid,.panel:not(#resumePanel),.panel-head,.actions,.muted,.foot{display:none!important}#resumePanel{display:block!important;border:0;background:#fff;padding:0;margin:0}.preview{margin:0;padding:0;border-radius:0}.preview h2{color:#172d1b}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="head"><div class="brand"><div class="mark">S</div><div><b>ShiftPay Tools</b><small>WORK SMART · CREATE MORE</small></div></div><button class="back" type="button" onclick="parent.shiftPayShowPage?parent.shiftPayShowPage('home'):history.back()">← Back to ShiftPay</button></header>
+<section class="hero"><div class="eyebrow">PRODUCTIVITY WORKSPACE</div><h1>Tools for your workday.</h1><p>Create documents, manage PDFs and build a professional resume — all in one simple place. Choose a tool below to get started.</p></section>
+<section class="grid" aria-label="Available tools">
+<button class="tool" type="button" data-open="word"><span class="ico">▤</span><b>Word Editor</b><small>Write, format and download documents from your phone.</small><span class="tag">CREATE DOCUMENTS</span></button>
+<button class="tool" type="button" data-open="pdf"><span class="ico">▧</span><b>PDF Tools</b><small>Merge PDF files or convert photos into one PDF.</small><span class="tag">PDF WORKSPACE</span></button>
+<button class="tool" type="button" data-open="resume"><span class="ico">▣</span><b>Resume Builder</b><small>Prepare a clean, professional CV ready to print or save as PDF.</small><span class="tag">CAREER</span></button>
+<button class="tool" type="button" data-open="csv"><span class="ico">▦</span><b>CSV / Excel Sheet</b><small>Create a simple spreadsheet and export it as a CSV file.</small><span class="tag">SPREADSHEET</span></button>
+</section>
+
+<section class="panel" id="wordPanel" hidden>
+<div class="panel-head"><div><h2>Word Editor</h2><p class="sub">Create a document. Download as Word-compatible .doc or print to PDF.</p></div><button class="close" data-close>✕</button></div>
+<div class="field"><label for="docTitle">DOCUMENT TITLE</label><input id="docTitle" value="My Document" maxlength="100"></div>
+<div class="toolbar"><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button><button type="button" data-cmd="insertUnorderedList">• List</button><button type="button" data-cmd="insertOrderedList">1. List</button><button type="button" data-cmd="formatBlock" data-value="H2">Heading</button><button type="button" data-cmd="removeFormat">Clear format</button></div>
+<div id="wordEditor" class="editor" contenteditable="true" role="textbox" aria-label="Document editor"><h2>My Document</h2><p>Start writing here...</p></div>
+<div class="actions"><button class="btn" id="downloadDoc">Download Word (.doc)</button><button class="btn alt" id="printDoc">Print / Save PDF</button><button class="btn alt" id="clearDoc">Clear</button></div><div class="status" id="wordStatus" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="pdfPanel" hidden>
+<div class="panel-head"><div><h2>PDF Tools</h2><p class="sub">Files are processed in your browser. They are not uploaded to ShiftPay.</p></div><button class="close" data-close>✕</button></div>
+<div class="field"><label>MERGE PDF FILES</label><div class="filebox"><input id="pdfFiles" type="file" accept="application/pdf,.pdf" multiple><p class="sub">Select two or more PDF files. They will be combined in the order selected.</p></div></div>
+<div class="actions"><button class="btn" id="mergePdf">Merge PDF files</button></div><div class="status" id="pdfStatus" aria-live="polite"></div>
+<hr style="border:0;border-top:1px solid #2b4030;margin:20px 0">
+<div class="field"><label>CONVERT PHOTOS TO PDF</label><div class="filebox"><input id="imageFiles" type="file" accept="image/*" multiple><p class="sub">Choose JPG or PNG photos. Each photo becomes one PDF page.</p></div></div>
+<div class="actions"><button class="btn" id="imagesPdf">Convert photos to PDF</button></div><div class="status" id="imageStatus" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="resumePanel" hidden>
+<div class="panel-head"><div><h2>Resume Builder</h2><p class="sub">Fill in your details and preview your resume before printing or saving as PDF.</p></div><button class="close" data-close>✕</button></div>
+<div id="resumeForm">
+<div class="field"><label>FULL NAME</label><input id="cvName" placeholder="Your full name"></div>
+<div class="field"><label>JOB TITLE / PROFESSION</label><input id="cvRole" placeholder="e.g. Mechanical Technician"></div>
+<div class="field"><label>EMAIL</label><input id="cvEmail" type="email" placeholder="name@email.com"></div>
+<div class="field"><label>PHONE / WHATSAPP</label><input id="cvPhone" placeholder="+60..."></div>
+<div class="field"><label>LOCATION</label><input id="cvLocation" placeholder="City, Country"></div>
+<div class="field"><label>PROFESSIONAL SUMMARY</label><textarea id="cvSummary" placeholder="Write a short introduction about yourself..."></textarea></div>
+<div class="field"><label>WORK EXPERIENCE</label><textarea id="cvExperience" placeholder="Job title — Company — Years&#10;Describe your responsibilities and achievements..."></textarea></div>
+<div class="field"><label>EDUCATION</label><textarea id="cvEducation" placeholder="Qualification — Institution — Year"></textarea></div>
+<div class="field"><label>SKILLS</label><textarea id="cvSkills" placeholder="List your skills, separated by commas"></textarea></div>
+<div class="field"><label>LANGUAGES</label><input id="cvLanguages" placeholder="e.g. English, Bahasa Melayu"></div>
+<div class="actions"><button class="btn" id="previewResume">Preview Resume</button><button class="btn alt" id="clearResume">Clear Form</button></div>
+</div>
+<div id="resumePreview" class="preview" hidden></div>
+<div class="actions" id="resumeActions" hidden><button class="btn" id="printResume">Print / Save as PDF</button><button class="btn alt" id="editResume">Edit Details</button></div>
+<div class="status" id="resumeStatus" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="csvPanel" hidden>
+<div class="panel-head"><div><h2>CSV / Excel Sheet</h2><p class="sub">Create a basic table and download it as a CSV file that opens in Excel or Google Sheets.</p></div><button class="close" data-close>✕</button></div>
+<div class="field"><label>TABLE DATA (ONE ROW PER LINE, USE COMMAS BETWEEN COLUMNS)</label><textarea id="csvData" style="min-height:180px" placeholder="Date,Description,Amount&#10;2026-12-01,Regular Pay,100&#10;2026-12-02,Overtime,25"></textarea></div>
+<div class="actions"><button class="btn" id="downloadCsv">Download CSV</button><button class="btn alt" id="sampleCsv">Load Sample</button></div><div class="status" id="csvStatus" aria-live="polite"></div>
+</section>
+<p class="muted">Privacy: document text and selected files are handled locally in your browser. Do not close this page before downloading your work. PDF processing requires an internet connection to load the PDF library.</p>
+<footer class="foot">© 2026 ShiftPay · Simple tools for everyday work.</footer>
+</div>
+<script>
+(function(){
+ const panels={word:document.getElementById('wordPanel'),pdf:document.getElementById('pdfPanel'),resume:document.getElementById('resumePanel'),csv:document.getElementById('csvPanel')};
+ function openPanel(name){Object.keys(panels).forEach(k=>panels[k].hidden=k!==name);panels[name].scrollIntoView({behavior:'smooth',block:'start'});parent.postMessage({type:'shiftpay-tools-resize',height:document.documentElement.scrollHeight},'*');}
+ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.open)));
+ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{Object.values(panels).forEach(p=>p.hidden=true);window.scrollTo({top:0,behavior:'smooth'});parent.postMessage({type:'shiftpay-tools-resize',height:document.documentElement.scrollHeight},'*');}));
+ document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('wordEditor').focus();document.execCommand(b.dataset.cmd,false,b.dataset.value||null);}));
+ const editor=document.getElementById('wordEditor'), title=document.getElementById('docTitle');
+ document.getElementById('downloadDoc').addEventListener('click',()=>{const html='<!doctype html><html><head><meta charset="utf-8"><title>'+escapeHtml(title.value||'My Document')+'</title></head><body>'+editor.innerHTML+'</body></html>';download(new Blob(['\ufeff',html],{type:'application/msword'}),safeName(title.value)+'.doc');document.getElementById('wordStatus').textContent='Word-compatible document downloaded.';});
+ document.getElementById('printDoc').addEventListener('click',()=>printContent(editor.innerHTML,title.value||'My Document'));
+ document.getElementById('clearDoc').addEventListener('click',()=>{if(confirm('Clear this document?'))editor.innerHTML='<p></p>';});
+ document.getElementById('mergePdf').addEventListener('click',async()=>{const files=Array.from(document.getElementById('pdfFiles').files),status=document.getElementById('pdfStatus');if(files.length<2){status.textContent='Please select at least two PDF files.';return;}try{if(!window.PDFLib)throw new Error('PDF library not loaded. Check your internet connection.');status.textContent='Merging PDF files...';const merged=await PDFLib.PDFDocument.create();for(const f of files){const src=await PDFLib.PDFDocument.load(await f.arrayBuffer());const pages=await merged.copyPages(src,src.getPageIndices());pages.forEach(p=>merged.addPage(p));}const bytes=await merged.save();download(new Blob([bytes],{type:'application/pdf'}),'shiftpay-merged.pdf');status.textContent='PDF merged and downloaded successfully.';}catch(e){status.textContent='Could not merge PDF: '+e.message;}});
+ document.getElementById('imagesPdf').addEventListener('click',async()=>{const files=Array.from(document.getElementById('imageFiles').files),status=document.getElementById('imageStatus');if(!files.length){status.textContent='Please choose one or more photos.';return;}try{if(!window.PDFLib)throw new Error('PDF library not loaded. Check your internet connection.');status.textContent='Creating PDF...';const pdf=await PDFLib.PDFDocument.create();for(const f of files){const bytes=await f.arrayBuffer();let img;if(f.type==='image/png')img=await pdf.embedPng(bytes);else if(f.type==='image/jpeg'||f.type==='image/jpg')img=await pdf.embedJpg(bytes);else{const data=await imageToJpeg(bytes);img=await pdf.embedJpg(data);}const page=pdf.addPage([595.28,841.89]);const scale=Math.min(555/img.width,800/img.height);const w=img.width*scale,h=img.height*scale;page.drawImage(img,{x:(595.28-w)/2,y:(841.89-h)/2,width:w,height:h});}const out=await pdf.save();download(new Blob([out],{type:'application/pdf'}),'shiftpay-photos.pdf');status.textContent='Photos converted and PDF downloaded.';}catch(e){status.textContent='Could not create PDF: '+e.message;}});
+ function imageToJpeg(bytes){return new Promise((resolve,reject)=>{const blob=new Blob([bytes]),url=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.toBlob(b=>{URL.revokeObjectURL(url);b?b.arrayBuffer().then(resolve):reject(new Error('Image conversion failed'));},'image/jpeg',.9);};im.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Unsupported image format'));};im.src=url;});}
+ const cvIds=['cvName','cvRole','cvEmail','cvPhone','cvLocation','cvSummary','cvExperience','cvEducation','cvSkills','cvLanguages'];
+ function val(id){return document.getElementById(id).value.trim();}
+ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ document.getElementById('previewResume').addEventListener('click',()=>{const n=val('cvName');if(!n){document.getElementById('resumeStatus').textContent='Please enter your full name first.';return;}const lines=(id)=>val(id).split(/\n/).map(x=>x.trim()).filter(Boolean);let html='<h2>'+esc(n)+'</h2><p><b>'+esc(val('cvRole'))+'</b><br>'+[val('cvEmail'),val('cvPhone'),val('cvLocation')].filter(Boolean).map(esc).join(' · ')+'</p>';[['Professional Summary','cvSummary'],['Work Experience','cvExperience'],['Education','cvEducation'],['Skills','cvSkills'],['Languages','cvLanguages']].forEach(([label,id])=>{const arr=lines(id);if(arr.length)html+='<h3>'+label+'</h3><ul>'+arr.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';});const p=document.getElementById('resumePreview');p.innerHTML=html;p.hidden=false;document.getElementById('resumeActions').hidden=false;p.scrollIntoView({behavior:'smooth'});document.getElementById('resumeStatus').textContent='Resume preview is ready.';});
+ document.getElementById('printResume').addEventListener('click',()=>printContent(document.getElementById('resumePreview').innerHTML,val('cvName')+' - Resume'));
+ document.getElementById('editResume').addEventListener('click',()=>{document.getElementById('resumeForm').scrollIntoView({behavior:'smooth'});});
+ document.getElementById('clearResume').addEventListener('click',()=>{if(confirm('Clear all resume details?')){cvIds.forEach(id=>document.getElementById(id).value='');document.getElementById('resumePreview').hidden=true;document.getElementById('resumeActions').hidden=true;document.getElementById('resumeStatus').textContent='Form cleared.';}});
+ document.getElementById('sampleCsv').addEventListener('click',()=>{document.getElementById('csvData').value='Date,Description,Amount\n2026-12-01,Regular Pay,100\n2026-12-02,Overtime,25';});
+ document.getElementById('downloadCsv').addEventListener('click',()=>{const value=document.getElementById('csvData').value.trim();if(!value){document.getElementById('csvStatus').textContent='Please enter table data first.';return;}download(new Blob(['\ufeff'+value],{type:'text/csv;charset=utf-8'}),'shiftpay-sheet.csv');document.getElementById('csvStatus').textContent='CSV file downloaded. Open it with Excel or Google Sheets.';});
+ function printContent(html,docTitle){const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print or save as PDF.');return;}w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(docTitle)+'</title><style>body{font:14px Arial,sans-serif;color:#222;line-height:1.6;max-width:800px;margin:35px auto;padding:0 24px}h1,h2,h3{color:#24432a}li{margin:4px 0}@media print{body{margin:15mm auto}}</style></head><body>'+html+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),400);}
+ function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+ function safeName(s){return (s||'document').replace(/[^a-z0-9-_]/gi,'_').slice(0,60)||'document';}
+ function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function resize(){parent.postMessage({type:'shiftpay-tools-resize',height:document.documentElement.scrollHeight},'*');}
+ new ResizeObserver(resize).observe(document.body);window.addEventListener('load',resize);
+})();
+</script>
+</body></html>
