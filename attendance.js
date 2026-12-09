@@ -248,6 +248,8 @@
   }
 
   function renderCalendar() {
+    records = read(RKEY, []);
+    if (!Array.isArray(records)) records = [];
     const year = shownMonth.getFullYear();
     const month = shownMonth.getMonth();
     const firstDay = new Date(year, month, 1).getDay();
@@ -287,7 +289,7 @@
 
       if (date === selectedDate) el.classList.add('selected');
       if (date === today()) el.classList.add('today');
-      if (item) el.classList.add('has-record');
+      if (item || records.some(r => r && r.date === date)) el.classList.add('has-record');
 
       el.textContent = String(day);
 
@@ -298,9 +300,7 @@
 
       el.addEventListener('click', () => {
         selectedDate = date;
-        editingDate = date;
         renderCalendar();
-        loadEditor(date);
       });
 
       grid.appendChild(el);
@@ -666,51 +666,6 @@
         <div class="sp-calendar" id="spCalendarGrid"></div>
       </div>
 
-      <div class="sp-card" id="spAttendanceEditor">
-        <h2>Daily Attendance</h2>
-        <p id="spSelectedDate"></p>
-        <div class="sp-grid">
-          <div>
-            <label for="spStart">CLOCK IN</label>
-            <input id="spStart" type="time" value="08:00">
-          </div>
-          <div>
-            <label for="spEnd">CLOCK OUT</label>
-            <input id="spEnd" type="time" value="17:00">
-          </div>
-          <div>
-            <label for="spBreak">UNPAID BREAK (HOURS)</label>
-            <input id="spBreak" type="number" min="0" step="0.25" value="1">
-          </div>
-          <div>
-            <label for="spStatus">STATUS</label>
-            <select id="spStatus">
-              <option value="Work">Work</option>
-              <option value="Off">Day Off</option>
-              <option value="Leave">Leave</option>
-              <option value="Holiday">Public Holiday</option>
-            </select>
-          </div>
-          <div style="grid-column:1/-1">
-            <label for="spNote">NOTE</label>
-            <input id="spNote" type="text" placeholder="Optional note">
-          </div>
-        </div>
-
-        <div class="sp-stats" style="margin-top:14px">
-          <div class="sp-stat">Paid hours<strong id="spPaidHours">0 h</strong></div>
-          <div class="sp-stat">Overtime<strong id="spOTHours">0 h</strong></div>
-          <div class="sp-stat">Estimated pay<strong id="spDailyPay">—</strong></div>
-        </div>
-        <div class="sp-actions">
-          <button class="sp-btn" id="spSave">Save Attendance</button>
-          <button class="sp-btn alt" id="spClear">Delete Day</button>
-        </div>
-      </div>
-
-      <div class="sp-actions" style="margin-top:14px">
-        <button class="sp-btn alt" id="spDownload" type="button">Download Timesheet CSV</button>
-      </div>
     `;
 
     host.prepend(panel);
@@ -727,17 +682,7 @@
       renderCalendar();
     });
 
-    $('spSave').addEventListener('click', saveEditor);
-    $('spClear').addEventListener('click', clearEditor);
-    $('spDownload').addEventListener('click', downloadTimesheet);
-
-    ['spStart','spEnd','spBreak','spStatus','spNote'].forEach(id => {
-      $(id).addEventListener('input', updatePreview);
-      $(id).addEventListener('change', updatePreview);
-    });
-
     renderCalendar();
-    loadEditor(selectedDate);
     removeRecentRecords();
     const recentObserver = new MutationObserver(removeRecentRecords);
     recentObserver.observe(document.body, { childList: true, subtree: true });
@@ -746,8 +691,7 @@
   window.addEventListener('shiftpay-records-updated', () => {
     records = read(RKEY, []);
     if (!Array.isArray(records)) records = [];
-    renderTimesheet();
-    updatePreview();
+    renderCalendar();
   });
 
   if (document.readyState === 'loading') {
