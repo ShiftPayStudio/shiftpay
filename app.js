@@ -655,34 +655,107 @@
     calc();
   }
 
-  function exportCSV() {
-    const rows = [
-      ['Date','Day Type','Clock In','Clock Out','Hours','Regular Hours',
-       'Overtime Hours','Hourly Rate','OT Multiplier','Regular Pay',
-       'OT Pay','Total Pay','Currency','Note'],
-      ...records.map(r => [
-        r.date,r.status || 'Work',r.startTime || '',r.endTime || '',
-        r.hours ?? '',r.regular ?? '',r.ot ?? '',
-        r.hourlyRate ?? '',r.otMultiplier ?? '',
-        r.regularPay ?? '',r.otPay ?? '',r.total ?? '',
-        r.currency || 'MYR',r.note || ''
-      ])
-    ];
+  function exportPDF() {
+    if (!records.length) {
+      alert('No saved records to export.');
+      return;
+    }
 
-    const csv = rows.map(row =>
-      row.map(v => '"' + String(v ?? '').replaceAll('"','""') + '"').join(',')
-    ).join('\n');
+    const report = window.open('', '_blank');
+    if (!report) {
+      alert('Please allow pop-ups for ShiftPay to create your PDF timesheet.');
+      return;
+    }
 
-    const blob = new Blob(['\ufeff'+csv], {
-      type:'text/csv;charset=utf-8'
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    })[ch]);
+
+    const sorted = records.slice().sort((a,b) =>
+      String(a.date || '').localeCompare(String(b.date || '')) ||
+      Number(a.savedAt ? new Date(a.savedAt).getTime() : a.id) -
+      Number(b.savedAt ? new Date(b.savedAt).getTime() : b.id)
+    );
+
+    const monthName = key => {
+      const [y,m] = key.split('-').map(Number);
+      return new Date(y,m-1,1).toLocaleDateString(locale(),{month:'long',year:'numeric'});
+    };
+    const dayType = r => r.status === 'Leave' || r.status === 'Cuti'
+      ? 'Cuti' : r.status === 'MC' ? 'MC' : 'Work';
+    const fmt = value => Number(value || 0).toFixed(2);
+    const cash = (value, code) => money(Number(value || 0), code || 'MYR');
+    const groups = new Map();
+    sorted.forEach(r => {
+      const key = String(r.date || 'Undated').slice(0,7);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(r);
     });
 
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'shiftpay-records.csv';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url),1500);
+    let reportHtml = '';
+    groups.forEach((list,key) => {
+      const currenciesInMonth = [...new Set(list.map(r => r.currency || 'MYR'))];
+      const rows = list.map(r => {
+        const status = dayType(r);
+        return `<tr>
+          <td>${esc(r.date || '-')}</td><td>${esc(status)}</td>
+          <td>${status === 'Work' ? esc(r.startTime || '-') : '—'}</td>
+          <td>${status === 'Work' ? esc(r.endTime || '-') : '—'}</td>
+          <td class="num">${fmt(r.hours)}</td><td class="num">${fmt(r.regular)}</td>
+          <td class="num">${fmt(r.ot)}</td><td class="num">${fmt(r.hourlyRate)}</td>
+          <td class="num">${fmt(r.otMultiplier)}</td>
+          <td class="num">${cash(r.regularPay,r.currency)}</td>
+          <td class="num">${cash(r.otPay,r.currency)}</td>
+          <td class="num total">${cash(r.total,r.currency)}</td>
+          <td class="note">${esc(r.note || '')}</td>
+        </tr>`;
+      }).join('');
+
+      const totals = currenciesInMonth.map(code => {
+        const same = list.filter(r => (r.currency || 'MYR') === code);
+        const sum = field => same.reduce((n,r) => n + Number(r[field] || 0),0);
+        return `<div class="summary-line"><b>${esc(code)}</b> &nbsp; Total pay: <b>${cash(sum('total'),code)}</b>
+          &nbsp; | &nbsp; Hours: <b>${fmt(sum('hours'))} h</b>
+          &nbsp; | &nbsp; OT: <b>${fmt(sum('ot'))} h</b></div>`;
+      }).join('');
+
+      reportHtml += `<section class="month">
+        <h2>${esc(key === 'Undated' ? key : monthName(key))}</h2>
+        <table><thead><tr>
+          <th>Date</th><th>Day type</th><th>Clock in</th><th>Clock out</th>
+          <th>Hours</th><th>Regular</th><th>OT hrs</th><th>Rate/hr</th>
+          <th>OT ×</th><th>Regular pay</th><th>OT pay</th><th>Total pay</th><th>Note</th>
+        </tr></thead><tbody>${rows}</tbody></table>
+        <div class="summary">${totals}</div>
+      </section>`;
+    });
+
+    report.document.open();
+    report.document.write(`<!doctype html><html><head><meta charset="utf-8">
+      <title>ShiftPay Timesheet</title><style>
+      @page{size:A4 landscape;margin:10mm}
+      *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#182333;margin:0;font-size:9px}
+      header{border-bottom:3px solid #17385f;padding:0 0 9px;margin-bottom:14px}
+      h1{font-size:23px;margin:0 0 4px;color:#102544}header p{margin:0;color:#64748b;font-size:10px}
+      h2{font-size:14px;color:#17385f;margin:0 0 7px;text-transform:capitalize}
+      .month{margin:0 0 18px;page-break-inside:avoid}
+      table{width:100%;border-collapse:collapse;table-layout:auto}
+      th{background:#17385f;color:#fff;font-size:7px;text-align:left;padding:6px 4px;white-space:nowrap}
+      td{border-bottom:1px solid #d8e0e9;padding:6px 4px;font-size:7.5px;vertical-align:top}
+      tbody tr:nth-child(even){background:#f2f6fa}.num{text-align:right;white-space:nowrap}
+      .total{font-weight:bold;color:#102544}.note{max-width:110px;overflow-wrap:anywhere}
+      .summary{margin-top:8px;padding:7px 9px;background:#edf3f9;border-left:3px solid #3478f6}
+      .summary-line{font-size:9px;margin:2px 0}.footer{margin-top:18px;color:#64748b;font-size:8px;text-align:right}
+      @media screen{body{padding:18px;background:#eef2f6}.page{background:white;padding:20px;max-width:1200px;margin:auto;box-shadow:0 2px 15px #0002}}
+      @media print{.month{page-break-inside:avoid}}
+      </style></head><body><div class="page">
+      <header><h1>ShiftPay — Work Timesheet</h1>
+      <p>Generated: ${esc(new Date().toLocaleString(locale()))} &nbsp; | &nbsp; Records: ${sorted.length}</p></header>
+      ${reportHtml}
+      <div class="footer">ShiftPay • Timesheet generated from saved records</div>
+      </div><script>window.onload=()=>setTimeout(()=>window.print(),350);</script>
+      </body></html>`);
+    report.document.close();
   }
 
   function start() {
@@ -700,7 +773,7 @@
 
     $('save').onclick = saveRecord;
     $('reset').onclick = resetForm;
-    $('export').onclick = exportCSV;
+    $('export').onclick = exportPDF;
 
     $('workDate').addEventListener('change',calc);
     $('dayStatus')?.addEventListener('change',calc);
