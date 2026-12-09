@@ -523,46 +523,6 @@
       });
     }
 
-    const dashboard = $('dashboardRecent');
-
-    if (dashboard) {
-      dashboard.replaceChildren();
-
-      if (!sorted.length) {
-        const empty = document.createElement('div');
-        empty.className = 'record';
-        empty.textContent = t('noRecords');
-        dashboard.appendChild(empty);
-      }
-
-      sorted.slice(0,8).forEach(r => {
-        const item = document.createElement('div');
-        item.className = 'record';
-
-        const date = document.createElement('div');
-        date.className = 'date';
-        date.textContent = (r.date || '--').slice(8,10) || '--';
-
-        const detail = document.createElement('div');
-        const title = document.createElement('b');
-        title.textContent = r.date || '-';
-
-        const note = document.createElement('small');
-        note.textContent = r.note || `${Number(r.hours || 0).toFixed(2)} h`;
-
-        detail.append(title,note);
-
-        const pay = document.createElement('div');
-        pay.className = 'pay';
-        pay.textContent = money(r.total,r.currency || 'MYR');
-
-        const actions = makeActionButtons(r);
-        actions.style.marginLeft = 'auto';
-
-        item.append(date,detail,pay,actions);
-        dashboard.appendChild(item);
-      });
-    }
 
     const month = localDateString().slice(0,7);
     const monthly = records.filter(r => r.date?.startsWith(month));
