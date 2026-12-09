@@ -14,3 +14,17 @@ with check (
     where j.id = job_id and j.employer_id = auth.uid()
   )
 );
+
+-- Allow each employer to edit or delete only their own vacancies.
+drop policy if exists "Employers can update own jobs" on public.shiftpay_jobs;
+create policy "Employers can update own jobs"
+on public.shiftpay_jobs
+for update to authenticated
+using (employer_id = auth.uid())
+with check (employer_id = auth.uid());
+
+drop policy if exists "Employers can delete own jobs" on public.shiftpay_jobs;
+create policy "Employers can delete own jobs"
+on public.shiftpay_jobs
+for delete to authenticated
+using (employer_id = auth.uid());
