@@ -88,7 +88,7 @@
 
     return [
       'off', 'day off', 'off day',
-      'leave', 'cuti', 'rest', 'rest day',
+      'leave', 'cuti', 'mc', 'medical leave', 'rest', 'rest day',
       'hari rehat', 'absent', 'tidak hadir'
     ].includes(value);
   }
@@ -289,14 +289,13 @@
 
       if (date === selectedDate) el.classList.add('selected');
       if (date === today()) el.classList.add('today');
-      if (item || records.some(r => r && r.date === date)) el.classList.add('has-record');
+      const dayRecord = records.find(r => r && r.date === date && r.status);
+      const dayType = (item && item.status) || (dayRecord && dayRecord.status) || '';
+      if (dayType === 'Work') el.classList.add('status-work');
+      if (dayType === 'Leave' || dayType === 'Cuti') el.classList.add('status-leave');
+      if (dayType === 'MC') el.classList.add('status-mc');
 
       el.textContent = String(day);
-
-      if (item) {
-        const dot = document.createElement('i');
-        el.appendChild(dot);
-      }
 
       el.addEventListener('click', () => {
         selectedDate = date;
@@ -642,8 +641,15 @@
         #spAttendancePanel .sp-day{min-height:42px;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:8px;background:transparent;color:inherit;position:relative}
         #spAttendancePanel .sp-day.selected{outline:2px solid #9be15d}
         #spAttendancePanel .sp-day.today{font-weight:800}
-        #spAttendancePanel .sp-day.has-record i{position:absolute;width:5px;height:5px;border-radius:50%;background:#9be15d;bottom:4px;left:calc(50% - 2px)}
+        #spAttendancePanel .sp-day.status-work:after,#spAttendancePanel .sp-day.status-leave:after,#spAttendancePanel .sp-day.status-mc:after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;bottom:4px;left:calc(50% - 3px)}
+        #spAttendancePanel .sp-day.status-work:after{background:#70d98a}
+        #spAttendancePanel .sp-day.status-leave:after{background:#69aaff}
+        #spAttendancePanel .sp-day.status-mc:after{background:#ff7777}
         #spAttendancePanel .sp-day.blank{visibility:hidden}
+        #spAttendancePanel .sp-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11px;opacity:.85}
+        #spAttendancePanel .sp-legend span{display:inline-flex;align-items:center;gap:6px}
+        #spAttendancePanel .sp-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+        #spAttendancePanel .sp-legend .work{background:#70d98a}#spAttendancePanel .sp-legend .leave{background:#69aaff}#spAttendancePanel .sp-legend .mc{background:#ff7777}
         #spAttendancePanel .sp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
         #spAttendancePanel .sp-stat{background:rgba(155,225,93,.08);border-radius:10px;padding:10px;min-width:0}
         #spAttendancePanel .sp-stat strong{display:block;font-size:16px;margin-top:5px;overflow-wrap:anywhere}
@@ -664,6 +670,7 @@
           <button class="sp-btn alt" id="spNextMonth">Next ›</button>
         </div>
         <div class="sp-calendar" id="spCalendarGrid"></div>
+        <div class="sp-legend"><span><i class="work"></i>Hari kerja</span><span><i class="leave"></i>Cuti</span><span><i class="mc"></i>MC</span></div>
       </div>
 
     `;
