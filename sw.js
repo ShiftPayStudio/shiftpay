@@ -1,10 +1,11 @@
 
-const CACHE = 'shiftpay-v13';
+const CACHE = 'shiftpay-v14';
 
 const ASSETS = [
   './',
   './index.html',
   './app.js',
+  './profile.js',
   './manifest.webmanifest',
   './icon.svg'
 ];
