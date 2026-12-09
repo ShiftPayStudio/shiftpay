@@ -52,9 +52,6 @@ footer{color:#819887!important}
 body[data-current-page="attendance"] main>[data-page]:not([data-page="history"]){display:none!important}
 @media(max-width:850px){.clock-panel{padding:14px}.clock-actions button{flex:1}}
 
-/* Recent Records stays fully visible when financial privacy is enabled. */
-.finance-hidden #dashboardRecent,
-.finance-hidden #dashboardRecent *{filter:none!important;user-select:auto;pointer-events:auto}
 </style></head><body class="finance-hidden">
 <div class="app"><aside class="sidebar"><div class="brand"><div class="logo">S</div><h2>ShiftPay</h2><small>WORK SMART · EARN MORE</small></div><nav class="nav" aria-label="Main navigation"><button type="button" class="active" data-tab="home">⌂ &nbsp; Home</button><button type="button" data-tab="calculator">▦ &nbsp; Calculator</button><button type="button" data-tab="attendance">🗓 &nbsp; Attendance</button><button type="button" data-tab="premium">♛ &nbsp; Premium</button></nav><div class="premium-mini"><b style="color:#ffd45c">♛ Go Premium</b><p>Unlock PDF reports, advanced tools and more for RM9.90/month.</p><button class="gold" onclick="window.shiftPayShowPage('premium')">Explore Premium →</button></div></aside>
 <main id="dashboard"><header class="top" data-page="home"><div><h1>Welcome to <em>ShiftPay</em></h1><p>Track your income. Understand your work. Earn smarter.</p></div><div style="display:flex;align-items:center;gap:10px"><button id="financeEye" class="eye-toggle" type="button" aria-pressed="false">👁️ Papar Kewangan</button><div class="avatar">👤</div></div></header>
