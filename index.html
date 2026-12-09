@@ -1,1064 +1,389 @@
-<!DOCTYPE html>
-<html lang="ms">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#102544">
-<title>Gaji & OT - Kalendar Kehadiran</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06152f">
+<title>ShiftPay | Salary & Shift Calculator</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
-  --navy:#102544;
-  --blue:#3478f6;
-  --bg:#f3f6fb;
-  --green:#16845b;
-  --red:#d64545;
-  --orange:#d58b19;
-  --purple:#7654c8;
+:root{--bg:#061329;--panel:#0b1d3a;--line:#1b3c68;--text:#edf5ff;--muted:#9bb1cf;--blue:#1688ff;--green:#25d7a0;--gold:#ffc94d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,#123b70,transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:24px 16px;background:#071832;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:25px}
+.brand{padding:5px 12px}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#28d5ff,#0867ed);display:grid;place-items:center;font-weight:900;font-size:27px}
+.brand h2{font-size:25px;margin:10px 0 3px}
+.brand small{color:var(--muted)}
+.nav{display:grid;gap:7px}
+.nav button{width:100%;text-align:left;padding:13px;border:0;border-radius:12px;background:transparent;color:#c6d7ed;font-size:13px}
+.nav button:hover,.nav button.active{background:linear-gradient(100deg,#087bf4,#164fbd);color:white}
+.premium-mini{margin-top:auto;padding:16px;border:1px solid #80652c;border-radius:16px;background:linear-gradient(145deg,#26375a,#142747 55%,#382c17)}
+.premium-mini p{font-size:11px;line-height:1.5;color:#d4dfed}
+.gold{border:0;border-radius:999px;padding:10px 15px;background:linear-gradient(100deg,#ffe58b,#ffbd28);color:#342200;font-weight:800}
+main{padding:27px clamp(15px,3vw,40px) 90px;max-width:1500px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px}
+.top h1{font-size:clamp(22px,3vw,30px);margin:0}
+.top h1 em{font-style:normal;color:#45baff}
+.top p{color:var(--muted);font-size:13px;margin:7px 0}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7ccfff,#2764d8);display:grid;place-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.stat,.panel{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#0d2c55,#081a34);padding:18px;box-shadow:0 16px 38px #0003;min-width:0}
+.stat:nth-child(2){background:linear-gradient(135deg,#07534e,#0b2b45)}
+.stat:nth-child(3){background:linear-gradient(135deg,#3b247d,#17264f)}
+.stat small{color:#c6dcf8}
+.stat strong{display:block;font-size:clamp(19px,2.5vw,28px);margin:12px 0 5px}
+.stat span{font-size:10px;color:#76e8c1}
+.two{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(220px,.8fr);gap:15px}
+.panel h2{font-size:15px;margin:0 0 17px}
+.range{display:flex;gap:4px;flex-wrap:wrap;margin:-5px 0 14px}
+.range button{border:1px solid #24476e;background:#0a1a33;color:#abc1dc;border-radius:20px;padding:7px 10px;font-size:10px}
+.range button.active{background:#087cf3;color:#fff}
+.chart{height:190px;border-left:1px solid #1a3b63;border-bottom:1px solid #1a3b63;background:repeating-linear-gradient(to bottom,transparent 0,transparent 46px,#18365b 47px)}
+.chart svg{width:100%;height:100%}
+.goal{text-align:center}
+.ring{width:140px;height:140px;border-radius:50%;margin:18px auto;background:conic-gradient(var(--green) 0 78%,#183c69 78%);display:grid;place-items:center;position:relative}
+.ring:before{content:"";position:absolute;inset:11px;border-radius:50%;background:#0b2040}
+.ring b{z-index:1;font-size:28px}
+.goal p{font-size:11px;color:var(--muted)}
+.lower{display:grid;grid-template-columns:.9fr 1.1fr;gap:15px;margin-top:15px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.calendar div{padding:8px 1px;border-radius:8px;font-size:11px}
+.calendar .muted{color:var(--muted);font-size:9px}
+.calendar .today{background:#087bf4}
+.record{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #17365c}
+.date{background:#086fe0;border-radius:10px;padding:10px;font-weight:800}
+.record small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.record b{font-size:12px}
+.pay{margin-left:auto;color:var(--green);font-weight:800;font-size:12px;white-space:nowrap}
+.section{margin-top:17px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.section-head h2{margin:0}
+.section-head p{font-size:11px;color:var(--muted);margin:5px 0}
+.calc{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.field{display:grid;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:10px;color:#a9bed8;font-weight:700}
+.field input,.field textarea{width:100%;min-width:0;background:#071831;color:white;border:1px solid #23456e;border-radius:10px;padding:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.primary,.secondary{border:0;border-radius:10px;padding:12px 16px;font-weight:800}
+.primary{background:linear-gradient(100deg,#138dff,#145ed6);color:white}
+.secondary{background:#102746;border:1px solid #345578;color:#dceaff}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.result{background:#081a33;border:1px solid #1b3b63;border-radius:12px;padding:12px}
+.result small{color:var(--muted);font-size:10px}
+.result strong{display:block;margin-top:7px;font-size:17px}
+.result.total{grid-column:1/-1;background:linear-gradient(120deg,#0a4d82,#0c2e57)}
+.result.total strong{font-size:25px}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #1b385c;font-size:11px}
+th{color:var(--muted)}
+.table-wrap{overflow:auto}
+.banner{margin-top:17px;padding:20px;border:1px solid #8a6a2a;border-radius:18px;background:linear-gradient(105deg,#352b18,#12294a 50%,#0b1d38);display:flex;justify-content:space-between;align-items:center;gap:15px}
+.banner h2{color:var(--gold);margin:0 0 6px}
+.banner p{font-size:11px;color:#c8d5e7;margin:0}
+.benefits{font-size:11px;color:#e5edf8;line-height:2}
+footer{text-align:center;color:#7890af;font-size:10px;padding:25px}
+.mobile{display:none}
+.mobile button{flex:1;border:0;background:transparent;color:#b8cbe2;padding:7px 2px;font-size:10px;font-weight:600}
+.mobile button.active{color:#fff;background:#0d4380;border-radius:10px}
+.page-hidden{display:none!important}
+body[data-current-page="home"] main>[data-page]:not([data-page="home"]),
+body[data-current-page="calculator"] main>[data-page]:not([data-page="calculator"]),
+body[data-current-page="history"] main>[data-page]:not([data-page="history"]),
+body[data-current-page="premium"] main>[data-page]:not([data-page="premium"]){display:none!important}
+.page-title{font-size:19px;margin:0 0 5px}
+.page-subtitle{font-size:11px;color:var(--muted);margin:0 0 16px}
+.clock-panel{margin:0 0 17px;padding:20px;border:1px solid #24558a;border-radius:19px;background:linear-gradient(135deg,#102f58,#091b36);box-shadow:0 16px 38px #0003}
+.clock-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.clock-head h2{font-size:17px;margin:0}
+.clock-live{text-align:center;padding:17px;margin-bottom:15px;border:1px solid #28527d;border-radius:15px;background:#071831}
+.clock-live strong{display:block;font-size:clamp(28px,7vw,42px);letter-spacing:1px}
+.clock-live small{color:var(--muted)}
+.clock-actions,.clock-buttons{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.clock-action{flex:1;min-width:130px;padding:14px 10px;border:0;border-radius:12px;color:white;font-weight:800}
+.clock-in{background:linear-gradient(100deg,#08a878,#087c68)}
+.clock-out{background:linear-gradient(100deg,#1688ff,#1456bd)}
+.clock-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:15px}
+.clock-fields .field input,.clock-fields .field textarea{width:100%;min-width:0;background:#071831;color:white;border:1px solid #23456e;border-radius:10px;padding:12px}
+.clock-fields .full{grid-column:1/-1}
+.clock-status{color:#83d9bd;font-size:11px;min-height:16px;margin-top:10px}
+@media(max-width:480px){.clock-panel{padding:14px}.clock-fields{grid-template-columns:1fr}.clock-fields .full{grid-column:auto}}
+@media(max-width:850px){
+.app{display:block}
+.sidebar{display:none}
+main{padding:18px 13px 90px}
+.two,.lower,.calc{grid-template-columns:1fr}
+.mobile{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:5;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));background:#071832f5;border-top:1px solid var(--line)}
+.mobile button{color:#b8cbe2;text-decoration:none;font-size:10px}
+.banner{align-items:flex-start;flex-direction:column}
 }
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:#18263a;
-}
-header {
-  background:linear-gradient(135deg,var(--navy),#244c7c);
-  color:white;
-  padding:24px 18px;
-}
-header h1 { margin:0 0 6px; font-size:24px; }
-header p { margin:0; opacity:.8; font-size:13px; }
-.container {
-  max-width:760px;
-  margin:auto;
-  padding:15px;
-}
-.card {
-  background:white;
-  border-radius:16px;
-  padding:16px;
-  margin-bottom:15px;
-  box-shadow:0 3px 14px #142b4810;
-}
-h2 { font-size:17px; margin:0 0 14px; }
-label {
-  display:block;
-  font-size:13px;
-  font-weight:bold;
-  margin:12px 0 6px;
-}
-input,select,textarea {
-  width:100%;
-  padding:12px;
-  border:1px solid #d8dfeb;
-  border-radius:10px;
-  font-size:15px;
-  background:white;
-  color:#18263a;
-}
-textarea { min-height:75px; resize:vertical; }
-button {
-  border:0;
-  border-radius:10px;
-  padding:12px 15px;
-  font-size:14px;
-  font-weight:bold;
-  cursor:pointer;
-}
-.primary { background:var(--blue); color:white; }
-.secondary { background:#eaf0fa; color:var(--navy); }
-.danger { background:#ffeded; color:var(--red); }
-.success { background:var(--green); color:white; }
-.full { width:100%; margin-top:12px; }
-.grid2 {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-}
-.grid3 {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
-}
-.stat {
-  background:#f3f6fb;
-  padding:12px 8px;
-  border-radius:12px;
-  text-align:center;
-}
-.stat strong { display:block; font-size:19px; margin-top:5px; }
-.stat small { color:#64748b; font-size:11px; }
-.calendar-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:14px;
-}
-.calendar-head button {
-  background:#edf2fa;
-  color:var(--navy);
-  padding:9px 13px;
-}
-.calendar {
-  display:grid;
-  grid-template-columns:repeat(7,1fr);
-  gap:5px;
-}
-.day-name {
-  text-align:center;
-  font-size:11px;
-  color:#64748b;
-  font-weight:bold;
-  padding:7px 0;
-}
-.day {
-  min-height:57px;
-  border-radius:10px;
-  background:#f1f4f9;
-  border:1px solid transparent;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:5px;
-  cursor:pointer;
-  color:#24344b;
-}
-.day:active { transform:scale(.96); }
-.day.today { border-color:var(--blue); }
-.day .number { font-weight:bold; font-size:14px; }
-.dot {
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:#94a3b8;
-}
-.day.hadir { background:#e2f5eb; color:#126443; }
-.day.hadir .dot { background:#16845b; }
-.day.cuti { background:#fff2d9; color:#9a6100; }
-.day.cuti .dot { background:#d58b19; }
-.day.tidak { background:#ffe6e6; color:#b42323; }
-.day.tidak .dot { background:#d64545; }
-.day.rehat { background:#e9e5fb; color:#6543aa; }
-.day.rehat .dot { background:#7654c8; }
-.day.holiday { outline:2px solid #e3a72e; }
-.legend {
-  display:flex;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-top:14px;
-  font-size:11px;
-  color:#536176;
-}
-.legend span { display:flex; align-items:center; gap:5px; }
-.legend i {
-  width:9px;
-  height:9px;
-  border-radius:50%;
-  display:inline-block;
-}
-.record {
-  border:1px solid #e5eaf2;
-  padding:13px;
-  border-radius:12px;
-  margin-top:10px;
-}
-.record-top {
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-}
-.record small { color:#64748b; }
-.record p { margin:7px 0; font-size:13px; }
-.actions { display:flex; gap:7px; margin-top:10px; }
-.actions button { flex:1; padding:9px; }
-.hidden { display:none !important; }
-.modal {
-  position:fixed;
-  inset:0;
-  background:#071426aa;
-  z-index:10;
-  display:flex;
-  align-items:flex-end;
-  justify-content:center;
-  padding:10px;
-}
-.modal-box {
-  width:100%;
-  max-width:600px;
-  max-height:92vh;
-  overflow:auto;
-  background:white;
-  border-radius:18px;
-  padding:18px;
-}
-.modal-title {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-.close {
-  background:#edf2fa;
-  color:#26364c;
-  padding:8px 12px;
-}
-.result {
-  background:#eef5ff;
-  border-radius:12px;
-  padding:13px;
-  margin-top:12px;
-  font-size:13px;
-  line-height:1.8;
-}
-.checkbox-row {
-  display:flex;
-  align-items:center;
-  gap:9px;
-  margin-top:13px;
-  font-size:13px;
-}
-.checkbox-row input { width:18px; height:18px; }
-.empty {
-  text-align:center;
-  padding:20px;
-  color:#8190a5;
-  font-size:13px;
-}
-footer {
-  text-align:center;
-  padding:20px;
-  color:#8793a5;
-  font-size:11px;
-}
-@media(max-width:420px) {
-  .day { min-height:49px; }
-  .grid3 { grid-template-columns:repeat(3,1fr); }
+@media(max-width:480px){
+.stats{gap:7px}
+.stat{padding:11px 9px;border-radius:13px}
+.stat strong{font-size:16px}
+.stat small{font-size:9px}
+.panel{padding:14px}
+.fields{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+.top p{font-size:11px}
 }
 </style>
 </head>
 
 <body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">S</div>
+    <h2>ShiftPay</h2>
+    <small>WORK SMART · EARN MORE</small>
+  </div>
+  <nav class="nav" aria-label="Main navigation">
+    <button type="button" class="active" data-tab="home">⌂ &nbsp; Home</button>
+    <button type="button" data-tab="calculator">▦ &nbsp; Calculator</button>
+    <button type="button" data-tab="history">▤ &nbsp; History</button>
+    <button type="button" data-tab="premium">♛ &nbsp; Premium</button>
+  </nav>
+  <div class="premium-mini">
+    <b style="color:#ffd45c">♛ Go Premium</b>
+    <p>Unlock PDF reports, advanced tools and more for RM9.90/month.</p>
+    <button class="gold" onclick="window.shiftPayShowPage('premium')">Explore Premium →</button>
+  </div>
+</aside>
 
-<header>
-  <h1>Gaji & OT</h1>
-  <p>Kalkulator gaji, overtime dan kalendar kehadiran</p>
+<main id="dashboard">
+<header class="top" data-page="home">
+  <div>
+    <h1>Welcome to <em>ShiftPay</em></h1>
+    <p>Track your income. Understand your work. Earn smarter.</p>
+  </div>
+  <div class="avatar">👤</div>
 </header>
 
-<main class="container">
-
-  <section class="card">
-    <h2>Ringkasan Bulanan</h2>
-    <div class="grid3">
-      <div class="stat">
-        <small>Hari hadir</small>
-        <strong id="totalDays">0</strong>
-      </div>
-      <div class="stat">
-        <small>Jam dibayar</small>
-        <strong id="totalHours">0.00</strong>
-      </div>
-      <div class="stat">
-        <small>Jam OT</small>
-        <strong id="totalOT">0.00</strong>
-      </div>
-    </div>
-    <div class="stat" style="margin-top:9px">
-      <small>Jumlah anggaran gaji bulan ini</small>
-      <strong id="totalPay">RM0.00</strong>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Kalendar Kehadiran</h2>
-    <div class="calendar-head">
-      <button id="prevMonth">‹</button>
-      <strong id="monthLabel">Bulan</strong>
-      <button id="nextMonth">›</button>
-    </div>
-    <div class="calendar" id="calendar"></div>
-    <div class="legend">
-      <span><i style="background:#16845b"></i>Hadir</span>
-      <span><i style="background:#d58b19"></i>Cuti</span>
-      <span><i style="background:#d64545"></i>Tidak hadir</span>
-      <span><i style="background:#7654c8"></i>Hari rehat</span>
-    </div>
-    <p style="font-size:11px;color:#64748b;margin:12px 0 0">
-      Tekan mana-mana tarikh untuk membuka Edit Kehadiran.
-    </p>
-  </section>
-
-  <section class="card">
-    <h2>Tetapan Kadar Gaji</h2>
-    <div class="grid2">
-      <div>
-        <label>Kadar sejam (RM)</label>
-        <input type="number" id="rate" min="0" step="0.01">
-      </div>
-      <div>
-        <label>Kadar OT sejam (RM)</label>
-        <input type="number" id="otRate" min="0" step="0.01">
-      </div>
-      <div>
-        <label>Kadar Ahad sejam (RM)</label>
-        <input type="number" id="sunRate" min="0" step="0.01">
-      </div>
-      <div>
-        <label>Jam normal sehari</label>
-        <input type="number" id="normalHours" min="0" step="0.5">
-      </div>
-    </div>
-    <button class="primary full" id="saveRates">Simpan Tetapan</button>
-  </section>
-
-  <section class="card">
-    <h2>Rekod Bulan Ini</h2>
-    <button class="secondary full" id="exportCSV">Muat Turun CSV</button>
-    <div id="recordsList"></div>
-  </section>
-
-</main>
-
-<div class="modal hidden" id="editor">
-  <div class="modal-box">
-    <div class="modal-title">
-      <h2 id="editorTitle">Edit Kehadiran</h2>
-      <button class="close" id="closeEditor">✕</button>
-    </div>
-
-    <input type="hidden" id="recordId">
-
-    <label>Tarikh</label>
-    <input type="date" id="workDate">
-
-    <label>Status Kehadiran</label>
-    <select id="status">
-      <option value="Hadir">Hadir bekerja</option>
-      <option value="Cuti">Cuti</option>
-      <option value="Tidak hadir">Tidak hadir</option>
-      <option value="Hari rehat">Hari rehat</option>
-    </select>
-
-    <div id="workFields">
-      <div class="grid2">
-        <div>
-          <label>Waktu masuk (IN)</label>
-          <input type="time" id="inTime" value="08:00">
-        </div>
-        <div>
-          <label>Waktu keluar (OUT)</label>
-          <input type="time" id="outTime" value="17:00">
-        </div>
-      </div>
-
-      <label>Catatan kerja</label>
-      <textarea id="note" placeholder="Contoh: INJECTION PUMPS (K. HANIF)"></textarea>
-    </div>
-
-    <label class="checkbox-row">
-      <input type="checkbox" id="publicHoliday">
-      Tandakan sebagai cuti umum
-    </label>
-
-    <div class="result" id="calculationResult">
-      Masukkan waktu kerja untuk melihat pengiraan.
-    </div>
-
-    <button class="primary full" id="saveRecord">Simpan Rekod</button>
-    <button class="danger full hidden" id="deleteRecord">Padam Rekod</button>
-  </div>
+<div class="stats" data-page="home">
+  <article class="stat"><small>▣ &nbsp; Today's Pay</small><strong id="dashTodayPay">RM0.00</strong><span>Based on saved records</span></article>
+  <article class="stat"><small>↗ &nbsp; This Week</small><strong id="dashWeekPay">RM0.00</strong><span>Weekly earnings</span></article>
+  <article class="stat"><small>▰ &nbsp; This Month</small><strong id="dashMonthPay">RM0.00</strong><span>Monthly earnings</span></article>
 </div>
 
-<footer>
-  Gaji & OT · Rekod disimpan pada peranti ini.
-  <br>Anggaran gaji tertakluk kepada peraturan kerja dan kontrak anda.
-</footer>
+<section class="clock-panel" id="smartClock" data-page="home">
+  <div class="clock-head"><h2>⏱ ShiftPay Smart Clock</h2><span style="font-size:10px;color:#83d9bd">SHIFT TRACKER</span></div>
+  <div class="clock-live"><strong id="clockLiveTime">--:--:--</strong><small id="clockLiveDate">Loading date...</small></div>
+  <div class="clock-actions">
+    <button type="button" class="clock-action clock-in" id="clockInNow">▶ Clock In Now</button>
+    <button type="button" class="clock-action clock-out" id="clockOutNow">■ Clock Out Now</button>
+  </div>
+  <div class="clock-fields">
+    <div class="field"><label for="clockWorkDate">WORK DATE</label><input type="date" id="clockWorkDate"></div>
+    <div class="field"><label for="clockStartTime">CLOCK IN TIME (EDITABLE)</label><input type="time" id="clockStartTime"></div>
+    <div class="field"><label for="clockEndTime">CLOCK OUT TIME (EDITABLE)</label><input type="time" id="clockEndTime"></div>
+    <div class="field full"><label for="clockNote">SHIFT NOTE</label><textarea id="clockNote" rows="2" placeholder="Add a note for this shift..."></textarea></div>
+  </div>
+  <div class="clock-status" id="clockStatus" aria-live="polite">No clock-in recorded yet.</div>
+  <div class="clock-buttons">
+    <button type="button" class="primary" id="clockUseInCalculator">Use Times in Calculator →</button>
+    <button type="button" class="secondary" id="clockClear">Clear Clock</button>
+  </div>
+</section>
+
+<section class="two" id="analytics" data-page="history">
+  <article class="panel">
+    <h2>▥ &nbsp; Income Overview</h2>
+    <div class="range"><button class="active">7 Days</button><button>30 Days</button><button>3 Months</button><button>1 Year</button></div>
+    <div class="chart">
+      <svg viewBox="0 0 700 190" preserveAspectRatio="none">
+        <defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1688ff" stop-opacity=".5"/><stop offset="1" stop-color="#1688ff" stop-opacity="0"/></linearGradient></defs>
+        <path d="M0 160 Q70 145 130 125 T260 105 T390 130 T520 65 T700 40 L700 190 L0 190Z" fill="url(#fill)"/>
+        <path d="M0 160 Q70 145 130 125 T260 105 T390 130 T520 65 T700 40" fill="none" stroke="#27aaff" stroke-width="4"/>
+      </svg>
+    </div>
+    <p style="color:var(--muted);font-size:10px">Visual preview. Analytics will be linked to saved records in a later update.</p>
+  </article>
+  <article class="panel goal"><h2>◎ &nbsp; Monthly Goal</h2><div class="ring"><b>—</b></div><p>Set a monthly income target to track progress.</p></article>
+</section>
+
+<section class="lower" data-page="history">
+  <article class="panel">
+    <h2>▦ &nbsp; Work Calendar · Dec 2026</h2>
+    <div class="calendar">
+      <div class="muted">SUN</div><div class="muted">MON</div><div class="muted">TUE</div><div class="muted">WED</div><div class="muted">THU</div><div class="muted">FRI</div><div class="muted">SAT</div>
+      <div></div><div></div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div>
+      <div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div>
+      <div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div>
+      <div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div>
+      <div>27</div><div>28</div><div>29</div><div>30</div><div>31</div>
+    </div>
+  </article>
+  <article class="panel">
+    <h2>▤ &nbsp; Recent Records</h2>
+    <div id="dashboardRecent"><div class="record"><div class="date">—</div><div><b>No saved records yet</b><small>Saved shifts will appear here</small></div></div></div>
+  </article>
+</section>
+
+<section class="section" id="calculatorCard" data-page="calculator">
+  <div class="section-head"><div><h2>Salary Calculator</h2><p>Calculate daily pay and overtime.</p></div></div>
+  <div class="calc">
+    <article class="panel">
+      <div class="fields">
+        <div class="field"><label for="workDate">WORK DATE</label><input id="workDate" type="date"></div>
+        <div class="field"><label for="hourlyRate">HOURLY RATE</label><input id="hourlyRate" type="number" step=".01" min="0" placeholder="13.00"></div>
+        <div class="field"><label for="startTime">START TIME</label><input id="startTime" type="time"></div>
+        <div class="field"><label for="endTime">END TIME</label><input id="endTime" type="time"></div>
+        <div class="field"><label for="breakHours">UNPAID BREAK (HOURS)</label><input id="breakHours" type="number" min="0" step="0.25" value="0"></div>
+        <div class="field"><label for="regularHours">REGULAR HOURS / DAY</label><input id="regularHours" type="number" min="0" step=".25" value="8"></div>
+        <div class="field"><label for="otMultiplier">OVERTIME MULTIPLIER</label><input id="otMultiplier" type="number" min="1" step=".1" value="1.5"></div>
+        <div class="field full"><label for="note">NOTE (OPTIONAL)</label><textarea id="note" rows="2" placeholder="Add a note for this shift..."></textarea></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="calculate" type="button">Calculate Pay</button>
+        <button class="secondary" id="save" type="button">Save Record</button>
+        <button class="secondary" id="reset" type="button">Reset</button>
+      </div>
+    </article>
+    <article class="panel">
+      <h2>Pay Breakdown</h2>
+      <div class="results">
+        <div class="result total"><small>Estimated Daily Pay</small><strong id="totalPay">RM0.00</strong></div>
+        <div class="result"><small>Hours Worked</small><strong id="hoursWorked">0.00 h</strong></div>
+        <div class="result"><small>Regular Pay</small><strong id="regularPay">RM0.00</strong></div>
+        <div class="result"><small>Overtime Hours</small><strong id="overtimeHours">0.00 h</strong></div>
+        <div class="result"><small>Overtime Pay</small><strong id="overtimePay">RM0.00</strong></div>
+      </div>
+      <p style="font-size:10px;line-height:1.6;color:var(--muted)">Estimate only. Use the regular hours and overtime multiplier from your employment terms.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section panel" id="monthlyCard" data-page="history">
+  <div class="section-head"><div><h2>Monthly Summary</h2><p>Totals from your saved work records.</p></div></div>
+  <div class="stats" style="margin:0">
+    <div class="result"><small>Work Days</small><strong id="monthDays">0</strong></div>
+    <div class="result"><small>Total Hours</small><strong id="monthHours">0.00 h</strong></div>
+    <div class="result"><small>Total Pay</small><strong id="monthPay">RM0.00</strong></div>
+  </div>
+  <div class="actions"><button class="secondary" id="export" type="button">Export Records</button></div>
+</section>
+
+<section class="section panel" id="historySection" data-page="history">
+  <div class="section-head"><div><h2>Work History</h2><p>Review your saved shifts.</p></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Hours</th><th>Pay</th><th>Note</th><th>Actions</th></tr></thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="banner" id="premiumSection" data-page="premium">
+  <div>
+    <h2>♛ ShiftPay Premium</h2>
+    <p>Unlock advanced analytics, PDF reports and more tools.</p>
+    <div id="premiumStatus" style="font-size:11px;color:#ffe39a;margin-top:8px">Check your Premium status below.</div>
+  </div>
+  <div class="benefits">∞ Unlimited records<br>▤ PDF reports<br>▥ Advanced analytics<br>◇ Ad-free experience</div>
+  <button class="gold" onclick="document.getElementById('premiumAccountPanel').scrollIntoView({behavior:'smooth'})">Upgrade Now →</button>
+</section>
+
+<section class="section panel" id="premiumAccountPanel" data-page="premium">
+  <div class="section-head"><div><h2>Premium Account</h2><p>Sign in or create your ShiftPay account.</p></div></div>
+  <div id="premiumFeatureList" style="color:var(--muted);font-size:12px;margin-bottom:14px">Premium includes advanced tools and reports.</div>
+  <div class="fields">
+    <div class="field"><label for="premiumEmail">EMAIL</label><input id="premiumEmail" type="email" placeholder="you@example.com"></div>
+    <div class="field"><label for="premiumPassword">PASSWORD</label><input id="premiumPassword" type="password" placeholder="Password"></div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="premiumSignup" type="button">Create Account</button>
+    <button class="secondary" id="premiumLogin" type="button">Login</button>
+    <button class="secondary" id="premiumLogout" type="button">Logout</button>
+  </div>
+  <div id="premiumPayment" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+    <div class="field"><label for="premiumReference">PAYMENT REFERENCE</label><input id="premiumReference" type="text" placeholder="Payment reference"></div>
+    <div class="actions"><button class="gold" id="premiumSubmit" type="button">Submit Payment Reference</button></div>
+  </div>
+  <div id="premiumFeatures" hidden></div>
+  <div id="premiumMonth" hidden></div>
+  <div id="budgetAmount" hidden></div>
+  <div id="premiumSummary" hidden></div>
+  <div id="premiumCalendar" hidden></div>
+  <div id="premiumOT" hidden></div>
+  <div id="premiumBudget" hidden></div>
+  <div id="premiumPDF" hidden></div>
+  <div id="premiumOutput" hidden></div>
+</section>
+
+<footer data-page="home">© 2026 ShiftPay · Work smart. Earn more. · Estimated calculations only.</footer>
+</main>
+</div>
+
+<nav class="mobile" aria-label="Bottom navigation">
+  <button type="button" class="active" data-tab="home">⌂<br>Home</button>
+  <button type="button" data-tab="calculator">▦<br>Calculator</button>
+  <button type="button" data-tab="history">▤<br>History</button>
+  <button type="button" data-tab="premium">♛<br>Premium</button>
+</nav>
+
+<script src="premium.js"></script>
+<script src="premium-dates.js"></script>
+<script src="approval.js"></script>
+<script src="app.js"></script>
+<script src="smart-clock.js"></script>
+<script src="attendance.js"></script>
 
 <script>
-"use strict";
-
-/* ==================================
-   DATA DAN SIMPANAN
-================================== */
-
-const RECORD_KEY = "gaji_ot_records_v1";
-const RATE_KEY = "gaji_ot_rates_v1";
-
-let records = loadRecords();
-
-let rates = loadRates();
-
-let shownYear;
-let shownMonth;
-
-const today = new Date();
-shownYear = today.getFullYear();
-shownMonth = today.getMonth();
-
-function loadRecords() {
-  try {
-    const data = JSON.parse(localStorage.getItem(RECORD_KEY) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
-
-function loadRates() {
-  const defaults = {
-    rate:13,
-    otRate:19.5,
-    sunRate:26,
-    normalHours:8
-  };
-
-  try {
-    return {
-      ...defaults,
-      ...(JSON.parse(localStorage.getItem(RATE_KEY) || "{}"))
-    };
-  } catch {
-    return defaults;
-  }
-}
-
-function persist() {
-  localStorage.setItem(RECORD_KEY, JSON.stringify(records));
-}
-
-function persistRates() {
-  localStorage.setItem(RATE_KEY, JSON.stringify(rates));
-}
-
-function makeId() {
-  return Date.now().toString(36) +
-    Math.random().toString(36).slice(2,8);
-}
-
-function money(value) {
-  return "RM" + Number(value || 0).toFixed(2);
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
-}
-
-function dateKey(year, month, day) {
-  return year + "-" +
-    String(month + 1).padStart(2,"0") + "-" +
-    String(day).padStart(2,"0");
-}
-
-function parseDate(value) {
-  const parts = value.split("-").map(Number);
-  return new Date(parts[0], parts[1]-1, parts[2]);
-}
-
-/* ==================================
-   KIRAAN JAM DAN GAJI
-================================== */
-
-function timeToMinutes(value) {
-  const parts = value.split(":").map(Number);
-  return parts[0] * 60 + parts[1];
-}
-
-function overlap(startA, endA, startB, endB) {
-  return Math.max(0, Math.min(endA,endB) - Math.max(startA,startB));
-}
-
-function calculateRecord(record) {
-  const empty = {
-    paidHours:0,
-    normalHours:0,
-    otHours:0,
-    normalPay:0,
-    otPay:0,
-    totalPay:0,
-    deduction:0
-  };
-
-  if (record.status !== "Hadir" ||
-      !record.inTime || !record.outTime) {
-    return empty;
-  }
-
-  let start = timeToMinutes(record.inTime);
-  let end = timeToMinutes(record.outTime);
-
-  // Sokong shift melepasi tengah malam.
-  if (end <= start) end += 1440;
-
-  let duration = (end - start) / 60;
-
-  // Potongan makan 12:00 hingga 13:00.
-  let lunchMinutes = 0;
-  lunchMinutes += overlap(start,end,720,780);
-  lunchMinutes += overlap(start,end,2160,2220);
-
-  // Potongan tambahan satu jam jika tamat selepas 20:00.
-  const finishMinutes = end % 1440;
-  const lateDeduction =
-    finishMinutes > 1200 ? 60 : 0;
-
-  const deductionMinutes =
-    Math.min(duration * 60, lunchMinutes + lateDeduction);
-
-  const paidHours = Math.max(
-    0,
-    (duration * 60 - deductionMinutes) / 60
-  );
-
-  const workDate = parseDate(record.date);
-  const isSunday = workDate.getDay() === 0;
-
-  let normalHours = 0;
-
-  if (!isSunday) {
-    // Waktu biasa 08:00 hingga 17:00.
-    // Untuk shift malam, hanya bahagian hari rekod dikira.
-    normalHours = overlap(start,end,480,1020) / 60;
-
-    // Tolak waktu makan yang bertindih dengan waktu biasa.
-    normalHours -= overlap(start,end,720,780) / 60;
-
-    normalHours = Math.max(
-      0,
-      Math.min(normalHours, Number(rates.normalHours), paidHours)
-    );
-  }
-
-  const otHours = Math.max(0, paidHours - normalHours);
-
-  let normalPay = 0;
-  let otPay = 0;
-  let totalPay = 0;
-
-  if (isSunday) {
-    totalPay = paidHours * Number(rates.sunRate);
-  } else {
-    normalPay = normalHours * Number(rates.rate);
-    otPay = otHours * Number(rates.otRate);
-    totalPay = normalPay + otPay;
-  }
-
-  return {
-    paidHours,
-    normalHours,
-    otHours,
-    normalPay,
-    otPay,
-    totalPay,
-    deduction:deductionMinutes / 60
-  };
-}
-
-/* ==================================
-   KALENDAR
-================================== */
-
-function renderCalendar() {
-  const calendar = document.getElementById("calendar");
-  calendar.innerHTML = "";
-
-  const monthName = new Date(
-    shownYear,shownMonth,1
-  ).toLocaleDateString("ms-MY", {
-    month:"long",
-    year:"numeric"
-  });
-
-  document.getElementById("monthLabel").textContent =
-    monthName;
-
-  const weekdays = ["Aha","Isn","Sel","Rab","Kha","Jum","Sab"];
-
-  weekdays.forEach(name => {
-    const el = document.createElement("div");
-    el.className = "day-name";
-    el.textContent = name;
-    calendar.appendChild(el);
-  });
-
-  const firstDay = new Date(
-    shownYear,shownMonth,1
-  ).getDay();
-
-  const totalDays = new Date(
-    shownYear,shownMonth+1,0
-  ).getDate();
-
-  for (let i=0; i<firstDay; i++) {
-    const blank = document.createElement("div");
-    calendar.appendChild(blank);
-  }
-
-  const todayKey = dateKey(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate()
-  );
-
-  for (let day=1; day<=totalDays; day++) {
-    const key = dateKey(shownYear,shownMonth,day);
-    const record = records.find(r => r.date === key);
-
-    const cell = document.createElement("button");
-    cell.type = "button";
-    cell.className = "day";
-
-    if (record) {
-      if (record.status === "Hadir") cell.classList.add("hadir");
-      if (record.status === "Cuti") cell.classList.add("cuti");
-      if (record.status === "Tidak hadir") cell.classList.add("tidak");
-      if (record.status === "Hari rehat") cell.classList.add("rehat");
-      if (record.publicHoliday) cell.classList.add("holiday");
-    }
-
-    if (key === todayKey) cell.classList.add("today");
-
-    cell.innerHTML =
-      '<span class="number">' + day + '</span>' +
-      (record ? '<span class="dot"></span>' : '');
-
-    cell.addEventListener("click", () => openEditor(key));
-
-    calendar.appendChild(cell);
-  }
-}
-
-document.getElementById("prevMonth").addEventListener("click", () => {
-  shownMonth--;
-  if (shownMonth < 0) {
-    shownMonth = 11;
-    shownYear--;
-  }
-  refresh();
-});
-
-document.getElementById("nextMonth").addEventListener("click", () => {
-  shownMonth++;
-  if (shownMonth > 11) {
-    shownMonth = 0;
-    shownYear++;
-  }
-  refresh();
-});
-
-/* ==================================
-   EDIT KEHADIRAN
-================================== */
-
-const editor = document.getElementById("editor");
-
-function openEditor(key) {
-  const record = records.find(r => r.date === key);
-
-  document.getElementById("recordId").value =
-    record ? record.id : "";
-
-  document.getElementById("workDate").value = key;
-
-  document.getElementById("editorTitle").textContent =
-    record ? "Edit Kehadiran" : "Tambah Kehadiran";
-
-  document.getElementById("status").value =
-    record?.status || "Hadir";
-
-  document.getElementById("inTime").value =
-    record?.inTime || "08:00";
-
-  document.getElementById("outTime").value =
-    record?.outTime || "17:00";
-
-  document.getElementById("note").value =
-    record?.note || "";
-
-  document.getElementById("publicHoliday").checked =
-    Boolean(record?.publicHoliday);
-
-  document.getElementById("deleteRecord").classList.toggle(
-    "hidden", !record
-  );
-
-  updateWorkFields();
-  updateCalculation();
-
-  editor.classList.remove("hidden");
-}
-
-function closeEditor() {
-  editor.classList.add("hidden");
-}
-
-document.getElementById("closeEditor").addEventListener(
-  "click",closeEditor
+document.querySelectorAll('.range button').forEach(b =>
+  b.addEventListener('click',() => {
+    document.querySelectorAll('.range button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+  })
 );
 
-editor.addEventListener("click", event => {
-  if (event.target === editor) closeEditor();
-});
+(function(){
+  const pages = ['home','calculator','history','premium'];
 
-function updateWorkFields() {
-  const isWorking =
-    document.getElementById("status").value === "Hadir";
+  function showPage(page){
+    if(!pages.includes(page)) page='home';
+    document.body.dataset.currentPage=page;
 
-  document.getElementById("workFields").classList.toggle(
-    "hidden", !isWorking
-  );
-
-  updateCalculation();
-}
-
-document.getElementById("status").addEventListener(
-  "change",updateWorkFields
-);
-
-[
-  "inTime",
-  "outTime",
-  "workDate"
-].forEach(id => {
-  document.getElementById(id).addEventListener(
-    "change",updateCalculation
-  );
-});
-
-function updateCalculation() {
-  const record = {
-    date:document.getElementById("workDate").value,
-    status:document.getElementById("status").value,
-    inTime:document.getElementById("inTime").value,
-    outTime:document.getElementById("outTime").value
-  };
-
-  const result = calculateRecord(record);
-  const box = document.getElementById("calculationResult");
-
-  if (record.status !== "Hadir") {
-    box.textContent =
-      "Status: " + record.status +
-      ". Tiada pengiraan gaji kerja dibuat untuk status ini.";
-    return;
-  }
-
-  if (!record.inTime || !record.outTime) {
-    box.textContent = "Masukkan waktu masuk dan keluar.";
-    return;
-  }
-
-  const isSunday = parseDate(record.date).getDay() === 0;
-
-  box.innerHTML =
-    "<strong>Ringkasan pengiraan</strong><br>" +
-    "Jam dibayar: " + result.paidHours.toFixed(2) + " jam<br>" +
-    "Jam normal: " + result.normalHours.toFixed(2) + " jam<br>" +
-    "Jam OT: " + result.otHours.toFixed(2) + " jam<br>" +
-    "Potongan rehat: " + result.deduction.toFixed(2) + " jam<br>" +
-    "Kadar hari: " + (isSunday ? "Ahad" : "Biasa") + "<br>" +
-    "<strong>Anggaran gaji: " + money(result.totalPay) + "</strong>";
-}
-
-/* ==================================
-   SIMPAN DAN PADAM REKOD
-================================== */
-
-document.getElementById("saveRecord").addEventListener("click", () => {
-  const date = document.getElementById("workDate").value;
-  const status = document.getElementById("status").value;
-
-  if (!date) {
-    alert("Sila pilih tarikh.");
-    return;
-  }
-
-  const inTime = document.getElementById("inTime").value;
-  const outTime = document.getElementById("outTime").value;
-
-  if (status === "Hadir" && (!inTime || !outTime)) {
-    alert("Sila masukkan waktu masuk dan keluar.");
-    return;
-  }
-
-  const id = document.getElementById("recordId").value;
-
-  const record = {
-    id:id || makeId(),
-    date,
-    status,
-    inTime:status === "Hadir" ? inTime : "",
-    outTime:status === "Hadir" ? outTime : "",
-    note:status === "Hadir"
-      ? document.getElementById("note").value.trim()
-      : "",
-    publicHoliday:document.getElementById("publicHoliday").checked
-  };
-
-  const existingIndex = records.findIndex(
-    r => r.id === record.id || r.date === date
-  );
-
-  if (existingIndex >= 0) {
-    records[existingIndex] = record;
-  } else {
-    records.push(record);
-  }
-
-  persist();
-  closeEditor();
-  refresh();
-});
-
-document.getElementById("deleteRecord").addEventListener("click", () => {
-  const id = document.getElementById("recordId").value;
-
-  if (!id || !confirm("Padam rekod pada tarikh ini?")) return;
-
-  records = records.filter(r => r.id !== id);
-
-  persist();
-  closeEditor();
-  refresh();
-});
-
-/* ==================================
-   TETAPAN KADAR
-================================== */
-
-function showRates() {
-  document.getElementById("rate").value = rates.rate;
-  document.getElementById("otRate").value = rates.otRate;
-  document.getElementById("sunRate").value = rates.sunRate;
-  document.getElementById("normalHours").value =
-    rates.normalHours;
-}
-
-document.getElementById("saveRates").addEventListener("click", () => {
-  const newRates = {
-    rate:Number(document.getElementById("rate").value),
-    otRate:Number(document.getElementById("otRate").value),
-    sunRate:Number(document.getElementById("sunRate").value),
-    normalHours:Number(document.getElementById("normalHours").value)
-  };
-
-  if (Object.values(newRates).some(
-    value => !Number.isFinite(value) || value < 0
-  )) {
-    alert("Sila masukkan kadar yang sah.");
-    return;
-  }
-
-  rates = newRates;
-  persistRates();
-  refresh();
-
-  alert("Tetapan gaji berjaya disimpan.");
-});
-
-/* ==================================
-   RINGKASAN DAN SENARAI REKOD
-================================== */
-
-function getMonthRecords() {
-  const prefix = dateKey(shownYear,shownMonth,1).slice(0,7);
-  return records
-    .filter(r => r.date.startsWith(prefix))
-    .sort((a,b) => a.date.localeCompare(b.date));
-}
-
-function renderSummary() {
-  const monthRecords = getMonthRecords();
-
-  const working = monthRecords.filter(
-    r => r.status === "Hadir"
-  );
-
-  let hours = 0;
-  let ot = 0;
-  let pay = 0;
-
-  working.forEach(record => {
-    const result = calculateRecord(record);
-    hours += result.paidHours;
-    ot += result.otHours;
-    pay += result.totalPay;
-  });
-
-  document.getElementById("totalDays").textContent =
-    working.length;
-
-  document.getElementById("totalHours").textContent =
-    hours.toFixed(2);
-
-  document.getElementById("totalOT").textContent =
-    ot.toFixed(2);
-
-  document.getElementById("totalPay").textContent =
-    money(pay);
-}
-
-function renderRecords() {
-  const list = document.getElementById("recordsList");
-  const monthRecords = getMonthRecords();
-
-  list.innerHTML = "";
-
-  if (!monthRecords.length) {
-    list.innerHTML =
-      '<div class="empty">Belum ada rekod untuk bulan ini.</div>';
-    return;
-  }
-
-  monthRecords.forEach(record => {
-    const result = calculateRecord(record);
-
-    const item = document.createElement("div");
-    item.className = "record";
-
-    const statusColor = {
-      "Hadir":"#16845b",
-      "Cuti":"#b7791f",
-      "Tidak hadir":"#d64545",
-      "Hari rehat":"#7654c8"
-    }[record.status] || "#64748b";
-
-    item.innerHTML =
-      '<div class="record-top">' +
-        '<strong>' + escapeHTML(record.date) + '</strong>' +
-        '<strong style="color:' + statusColor + '">' +
-          escapeHTML(record.status) +
-        '</strong>' +
-      '</div>' +
-      (record.status === "Hadir"
-        ? '<p>' + escapeHTML(record.inTime) + ' – ' +
-          escapeHTML(record.outTime) + '</p>' +
-          '<small>Jam: ' + result.paidHours.toFixed(2) +
-          ' · OT: ' + result.otHours.toFixed(2) +
-          ' · Gaji: ' + money(result.totalPay) + '</small>'
-        : '') +
-      (record.publicHoliday
-        ? '<p>🎉 Cuti umum</p>'
-        : '') +
-      (record.note
-        ? '<p>Catatan: ' + escapeHTML(record.note) + '</p>'
-        : '') +
-      '<div class="actions">' +
-        '<button class="secondary" data-edit="' +
-          escapeHTML(record.date) + '">Edit</button>' +
-        '<button class="danger" data-delete="' +
-          escapeHTML(record.id) + '">Padam</button>' +
-      '</div>';
-
-    list.appendChild(item);
-  });
-
-  list.querySelectorAll("[data-edit]").forEach(button => {
-    button.addEventListener("click", () => {
-      openEditor(button.dataset.edit);
+    document.querySelectorAll('[data-page]').forEach(el => {
+      const visible = el.dataset.page === page;
+      el.classList.toggle('page-hidden',!visible);
+      el.setAttribute('aria-hidden',visible?'false':'true');
     });
-  });
 
-  list.querySelectorAll("[data-delete]").forEach(button => {
-    button.addEventListener("click", () => {
-      if (!confirm("Padam rekod ini?")) return;
-
-      records = records.filter(
-        r => r.id !== button.dataset.delete
-      );
-
-      persist();
-      refresh();
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      const active = btn.dataset.tab === page;
+      btn.classList.toggle('active',active);
+      btn.setAttribute('aria-current',active?'page':'false');
     });
-  });
-}
 
-/* ==================================
-   EKSPORT CSV
-================================== */
-
-document.getElementById("exportCSV").addEventListener("click", () => {
-  const monthRecords = getMonthRecords();
-
-  if (!monthRecords.length) {
-    alert("Tiada rekod untuk dimuat turun.");
-    return;
+    window.scrollTo(0,0);
   }
 
-  const rows = [[
-    "Tarikh",
-    "Status",
-    "IN",
-    "OUT",
-    "Jam Dibayar",
-    "Jam Normal",
-    "Jam OT",
-    "Gaji",
-    "Cuti Umum",
-    "Catatan"
-  ]];
-
-  monthRecords.forEach(record => {
-    const result = calculateRecord(record);
-
-    rows.push([
-      record.date,
-      record.status,
-      record.inTime || "",
-      record.outTime || "",
-      result.paidHours.toFixed(2),
-      result.normalHours.toFixed(2),
-      result.otHours.toFixed(2),
-      result.totalPay.toFixed(2),
-      record.publicHoliday ? "Ya" : "Tidak",
-      record.note || ""
-    ]);
-  });
-
-  const csv = rows.map(row =>
-    row.map(value =>
-      '"' + String(value).replace(/"/g,'""') + '"'
-    ).join(",")
-  ).join("\r\n");
-
-  const blob = new Blob(
-    ["\uFEFF" + csv],
-    {type:"text/csv;charset=utf-8;"}
+  window.shiftPayShowPage=showPage;
+  document.querySelectorAll('[data-tab]').forEach(btn =>
+    btn.addEventListener('click',() => showPage(btn.dataset.tab))
   );
+  showPage('home');
+})();
 
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download =
-    "rekod-kehadiran-" +
-    shownYear + "-" +
-    String(shownMonth+1).padStart(2,"0") +
-    ".csv";
-
-  link.click();
-  URL.revokeObjectURL(url);
-});
-
-/* ==================================
-   KEMAS KINI PAPARAN
-================================== */
-
-function refresh() {
-  renderCalendar();
-  renderSummary();
-  renderRecords();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',() =>
+    navigator.serviceWorker
+      .register('./sw.js',{updateViaCache:'none'})
+      .then(r=>r.update())
+      .catch(()=>{})
+  );
 }
-
-showRates();
-refresh();
-
 </script>
 </body>
 </html>
