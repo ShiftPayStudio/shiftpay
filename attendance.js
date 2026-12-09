@@ -320,7 +320,7 @@
 
     $('spStart').value = data.start;
     $('spEnd').value = data.end;
-    $('spBreak').value = (data.breakMinutes / 60).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    $('spBreak').value = String(Number((data.breakMinutes / 60).toFixed(2)));
     $('spStatus').value = statusIsOff(data.status)
       ? 'Off'
       : data.status === 'Leave' || data.status === 'Cuti'
