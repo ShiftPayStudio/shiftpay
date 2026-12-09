@@ -22,7 +22,7 @@
       calculate:'Calculate Pay', save:'Save Record', update:'Update Record',
       reset:'Reset', edit:'Edit', delete:'Delete',
       date:'WORK DATE', rate:'HOURLY RATE', start:'START TIME',
-      end:'END TIME', break:'UNPAID BREAK (MIN)',
+      end:'END TIME', break:'UNPAID BREAK (HOURS)',
       regular:'REGULAR HOURS / DAY', ot:'OVERTIME MULTIPLIER',
       note:'NOTE (OPTIONAL)', calculator:'Salary Calculator',
       estimated:'Estimated Daily Pay', worked:'Hours Worked',
@@ -337,7 +337,7 @@
     const start = timeMinutes($('startTime')?.value);
     const end = timeMinutes($('endTime')?.value);
     const rate = Number($('hourlyRate')?.value);
-    const breakMinutes = Number($('breakHours')?.value || 0);
+    const breakHoursInput = Number($('breakHours')?.value || 0);\n    const breakMinutes = breakHoursInput * 60;
     const regularLimit = Number($('regularHours')?.value);
     let multiplier = Number($('otMultiplier')?.value);
 
@@ -377,7 +377,7 @@
       total:regularPay+otPay,
       hourlyRate:rate,
       otMultiplier:multiplier,
-      breakHours:breakMinutes/60,
+      breakHours:breakHoursInput,
       breakMinutes,
       regularHours:regularLimit,
       startTime:$('startTime').value,
@@ -476,6 +476,43 @@
 
     persist();
     alert(t('deleted'));
+  }
+
+  function renderDashboardEarnings() {
+    const today = localDateString();
+    const now = new Date();
+    const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const day = (weekStart.getDay() + 6) % 7;
+    weekStart.setDate(weekStart.getDate() - day);
+    const weekStartKey = localDateString(weekStart);
+    const monthKey = today.slice(0, 7);
+
+    const sumByCurrency = list => {
+      const totals = new Map();
+      list.forEach(record => {
+        const code = String(record.currency || 'MYR').toUpperCase();
+        const amount = Number(record.total ?? record.totalPay ?? 0);
+        if (!Number.isFinite(amount)) return;
+        totals.set(code, (totals.get(code) || 0) + amount);
+      });
+      if (!totals.size) return money(0, currency());
+      return Array.from(totals.entries())
+        .sort((a,b) => a[0].localeCompare(b[0]))
+        .map(([code,total]) => money(total, code))
+        .join(' · ');
+    };
+
+    const todayRecords = records.filter(r => r.date === today);
+    const weekRecords = records.filter(r =>
+      r.date && r.date >= weekStartKey && r.date <= today
+    );
+    const monthRecords = records.filter(r =>
+      typeof r.date === 'string' && r.date.startsWith(monthKey)
+    );
+
+    if ($('dashTodayPay')) $('dashTodayPay').textContent = sumByCurrency(todayRecords);
+    if ($('dashWeekPay')) $('dashWeekPay').textContent = sumByCurrency(weekRecords);
+    if ($('dashMonthPay')) $('dashMonthPay').textContent = sumByCurrency(monthRecords);
   }
 
   function render() {
