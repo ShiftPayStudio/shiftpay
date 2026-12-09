@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shiftpaystudio.github.io/shiftpay/sitemap.xml
