@@ -28,3 +28,7 @@ create policy "Employers can delete own jobs"
 on public.shiftpay_jobs
 for delete to authenticated
 using (employer_id = auth.uid());
+
+-- Store an optional snapshot of the applicant's job seeker profile with each application.
+alter table public.shiftpay_job_applications
+add column if not exists applicant_profile jsonb;
