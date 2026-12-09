@@ -50,7 +50,60 @@ footer{color:#819887!important}
 body[data-current-page="attendance"] main>[data-page]:not([data-page="history"]){display:none!important}
 @media(max-width:850px){.clock-panel{padding:14px}.clock-actions button{flex:1}}
 
+
+/* First-visit welcome and account gateway */
+body:not(.sp-authenticated) .app,body:not(.sp-authenticated) .mobile{display:none!important}
+.sp-welcome{position:fixed;inset:0;z-index:9999;overflow:auto;background:radial-gradient(ellipse at 0 0,#0c6a3c 0,transparent 30%),radial-gradient(ellipse at 100% 36%,#063f37 0,transparent 34%),linear-gradient(145deg,#031126,#061a32 55%,#020d1c);color:#f5fff8;font-family:Inter,system-ui,sans-serif;padding:22px 18px 28px}
+.sp-welcome-inner{width:min(100%,980px);margin:auto}
+.sp-welcome-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sp-welcome-brand{display:flex;align-items:center;gap:12px}.sp-welcome-mark{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(145deg,#a9ff72,#09bd67);color:#062313;font-size:38px;font-weight:900;box-shadow:0 8px 30px #14e77a44}.sp-welcome-brand b{font-size:clamp(26px,5vw,42px);font-weight:900;letter-spacing:-2px}.sp-welcome-brand b span{color:#25e875}.sp-welcome-brand small{display:block;font-size:11px;color:#d4e6f7;letter-spacing:.7px;font-style:italic}
+.sp-lang{border:1px solid #60799c;background:#071b36;color:#fff;border-radius:30px;padding:11px 15px;font-size:12px}
+.sp-welcome-hero{display:grid;grid-template-columns:1fr .9fr;align-items:center;gap:15px;padding:26px 0 15px;min-height:330px}
+.sp-welcome-copy h1{font-size:clamp(30px,5.3vw,54px);line-height:1.06;letter-spacing:-1.7px;margin:0 0 18px}.sp-welcome-copy h1:after{content:'';display:block;width:75%;height:6px;border-radius:50%;background:#25e875;transform:rotate(-2deg);margin-top:15px}.sp-welcome-copy p{max-width:430px;color:#d9e8f7;font-size:clamp(14px,2vw,19px);line-height:1.55}
+.sp-device-stage{position:relative;min-height:300px;display:grid;place-items:center}.sp-device-glow{position:absolute;width:95%;height:62%;border:4px solid #20e77a;border-radius:50%;transform:rotate(-17deg);filter:drop-shadow(0 0 13px #13e879);opacity:.8}.sp-device{position:relative;z-index:1;width:min(255px,72%);padding:13px;border:3px solid #6887a9;border-radius:34px;background:linear-gradient(150deg,#102d50,#041326);box-shadow:0 25px 60px #0009,0 0 28px #0abf7b44;transform:rotate(7deg)}.sp-device-notch{width:80px;height:12px;border-radius:0 0 10px 10px;background:#020a15;margin:-13px auto 17px}.sp-device-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sp-device-app{aspect-ratio:1.05;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:28px;background:linear-gradient(145deg,#1165b8,#10345f);box-shadow:inset 0 1px #ffffff33}.sp-device-app:nth-child(2){background:linear-gradient(145deg,#0aa66a,#07533f)}.sp-device-app:nth-child(3){background:linear-gradient(145deg,#7152c9,#34256e)}.sp-device-app:nth-child(4){background:linear-gradient(145deg,#df9a29,#92551b)}.sp-device-app small{font-size:10px;font-weight:800;text-align:center;color:#fff}.sp-floating-calendar{position:absolute;z-index:2;left:2%;bottom:12px;width:105px;padding:12px;border-radius:15px;background:linear-gradient(145deg,#d7edff,#7da8d6);color:#173657;box-shadow:0 12px 25px #0008;transform:rotate(-7deg);font-size:25px;text-align:center}.sp-floating-coins{position:absolute;z-index:3;bottom:0;left:22%;font-size:30px;filter:drop-shadow(0 5px 6px #0008)}
+.sp-welcome-start{max-width:900px;margin:0 auto;text-align:center;padding-top:10px}.sp-welcome-start h2{font-size:clamp(29px,5vw,46px);margin:0 0 2px}.sp-welcome-start>p{margin:0 0 22px;color:#d1e2f6;font-size:14px}
+.sp-auth-actions{display:grid;gap:12px;max-width:760px;margin:auto}.sp-auth-main,.sp-auth-login{min-height:64px;border-radius:50px;font-weight:850;font-size:17px}.sp-auth-main{border:0;color:#062313;background:linear-gradient(100deg,#78f34f,#09c977);box-shadow:0 9px 28px #12dc7650}.sp-auth-login{border:2px solid #b7c8e8;color:white;background:#071a31}
+.sp-auth-form{display:none;text-align:left;max-width:520px;margin:15px auto 0;padding:17px;border:1px solid #365879;border-radius:18px;background:#081a31ed;box-shadow:0 20px 50px #0008}.sp-auth-form.show{display:block}.sp-auth-form h3{margin:0 0 12px;font-size:18px}.sp-auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sp-auth-field{display:grid;gap:6px}.sp-auth-field.full{grid-column:1/-1}.sp-auth-field label{font-size:10px;font-weight:800;color:#c7d8ef}.sp-auth-field input{width:100%;padding:12px;border-radius:10px;border:1px solid #3c5b7c;background:#041226;color:white;outline:none}.sp-auth-submit{width:100%;padding:13px;border:0;border-radius:11px;background:linear-gradient(100deg,#80f45c,#16d47b);font-weight:900;color:#08220f;margin-top:13px}.sp-auth-cancel{width:100%;margin-top:8px;border:0;background:none;color:#c4d6ed;padding:8px}.sp-auth-message{font-size:11px;line-height:1.5;color:#b8f59b;min-height:18px;margin-top:9px}.sp-auth-message.error{color:#ffb6b6}
+.sp-or{display:flex;align-items:center;gap:15px;max-width:900px;margin:20px auto 15px;color:#d4e2f5}.sp-or:before,.sp-or:after{content:'';height:1px;background:#8299b7;flex:1}
+.sp-plan-wrap{max-width:920px;margin:auto;padding:20px;border:1px solid #344d6c;border-radius:25px;background:linear-gradient(145deg,#10294a,#0b1b34);box-shadow:0 20px 50px #0005}.sp-plan-title{display:table;margin:-37px auto 17px;padding:6px 18px;border-radius:30px;background:#071a34;font-size:17px;font-weight:850}.sp-plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sp-plan{position:relative;text-align:left;min-width:0;padding:17px;border-radius:20px;border:2px solid #526d92;background:linear-gradient(145deg,#30486a,#1b3151);color:#f5faff;cursor:pointer}.sp-plan.selected{border-color:#36ed80;box-shadow:0 0 0 1px #36ed80,0 0 25px #20d97830;background:linear-gradient(145deg,#153d37,#102b36)}.sp-plan-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}.sp-plan-icon{font-size:31px}.sp-plan-head b{font-size:20px}.sp-plan-head small{display:block;color:#d4e2f5;margin-top:3px;font-size:11px}.sp-plan-radio{margin-left:auto;width:23px;height:23px;border:3px solid #a8c5ec;border-radius:50%;flex:none}.sp-plan.selected .sp-plan-radio{border-color:#8bff63;box-shadow:inset 0 0 0 5px #163a25;background:#8bff63}.sp-plan ul{list-style:none;margin:0;padding:0 0 0 3px;color:#e5f0fb;font-size:12px;line-height:1.9}.sp-plan li:before{content:'✓';color:#55f27d;font-weight:900;margin-right:10px;font-size:17px}.sp-recommended{position:absolute;right:9px;top:-14px;padding:6px 12px;border-radius:20px;background:linear-gradient(90deg,#7af34e,#21d878);color:#062313;font-size:10px;font-weight:900}.sp-go-premium{width:100%;margin-top:16px;padding:15px;border:0;border-radius:40px;background:linear-gradient(100deg,#72f34f,#12d78b);color:#062313;font-size:17px;font-weight:900}.sp-plan-note{font-size:10px;color:#b8cbe4;text-align:center;line-height:1.5;margin:12px 0 0}.sp-secure{display:flex;justify-content:center;align-items:center;gap:10px;color:#bdcde3;font-size:11px;margin:20px auto 0;text-align:center}.sp-secure:before,.sp-secure:after{content:'';height:1px;background:#4a6280;flex:1;max-width:180px}
+@media(max-width:650px){.sp-welcome{padding:15px 13px 25px}.sp-welcome-mark{width:48px;height:48px;border-radius:15px;font-size:29px}.sp-welcome-brand b{font-size:27px}.sp-welcome-brand small{font-size:9px}.sp-lang{padding:9px 10px;font-size:10px}.sp-welcome-hero{grid-template-columns:1fr;gap:0;padding:20px 0 5px;min-height:0}.sp-welcome-copy h1{font-size:34px;max-width:420px}.sp-welcome-copy p{font-size:14px;margin:10px 0}.sp-device-stage{min-height:225px;margin-top:-3px}.sp-device{width:170px;border-radius:25px;padding:9px}.sp-device-notch{margin-top:-9px;margin-bottom:12px;width:60px;height:8px}.sp-device-app{font-size:22px;border-radius:10px;gap:3px}.sp-device-app small{font-size:8px}.sp-floating-calendar{width:76px;font-size:19px;padding:9px;bottom:9px}.sp-floating-coins{font-size:23px}.sp-welcome-start{padding-top:5px}.sp-welcome-start h2{font-size:29px}.sp-welcome-start>p{font-size:12px;margin-bottom:15px}.sp-auth-main,.sp-auth-login{min-height:54px;font-size:15px}.sp-plan-wrap{padding:16px 12px;border-radius:19px}.sp-plan-title{font-size:15px;margin-top:-31px}.sp-plan-grid{gap:8px}.sp-plan{padding:12px 10px;border-radius:15px}.sp-plan-head{gap:6px}.sp-plan-icon{font-size:24px}.sp-plan-head b{font-size:15px}.sp-plan-head small{font-size:9px}.sp-plan-radio{width:19px;height:19px;border-width:2px}.sp-plan ul{font-size:10px;line-height:1.8}.sp-recommended{font-size:8px;padding:5px 8px;right:5px}.sp-go-premium{font-size:14px;padding:13px}.sp-auth-fields{grid-template-columns:1fr}.sp-auth-field.full{grid-column:auto}.sp-secure{font-size:9px}}
+@media(max-width:370px){.sp-plan-head b{font-size:13px}.sp-plan ul{font-size:9px}.sp-welcome-copy h1{font-size:30px}}
+
 </style></head><body>
+
+<div class="sp-welcome" id="spWelcome" aria-label="ShiftPay welcome and account setup">
+ <div class="sp-welcome-inner">
+  <div class="sp-welcome-top">
+   <div class="sp-welcome-brand"><div class="sp-welcome-mark">S</div><div><b>Shift<span>Pay</span></b><small>Work Smart, Earn More</small></div></div>
+   <button class="sp-lang" type="button" aria-label="Language selector">◎ &nbsp; English &nbsp;⌄</button>
+  </div>
+  <section class="sp-welcome-hero">
+   <div class="sp-welcome-copy"><h1>Your All-in-One<br>Productivity Hub</h1><p>Calculate salary, manage shifts, create professional resumes and more — all in one app!</p></div>
+   <div class="sp-device-stage" aria-hidden="true"><div class="sp-device-glow"></div><div class="sp-device"><div class="sp-device-notch"></div><div class="sp-device-grid"><div class="sp-device-app">▦<small>Salary<br>Calculator</small></div><div class="sp-device-app">▣<small>Shift<br>Planner</small></div><div class="sp-device-app">▤<small>Resume<br>Builder</small></div><div class="sp-device-app">⚒<small>Tools<br>& Utilities</small></div></div></div><div class="sp-floating-calendar">▦<br><span style="color:#12b86b">✓ ✓</span></div><div class="sp-floating-coins">🪙</div></div>
+  </section>
+  <section class="sp-welcome-start">
+   <h2>Get Started</h2><p>Create your account to unlock all features</p>
+   <div class="sp-auth-actions"><button class="sp-auth-main" id="spShowSignup" type="button">♟ &nbsp; Create Account &nbsp; ›</button><button class="sp-auth-login" id="spShowLogin" type="button">↪ &nbsp; Login &nbsp; ›</button></div>
+   <form class="sp-auth-form" id="spAuthForm">
+    <h3 id="spAuthTitle">Create your ShiftPay account</h3>
+    <div class="sp-auth-fields"><div class="sp-auth-field full" id="spNameWrap"><label for="spAuthName">FULL NAME</label><input id="spAuthName" type="text" autocomplete="name" maxlength="80" placeholder="Your name"></div><div class="sp-auth-field full"><label for="spAuthEmail">EMAIL ADDRESS</label><input id="spAuthEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="sp-auth-field full"><label for="spAuthPassword">PASSWORD</label><input id="spAuthPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters"></div></div>
+    <button class="sp-auth-submit" id="spAuthSubmit" type="submit">Create Account</button><button class="sp-auth-cancel" id="spAuthCancel" type="button">Cancel</button><div class="sp-auth-message" id="spAuthMessage" role="status" aria-live="polite"></div>
+   </form>
+  </section>
+  <div class="sp-or">Or</div>
+  <section class="sp-plan-wrap">
+   <div class="sp-plan-title">Choose Your Plan</div>
+   <div class="sp-plan-grid">
+    <button class="sp-plan selected" type="button" data-sp-plan="basic" aria-pressed="true"><div class="sp-plan-head"><span class="sp-plan-icon">◈</span><div><b>Basic</b><small>Free Forever</small></div><span class="sp-plan-radio"></span></div><ul><li>Essential Tools</li><li>Save Your Data</li><li>Ad Supported</li></ul></button>
+    <button class="sp-plan" type="button" data-sp-plan="premium" aria-pressed="false"><span class="sp-recommended">Recommended</span><div class="sp-plan-head"><span class="sp-plan-icon">♛</span><div><b>Premium</b><small>Unlock More Features</small></div><span class="sp-plan-radio"></span></div><ul><li>Advanced Tools</li><li>No Ads</li><li>Priority Support</li></ul></button>
+   </div>
+   <button class="sp-go-premium" type="button" id="spChoosePlan">♢ &nbsp; Continue with Basic</button>
+   <p class="sp-plan-note">Basic is free. Premium features require an active paid subscription; you can upgrade later.</p>
+  </section>
+  <div class="sp-secure">♙ &nbsp; Your data is safe and secure with ShiftPay</div>
+ </div>
+</div>
+
 <div class="app"><aside class="sidebar"><div class="brand"><div class="logo">S</div><h2>ShiftPay</h2><small>WORK SMART · EARN MORE</small></div><nav class="nav" aria-label="Main navigation"><button type="button" class="active" data-tab="home">⌂ &nbsp; Home</button><button type="button" data-tab="calculator">▦ &nbsp; Calculator</button><button type="button" data-tab="attendance">🗓 &nbsp; Attendance</button><button type="button" data-tab="dashboard">▣ &nbsp; Career Hub</button><button type="button" data-tab="tools">✦ &nbsp; Tools</button><button type="button" data-tab="premium">♛ &nbsp; Premium</button></nav><div class="premium-mini"><b style="color:#ffd45c">♛ Go Premium</b><p>Unlock PDF reports, advanced tools and more for RM9.90/month.</p><button class="gold" onclick="window.shiftPayShowPage('premium')">Explore Premium →</button></div></aside>
 <main id="dashboard"><header class="top" data-page="home"><div><h1>Welcome to <em>ShiftPay</em></h1><p>Track your income. Understand your work. Earn smarter.</p></div><div style="display:flex;align-items:center;gap:10px"><button class="avatar" id="openProfile" type="button" aria-label="Open My Profile" title="My Profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"></circle><path d="M5.5 19.2c.8-3.2 3.1-4.8 6.5-4.8s5.7 1.6 6.5 4.8"></path></svg></button></div></header>
 <div class="stats" data-page="home" data-financial><article class="stat"><small>▣ &nbsp; Today's Pay</small><strong id="dashTodayPay">RM0.00</strong><span>Based on saved records</span></article><article class="stat"><small>↗ &nbsp; This Week</small><strong id="dashWeekPay">RM0.00</strong><span>Weekly earnings</span></article><article class="stat"><small>▰ &nbsp; This Month</small><strong id="dashMonthPay">RM0.00</strong><span>Monthly earnings</span></article></div>
@@ -141,6 +194,88 @@ body[data-current-page="attendance"] main>[data-page]:not([data-page="history"])
 <section class="section panel" id="premiumAccountPanel" data-page="premium"><div class="section-head"><div><h2>Premium Account</h2><p>Sign in or create your ShiftPay account.</p></div></div><div id="premiumFeatureList" style="color:var(--muted);font-size:12px;margin-bottom:14px">Premium includes advanced tools and reports.</div><div class="fields"><div class="field"><label for="premiumEmail">EMAIL</label><input id="premiumEmail" type="email" placeholder="you@example.com"></div><div class="field"><label for="premiumPassword">PASSWORD</label><input id="premiumPassword" type="password" placeholder="Password"></div></div><div class="actions"><button class="primary" id="premiumSignup" type="button">Create Account</button><button class="secondary" id="premiumLogin" type="button">Login</button><button class="secondary" id="premiumLogout" type="button">Logout</button></div><div id="premiumPayment" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><div class="field"><label for="premiumReference">PAYMENT REFERENCE</label><input id="premiumReference" type="text" placeholder="Payment reference"></div><div class="actions"><button class="gold" id="premiumSubmit" type="button">Submit Payment Reference</button></div></div><div id="premiumFeatures" hidden></div><div id="premiumMonth" hidden></div><div id="budgetAmount" hidden></div><div id="premiumSummary" hidden></div><div id="premiumCalendar" hidden></div><div id="premiumOT" hidden></div><div id="premiumBudget" hidden></div><div id="premiumPDF" hidden></div><div id="premiumOutput" hidden></div></section>
 <footer data-page="home">© 2026 ShiftPay · Work smart. Earn more. · Estimated calculations only.</footer></main></div>
 <nav class="mobile" aria-label="Bottom navigation"><button type="button" class="active" data-tab="home">⌂<br>Home</button><button type="button" data-tab="calculator">▦<br>Calculator</button><button type="button" data-tab="attendance">🗓<br>Attendance</button><button type="button" data-tab="dashboard">▣<br>Career Hub</button><button type="button" data-tab="tools">✦<br>Tools</button><button type="button" data-tab="premium">♛<br>Premium</button></nav>
+
+<script>
+(() => {
+ 'use strict';
+ const URL='https://sfiovkercsdxvbwpnbup.supabase.co';
+ const KEY='sb_publishable_GW1XLknDWIiOal2kbSHdbA_QJ8l9sWn';
+ const db=window.supabase?.createClient?window.supabase.createClient(URL,KEY):null;
+ const $=id=>document.getElementById(id);
+ const welcome=$('spWelcome'), form=$('spAuthForm'), msg=$('spAuthMessage');
+ let mode='signup', plan='basic', busy=false;
+ function message(text,error=false){msg.textContent=text;msg.classList.toggle('error',error)}
+ function setMode(next){
+  mode=next;form.classList.add('show');
+  $('spAuthTitle').textContent=mode==='signup'?'Create your ShiftPay account':'Welcome back to ShiftPay';
+  $('spAuthSubmit').textContent=mode==='signup'?'Create Account':'Login';
+  $('spNameWrap').style.display=mode==='signup'?'grid':'none';
+  $('spAuthName').required=mode==='signup';
+  $('spAuthPassword').autocomplete=mode==='signup'?'new-password':'current-password';
+  message('');
+  form.scrollIntoView({behavior:'smooth',block:'center'});
+ }
+ function setPlan(next){
+  plan=next;
+  document.querySelectorAll('[data-sp-plan]').forEach(card=>{
+   const active=card.dataset.spPlan===plan;
+   card.classList.toggle('selected',active);
+   card.setAttribute('aria-pressed',String(active));
+  });
+  $('spChoosePlan').textContent=plan==='premium'?'♢  Continue with Premium':'♢  Continue with Basic';
+ }
+ function enterApp(session){
+  if(!session?.user)return;
+  document.body.classList.add('sp-authenticated');
+  welcome.hidden=true;
+  const user=session.user;
+  const saved=user.user_metadata?.shiftpay_plan;
+  if(saved==='premium_pending') document.body.dataset.shiftpayPlan='premium-pending';
+  else document.body.dataset.shiftpayPlan='basic';
+ }
+ function showGate(){
+  document.body.classList.remove('sp-authenticated');
+  delete document.body.dataset.shiftpayPlan;
+  welcome.hidden=false;
+ }
+ $('spShowSignup').addEventListener('click',()=>setMode('signup'));
+ $('spShowLogin').addEventListener('click',()=>setMode('login'));
+ $('spAuthCancel').addEventListener('click',()=>{form.classList.remove('show');message('')});
+ document.querySelectorAll('[data-sp-plan]').forEach(card=>card.addEventListener('click',()=>setPlan(card.dataset.spPlan)));
+ $('spChoosePlan').addEventListener('click',()=>{
+  if(plan==='premium'){setMode('signup');message('Premium dipilih. Akaun akan bermula selepas pendaftaran; pembayaran diperlukan untuk membuka ciri Premium.')}
+  else setMode('signup');
+ });
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();if(busy)return;
+  if(!db){message('Sistem akaun tidak dapat dimuatkan. Sila refresh halaman.',true);return}
+  const email=$('spAuthEmail').value.trim();
+  const password=$('spAuthPassword').value;
+  const name=$('spAuthName').value.trim();
+  if(!email||!password||(mode==='signup'&&!name)){message('Sila lengkapkan semua ruangan.',true);return}
+  busy=true;$('spAuthSubmit').disabled=true;$('spAuthSubmit').textContent='Please wait…';message('Connecting securely…');
+  try{
+   if(mode==='signup'){
+    const result=await db.auth.signUp({email,password,options:{data:{full_name:name,shiftpay_plan:plan==='premium'?'premium_pending':'basic'}}});
+    if(result.error)throw result.error;
+    if(result.data.session){enterApp(result.data.session);message('Akaun berjaya dibuat.')}
+    else message('Pendaftaran diterima. Semak emel untuk pengesahan, kemudian login di sini.');
+   }else{
+    const result=await db.auth.signInWithPassword({email,password});
+    if(result.error)throw result.error;
+    enterApp(result.data.session);
+   }
+  }catch(error){message(error.message||'Tidak berjaya. Cuba lagi.',true)}
+  finally{busy=false;$('spAuthSubmit').disabled=false;$('spAuthSubmit').textContent=mode==='signup'?'Create Account':'Login'}
+ });
+ if(db){
+  db.auth.getSession().then(({data,error})=>{if(!error&&data.session)enterApp(data.session);else showGate()}).catch(()=>showGate());
+  db.auth.onAuthStateChange((event,session)=>{if(session)enterApp(session);else if(event==='SIGNED_OUT')showGate()});
+ }else showGate();
+ setPlan('basic');
+})();
+</script>
+
 <script src="profile.js?v=20261209-profile2"></script>
 <script src="premium.js"></script>
 <script src="premium-dates.js"></script>
