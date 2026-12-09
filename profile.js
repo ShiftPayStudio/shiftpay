@@ -82,7 +82,7 @@
     const avatar=$('openProfile');
     if (preview) { preview.src=data||''; preview.style.display=data?'block':'none'; }
     if (avatar) {
-      avatar.innerHTML=data?'<img alt="" src="'+data+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':'👤';
+      avatar.innerHTML=data?'<img alt="" src="'+data+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"></circle><path d="M5.5 19.2c.8-3.2 3.1-4.8 6.5-4.8s5.7 1.6 6.5 4.8"></path></svg>';
       avatar.setAttribute('aria-label',data?'Open My Profile':'Open My Profile');
     }
   }
