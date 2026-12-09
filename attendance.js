@@ -576,13 +576,31 @@
     document.querySelectorAll('h1,h2,h3,h4').forEach(heading => {
       if (heading.closest('#spAttendancePanel')) return;
       const title = heading.textContent.trim().toLowerCase();
-      if (title === 'recent records' || title === 'rekod terkini') {
-        const panel = heading.closest('article') ||
-          heading.closest('.panel') ||
-          heading.closest('.sp-card') ||
-          heading.parentElement;
-        if (panel) panel.remove();
-      }
+      if (title !== 'recent records' && title !== 'rekod terkini') return;
+
+      // Never remove a shared wrapper that also contains the Attendance app.
+      const attendancePanel = document.getElementById('spAttendancePanel');
+      const candidates = [
+        heading.closest('[data-section="recent-records"]'),
+        heading.closest('#recentRecords'),
+        heading.closest('.recent-records'),
+        heading.closest('.dashboard-recent'),
+        heading.closest('article'),
+        heading.closest('.panel'),
+        heading.closest('.card'),
+        heading.parentElement
+      ].filter(Boolean);
+
+      const target = candidates.find(node =>
+        node !== attendancePanel &&
+        !(attendancePanel && node.contains(attendancePanel)) &&
+        !node.querySelector('#historySection')
+      );
+
+      // If the heading shares a large wrapper with Attendance, remove only
+      // the heading itself rather than risking the calendar/editor.
+      if (target) target.remove();
+      else heading.remove();
     });
   }
 
