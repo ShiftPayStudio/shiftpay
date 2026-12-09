@@ -289,8 +289,9 @@
 
       if (date === selectedDate) el.classList.add('selected');
       if (date === today()) el.classList.add('today');
-      const dayRecord = records.find(r => r && r.date === date && r.status);
-      const dayType = (item && item.status) || (dayRecord && dayRecord.status) || '';
+      const dayRecords = records.filter(r => r && r.date === date && r.status);
+      const dayRecord = dayRecords[dayRecords.length - 1];
+      const dayType = (dayRecord && dayRecord.status) || '';
       if (dayType === 'Work') el.classList.add('status-work');
       if (dayType === 'Leave' || dayType === 'Cuti') el.classList.add('status-leave');
       if (dayType === 'MC') el.classList.add('status-mc');
