@@ -1,5 +1,7 @@
-/* ShiftPay Attendance + Monthly Timesheet */
+
+/* ShiftPay Attendance + Timesheet — compatible with app.js */
 'use strict';
+
 (() => {
   const AKEY = 'shiftpay_attendance';
   const RKEY = 'shiftpay_records';
@@ -30,76 +32,125 @@
 
   let selectedDate = today();
   let shownMonth = new Date(`${today()}T12:00:00`);
-  let editingDate = null;
+  let editingDate = selectedDate;
 
-  const getDate = date => {
-    if (attendance[date]) return attendance[date];
-    return {
-      start: '08:00',
-      end: '17:00',
-      breakMinutes: 60,
-      status: 'Work',
-      note: ''
-    };
-  };
+  const monthKey = date => date.slice(0, 7);
 
-  const saveAttendance = (date, data) => {
-    attendance[date] = data;
-    write(AKEY, attendance);
-  };
-
-  const timeMinutes = value => {
-    if (!value || !value.includes(':')) return 0;
-    const [h, m] = value.split(':').map(Number);
-    return h * 60 + m;
-  };
-
-  const duration = (start, end) => {
-    let mins = timeMinutes(end) - timeMinutes(start);
-    if (mins < 0) mins += 1440;
-    return mins;
-  };
-
-  const money = (amount, currency) => {
-    if (amount === null || amount === undefined || !Number.isFinite(Number(amount))) return '—';
+  function money(value, code) {
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—';
     try {
       return new Intl.NumberFormat(undefined, {
         style: 'currency',
-        currency: currency || 'MYR'
-      }).format(Number(amount));
+        currency: code || 'MYR'
+      }).format(Number(value));
     } catch {
-      return `${currency || ''} ${Number(amount).toFixed(2)}`;
+      return `${code || 'MYR'} ${Number(value).toFixed(2)}`;
     }
-  };
+  }
 
-  const sameDateRecord = date =>
-    records.find(r => r && r.date === date && !r.attendanceManaged);
+  function timeMinutes(value) {
+    if (!value || !String(value).includes(':')) return 0;
+    const [h,m] = String(value).split(':').map(Number);
+    return h * 60 + m;
+  }
 
-  const lastValue = (key, fallback = '') =>
-    localStorage.getItem(key) || fallback;
+  function duration(start, end) {
+    let mins = timeMinutes(end) - timeMinutes(start);
+    if (mins < 0) mins += 1440;
+    return Math.max(0, mins);
+  }
+
+  function getData(date) {
+    const old = attendance[date] || {};
+
+    // Support both the new and older Attendance field names.
+    return {
+      start: old.start || old.startTime || old.clockIn || '08:00',
+      end: old.end || old.endTime || old.clockOut || '17:00',
+      breakMinutes: old.breakMinutes !== undefined
+        ? Number(old.breakMinutes)
+        : old.breakHours !== undefined
+          ? Number(old.breakHours) * 60
+          : old.break !== undefined
+            ? Number(old.break)
+            : 60,
+      status: old.status || 'Work',
+      note: old.note || ''
+    };
+  }
+
+  function statusIsOff(status) {
+    const value = String(status || '').toLowerCase();
+    return [
+      'off', 'day off', 'leave', 'cuti',
+      'rest', 'rest day', 'absent', 'tidak hadir'
+    ].includes(value);
+  }
+
+  function getCalculatorRecord(date) {
+    return records.find(r =>
+      r && r.date === date && !r.attendanceManaged
+    );
+  }
+
+  function getManagedRecord(date) {
+    return records.find(r =>
+      r && r.date === date && r.attendanceManaged === true
+    );
+  }
+
+  function lastValue(key, fallback = '') {
+    return localStorage.getItem(key) || fallback;
+  }
 
   function calculateDay(date, data) {
-    const totalMinutes = duration(data.start, data.end);
+    const isOff = statusIsOff(data.status);
+
+    const totalMinutes = isOff ? 0 : duration(data.start, data.end);
     const breakMinutes = Math.max(0, Number(data.breakMinutes) || 0);
     const paidMinutes = Math.max(0, totalMinutes - breakMinutes);
     const hours = paidMinutes / 60;
 
-    const source = sameDateRecord(date);
-    const rateValue = source?.hourlyRate ?? lastValue('shiftpay_last_hourly_rate', '');
+    // Prefer Calculator record for the same date.
+    const calculatorRecord = getCalculatorRecord(date);
+    const managedRecord = getManagedRecord(date);
+
+    const rateValue =
+      calculatorRecord?.hourlyRate ??
+      managedRecord?.hourlyRate ??
+      lastValue('shiftpay_last_hourly_rate', '');
+
     const rate = rateValue === '' ? null : Number(rateValue);
 
-    const regularValue = source?.regularHours ?? lastValue('shiftpay_last_regular_hours', '8');
+    const regularValue =
+      calculatorRecord?.regularHours ??
+      managedRecord?.regularHours ??
+      lastValue('shiftpay_last_regular_hours', '8');
+
     const regularHours = Math.max(0, Number(regularValue) || 8);
 
     const isSunday = new Date(`${date}T12:00:00`).getDay() === 0;
-    const multiplierValue = source?.otMultiplier ??
+
+    const multiplierValue =
+      calculatorRecord?.otMultiplier ??
+      managedRecord?.otMultiplier ??
       lastValue('shiftpay_last_ot_multiplier', '');
+
     const multiplier = multiplierValue === ''
       ? (isSunday ? 2 : 1.5)
       : Number(multiplierValue);
 
-    const currency = source?.currency || lastValue('shiftpay_last_currency', 'MYR');
-    const overtimeHours = isSunday ? hours : Math.max(0, hours - regularHours);
+    const currency =
+      calculatorRecord?.currency ||
+      managedRecord?.currency ||
+      lastValue('shiftpay_last_currency', 'MYR');
+
+    const overtimeHours = isOff
+      ? 0
+      : isSunday
+        ? hours
+        : Math.max(0, hours - regularHours);
+
     const normalHours = Math.max(0, hours - overtimeHours);
 
     if (rate === null || !Number.isFinite(rate) || rate <= 0) {
@@ -121,48 +172,53 @@
     };
   }
 
+  function saveAttendanceData(date, data) {
+    attendance[date] = {
+      start: data.start,
+      end: data.end,
+      breakMinutes: data.breakMinutes,
+      status: data.status,
+      note: data.note
+    };
+    write(AKEY, attendance);
+  }
+
   function syncSalary(date, data) {
     const result = calculateDay(date, data);
     const index = records.findIndex(r =>
       r && r.date === date && r.attendanceManaged === true
     );
 
-    // If there is no hourly rate, keep attendance hours but do not invent salary.
-    const record = {
+    // Use the same field names as app.js.
+    const managedRecord = {
       id: `attendance-${date}`,
       date,
       hours: Number(result.hours.toFixed(2)),
-      hoursWorked: Number(result.hours.toFixed(2)),
-      overtimeHours: Number(result.overtimeHours.toFixed(2)),
+      regular: Number(result.normalHours.toFixed(2)),
+      ot: Number(result.overtimeHours.toFixed(2)),
+      regularPay: result.regularPay,
+      otPay: result.overtimePay,
+      total: result.totalPay,
       hourlyRate: result.rate,
       regularHours: result.regularHours,
       otMultiplier: result.multiplier,
-      regularPay: result.regularPay,
-      overtimePay: result.overtimePay,
-      pay: result.totalPay,
-      totalPay: result.totalPay,
       currency: result.currency,
+      startTime: data.start,
+      endTime: data.end,
+      breakMinutes: data.breakMinutes,
+      breakHours: data.breakMinutes / 60,
       note: data.note || '',
-      attendanceManaged: true
+      attendanceManaged: true,
+      savedAt: new Date().toISOString()
     };
 
-    if (index >= 0) records[index] = record;
-    else records.push(record);
+    if (index >= 0) records[index] = managedRecord;
+    else records.push(managedRecord);
 
     write(RKEY, records);
     window.dispatchEvent(new Event('shiftpay-records-updated'));
+
     return result;
-  }
-
-  function monthKey(date) {
-    return date.slice(0, 7);
-  }
-
-  function monthLabel(date) {
-    return new Date(`${date}T12:00:00`).toLocaleDateString(undefined, {
-      month: 'long',
-      year: 'numeric'
-    });
   }
 
   function renderCalendar() {
@@ -180,7 +236,8 @@
       year: 'numeric'
     });
 
-    grid.innerHTML = '';
+    grid.replaceChildren();
+
     ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(day => {
       const el = document.createElement('div');
       el.className = 'sp-weekday';
@@ -197,40 +254,62 @@
     for (let day = 1; day <= days; day++) {
       const date = `${year}-${pad(month+1)}-${pad(day)}`;
       const item = attendance[date];
+
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'sp-day';
+
       if (date === selectedDate) el.classList.add('selected');
       if (date === today()) el.classList.add('today');
       if (item) el.classList.add('has-record');
-      el.innerHTML = `<span>${day}</span>${item ? '<i></i>' : ''}`;
+
+      el.textContent = String(day);
+
+      if (item) {
+        const dot = document.createElement('i');
+        el.appendChild(dot);
+      }
+
       el.addEventListener('click', () => {
         selectedDate = date;
         editingDate = date;
         renderCalendar();
         loadEditor(date);
       });
+
       grid.appendChild(el);
     }
   }
 
   function loadEditor(date) {
-    const data = getDate(date);
-    $('spSelectedDate').textContent = new Date(`${date}T12:00:00`)
-      .toLocaleDateString(undefined, {
-        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    const data = getData(date);
+
+    $('spSelectedDate').textContent =
+      new Date(`${date}T12:00:00`).toLocaleDateString(undefined, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
       });
 
-    $('spStart').value = data.start || '08:00';
-    $('spEnd').value = data.end || '17:00';
-    $('spBreak').value = data.breakMinutes ?? 60;
-    $('spStatus').value = data.status || 'Work';
-    $('spNote').value = data.note || '';
+    $('spStart').value = data.start;
+    $('spEnd').value = data.end;
+    $('spBreak').value = data.breakMinutes;
+    $('spStatus').value = statusIsOff(data.status)
+      ? 'Off'
+      : data.status === 'Leave' || data.status === 'Cuti'
+        ? 'Leave'
+        : data.status === 'Holiday'
+          ? 'Holiday'
+          : 'Work';
 
+    $('spNote').value = data.note;
     updatePreview();
   }
 
   function updatePreview() {
+    if (!$('spStart')) return;
+
     const date = editingDate || selectedDate;
     const data = {
       start: $('spStart').value,
@@ -241,8 +320,10 @@
     };
 
     const result = calculateDay(date, data);
+
     $('spPaidHours').textContent = `${result.hours.toFixed(2)} h`;
     $('spOTHours').textContent = `${result.overtimeHours.toFixed(2)} h`;
+
     $('spDailyPay').textContent = result.totalPay === null
       ? 'Set hourly rate in Calculator'
       : money(result.totalPay, result.currency);
@@ -250,6 +331,7 @@
 
   function saveEditor() {
     const date = editingDate || selectedDate;
+
     const data = {
       start: $('spStart').value,
       end: $('spEnd').value,
@@ -258,16 +340,18 @@
       note: $('spNote').value.trim()
     };
 
-    if (data.status === 'Work' && (!data.start || !data.end)) {
+    if (!statusIsOff(data.status) && (!data.start || !data.end)) {
       alert('Please enter clock-in and clock-out time.');
       return;
     }
 
-    saveAttendance(date, data);
+    saveAttendanceData(date, data);
     syncSalary(date, data);
+
     renderCalendar();
     renderTimesheet();
     updatePreview();
+
     alert('Attendance saved successfully.');
   }
 
@@ -278,9 +362,11 @@
     delete attendance[date];
     write(AKEY, attendance);
 
+    // Only delete the Attendance-generated record.
     records = records.filter(r =>
       !(r && r.date === date && r.attendanceManaged === true)
     );
+
     write(RKEY, records);
     window.dispatchEvent(new Event('shiftpay-records-updated'));
 
@@ -294,8 +380,11 @@
     const body = $('spTimesheetBody');
     if (!monthInput || !body) return;
 
+    records = read(RKEY, []);
+    if (!Array.isArray(records)) records = [];
+
     const month = monthInput.value || monthKey(today());
-    body.innerHTML = '';
+    body.replaceChildren();
 
     const dates = Object.keys(attendance)
       .filter(date => monthKey(date) === month)
@@ -307,61 +396,74 @@
     let totalOT = 0;
 
     dates.forEach(date => {
-      const data = attendance[date];
+      const data = getData(date);
       const result = calculateDay(date, data);
 
-      if (data.status !== 'Off' && data.status !== 'Leave') days++;
+      if (!statusIsOff(data.status)) days++;
+
       totalHours += result.hours;
       totalOT += result.overtimeHours;
 
-      const currency = result.currency || 'MYR';
-      if (!totals[currency]) {
-        totals[currency] = { regular: 0, overtime: 0, total: 0, hasRate: true };
+      const code = result.currency || 'MYR';
+
+      if (!totals[code]) {
+        totals[code] = {
+          regular: 0,
+          overtime: 0,
+          total: 0,
+          missingRate: false
+        };
       }
 
       if (result.totalPay === null) {
-        totals[currency].hasRate = false;
+        totals[code].missingRate = true;
       } else {
-        totals[currency].regular += result.regularPay;
-        totals[currency].overtime += result.overtimePay;
-        totals[currency].total += result.totalPay;
+        totals[code].regular += result.regularPay;
+        totals[code].overtime += result.overtimePay;
+        totals[code].total += result.totalPay;
       }
 
       const tr = document.createElement('tr');
-      const cells = [
+
+      const values = [
         date,
         data.status || 'Work',
-        data.start || '—',
-        data.end || '—',
+        statusIsOff(data.status) ? '—' : data.start,
+        statusIsOff(data.status) ? '—' : data.end,
         `${result.hours.toFixed(2)} h`,
         `${result.overtimeHours.toFixed(2)} h`,
-        result.rate === null ? '—' : money(result.rate, currency),
-        result.regularPay === null ? '—' : money(result.regularPay, currency),
-        result.overtimePay === null ? '—' : money(result.overtimePay, currency),
-        result.totalPay === null ? '—' : money(result.totalPay, currency),
+        result.rate === null ? '—' : money(result.rate, code),
+        result.regularPay === null ? '—' : money(result.regularPay, code),
+        result.overtimePay === null ? '—' : money(result.overtimePay, code),
+        result.totalPay === null ? '—' : money(result.totalPay, code),
         data.note || ''
       ];
 
-      cells.forEach(value => {
+      values.forEach(value => {
         const td = document.createElement('td');
         td.textContent = value;
         tr.appendChild(td);
       });
 
-      const action = document.createElement('td');
+      const actionCell = document.createElement('td');
       const edit = document.createElement('button');
       edit.type = 'button';
       edit.textContent = 'Edit';
       edit.className = 'sp-small-btn';
+
       edit.addEventListener('click', () => {
         selectedDate = date;
         editingDate = date;
         renderCalendar();
         loadEditor(date);
-        $('spAttendanceEditor').scrollIntoView({ behavior: 'smooth' });
+        $('spAttendanceEditor').scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
       });
-      action.appendChild(edit);
-      tr.appendChild(action);
+
+      actionCell.appendChild(edit);
+      tr.appendChild(actionCell);
       body.appendChild(tr);
     });
 
@@ -370,14 +472,16 @@
     $('spTotalOT').textContent = `${totalOT.toFixed(2)} h`;
 
     const salaryBox = $('spMonthSalary');
-    salaryBox.innerHTML = '';
+    salaryBox.replaceChildren();
 
-    Object.entries(totals).forEach(([currency, total]) => {
+    Object.entries(totals).forEach(([code, total]) => {
       const line = document.createElement('div');
       line.className = 'sp-salary-line';
-      line.textContent = total.hasRate
-        ? `${currency}: Regular ${money(total.regular, currency)} | OT ${money(total.overtime, currency)} | Total ${money(total.total, currency)}`
-        : `${currency}: Salary unavailable — enter hourly rate in Calculator.`;
+
+      line.textContent = total.missingRate
+        ? `${code}: Some daily salaries unavailable. Enter hourly rate in Calculator.`
+        : `${code}: Regular ${money(total.regular, code)} | OT ${money(total.overtime, code)} | Total ${money(total.total, code)}`;
+
       salaryBox.appendChild(line);
     });
 
@@ -393,25 +497,36 @@
 
   function downloadTimesheet() {
     const month = $('spTimesheetMonth').value || monthKey(today());
+
     const dates = Object.keys(attendance)
       .filter(date => monthKey(date) === month)
       .sort();
 
+    const headers = [
+      'Date','Status','Clock In','Clock Out','Paid Hours',
+      'OT Hours','Hourly Rate','Regular Pay','OT Pay',
+      'Daily Total','Currency','Note'
+    ];
+
     const rows = dates.map(date => {
-      const data = attendance[date];
-      const r = calculateDay(date, data);
+      const data = getData(date);
+      const result = calculateDay(date, data);
+
       return [
-        date, data.status || 'Work', data.start || '', data.end || '',
-        r.hours.toFixed(2), r.overtimeHours.toFixed(2),
-        r.rate ?? '', r.regularPay ?? '', r.overtimePay ?? '',
-        r.totalPay ?? '', r.currency, data.note || ''
+        date,
+        data.status,
+        statusIsOff(data.status) ? '' : data.start,
+        statusIsOff(data.status) ? '' : data.end,
+        result.hours.toFixed(2),
+        result.overtimeHours.toFixed(2),
+        result.rate ?? '',
+        result.regularPay ?? '',
+        result.overtimePay ?? '',
+        result.totalPay ?? '',
+        result.currency,
+        data.note
       ];
     });
-
-    const headers = [
-      'Date','Status','Clock In','Clock Out','Paid Hours','OT Hours',
-      'Hourly Rate','Regular Pay','OT Pay','Daily Total','Currency','Note'
-    ];
 
     const csv = [headers, ...rows]
       .map(row => row.map(value =>
@@ -422,12 +537,28 @@
     const blob = new Blob(['\ufeff' + csv], {
       type: 'text/csv;charset=utf-8;'
     });
+
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `ShiftPay-Timesheet-${month}.csv`;
     a.click();
-    URL.revokeObjectURL(url);
+
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function hideOldCalendar() {
+    // Prevent the old Attendance calendar from appearing twice.
+    document.querySelectorAll(
+      '.lower[data-page="history"] h1, .lower[data-page="history"] h2, .lower[data-page="history"] h3'
+    ).forEach(heading => {
+      if (heading.closest('#spAttendancePanel')) return;
+
+      if (heading.textContent.trim().toLowerCase().includes('attendance calendar')) {
+        const oldPanel = heading.closest('article, section, .card');
+        if (oldPanel) oldPanel.style.display = 'none';
+      }
+    });
   }
 
   function install() {
@@ -436,6 +567,7 @@
 
     const panel = document.createElement('section');
     panel.id = 'spAttendancePanel';
+
     panel.innerHTML = `
       <style>
         #spAttendancePanel{color:inherit;margin:18px 0;font-size:14px}
@@ -453,7 +585,7 @@
         #spAttendancePanel .sp-day{min-height:42px;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:8px;background:transparent;color:inherit;position:relative}
         #spAttendancePanel .sp-day.selected{outline:2px solid #9be15d}
         #spAttendancePanel .sp-day.today{font-weight:800}
-        #spAttendancePanel .sp-day.has-record:after{content:'';position:absolute;width:5px;height:5px;border-radius:50%;background:#9be15d;bottom:4px;left:calc(50% - 2px)}
+        #spAttendancePanel .sp-day.has-record i{position:absolute;width:5px;height:5px;border-radius:50%;background:#9be15d;bottom:4px;left:calc(50% - 2px)}
         #spAttendancePanel .sp-day.blank{visibility:hidden}
         #spAttendancePanel .sp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
         #spAttendancePanel .sp-stat{background:rgba(155,225,93,.08);border-radius:10px;padding:10px;min-width:0}
@@ -547,6 +679,7 @@
     `;
 
     host.prepend(panel);
+    hideOldCalendar();
 
     $('spTimesheetMonth').value = monthKey(today());
 
@@ -575,7 +708,6 @@
     renderTimesheet();
   }
 
-  // Refresh the timesheet when Calculator saves or edits a salary record.
   window.addEventListener('shiftpay-records-updated', () => {
     records = read(RKEY, []);
     if (!Array.isArray(records)) records = [];
@@ -583,7 +715,6 @@
     updatePreview();
   });
 
-  // Wait until the Attendance page exists in the document.
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', install);
   } else {
