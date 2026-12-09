@@ -112,3 +112,53 @@ grant usage on schema public to anon, authenticated;
 grant select on table public.shiftpay_jobs to anon, authenticated;
 grant insert, update, delete on table public.shiftpay_jobs to authenticated;
 grant select, insert, update on table public.shiftpay_job_applications to authenticated;
+
+-- Secure ShiftPay admin access. Admin membership is managed in SQL, never by the public client.
+create table if not exists public.shiftpay_job_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+alter table public.shiftpay_job_admins enable row level security;
+
+drop policy if exists "Admins can read their own membership" on public.shiftpay_job_admins;
+create policy "Admins can read their own membership"
+on public.shiftpay_job_admins for select to authenticated
+using (user_id = auth.uid());
+
+create or replace function public.is_shiftpay_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.shiftpay_job_admins a
+    where a.user_id = (select auth.uid())
+  );
+$$;
+
+revoke all on function public.is_shiftpay_admin() from public;
+grant execute on function public.is_shiftpay_admin() to authenticated;
+
+drop policy if exists "ShiftPay admins can read all jobs" on public.shiftpay_jobs;
+create policy "ShiftPay admins can read all jobs"
+on public.shiftpay_jobs for select to authenticated
+using (public.is_shiftpay_admin());
+
+drop policy if exists "ShiftPay admins can review jobs" on public.shiftpay_jobs;
+create policy "ShiftPay admins can review jobs"
+on public.shiftpay_jobs for update to authenticated
+using (public.is_shiftpay_admin())
+with check (public.is_shiftpay_admin());
+
+grant select on table public.shiftpay_job_admins to authenticated;
+
+-- Assign the first ShiftPay admin to the signed-in owner account shown in the setup.
+-- This inserts nothing if the email is not registered in this Supabase project.
+insert into public.shiftpay_job_admins (user_id)
+select id from auth.users
+where lower(email) = lower('ihaiqalmustaqim27@gmail.com')
+on conflict (user_id) do nothing;
