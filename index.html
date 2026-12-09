@@ -46,15 +46,12 @@ footer{color:#819887!important}
 .clock-date,.clock-status{font-size:11px;color:var(--muted)}
 .clock-actions,.clock-fields{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
 .clock-fields .field{flex:1 1 130px}.clock-status{margin-top:12px;padding:9px 11px;background:#0b160d;border:1px solid #2d472c;border-radius:10px}
-.finance-hidden [data-financial]{filter:blur(8px);user-select:none;pointer-events:none}
-.finance-hidden #historyBody td:nth-child(3){filter:blur(7px);user-select:none}
-.finance-hidden .sp-goal{filter:blur(7px);user-select:none;pointer-events:none}
 body[data-current-page="attendance"] main>[data-page]:not([data-page="history"]){display:none!important}
 @media(max-width:850px){.clock-panel{padding:14px}.clock-actions button{flex:1}}
 
-</style></head><body class="finance-hidden">
+</style></head><body>
 <div class="app"><aside class="sidebar"><div class="brand"><div class="logo">S</div><h2>ShiftPay</h2><small>WORK SMART · EARN MORE</small></div><nav class="nav" aria-label="Main navigation"><button type="button" class="active" data-tab="home">⌂ &nbsp; Home</button><button type="button" data-tab="calculator">▦ &nbsp; Calculator</button><button type="button" data-tab="attendance">🗓 &nbsp; Attendance</button><button type="button" data-tab="premium">♛ &nbsp; Premium</button></nav><div class="premium-mini"><b style="color:#ffd45c">♛ Go Premium</b><p>Unlock PDF reports, advanced tools and more for RM9.90/month.</p><button class="gold" onclick="window.shiftPayShowPage('premium')">Explore Premium →</button></div></aside>
-<main id="dashboard"><header class="top" data-page="home"><div><h1>Welcome to <em>ShiftPay</em></h1><p>Track your income. Understand your work. Earn smarter.</p></div><div style="display:flex;align-items:center;gap:10px"><button id="financeEye" class="eye-toggle" type="button" aria-pressed="false">👁️ Papar Kewangan</button><div class="avatar">👤</div></div></header>
+<main id="dashboard"><header class="top" data-page="home"><div><h1>Welcome to <em>ShiftPay</em></h1><p>Track your income. Understand your work. Earn smarter.</p></div><div style="display:flex;align-items:center;gap:10px"><div class="avatar">👤</div></div></header>
 <div class="stats" data-page="home" data-financial><article class="stat"><small>▣ &nbsp; Today's Pay</small><strong id="dashTodayPay">RM0.00</strong><span>Based on saved records</span></article><article class="stat"><small>↗ &nbsp; This Week</small><strong id="dashWeekPay">RM0.00</strong><span>Weekly earnings</span></article><article class="stat"><small>▰ &nbsp; This Month</small><strong id="dashMonthPay">RM0.00</strong><span>Monthly earnings</span></article></div>
 <section class="clock-panel" id="smartClock" data-page="home">
   <div class="clock-head"><h2>🕒 Smart Clock</h2><span class="clock-status" id="clockStatus">Sedia untuk Clock In</span></div>
@@ -67,10 +64,7 @@ body[data-current-page="attendance"] main>[data-page]:not([data-page="history"])
   </div>
   <div class="clock-actions"><button class="primary" id="clockInNow" type="button">Clock In</button><button class="secondary" id="clockOutNow" type="button">Clock Out</button><button class="secondary" id="clockUseInCalculator" type="button">Use in Calculator</button><button class="secondary" id="clockClear" type="button">Reset Clock</button></div>
 </section>
-<section class="sp-home-grid" data-page="home">
-  <article class="panel" data-financial><h2>🔒 Owner Salary</h2><p style="color:var(--muted);font-size:11px">Ringkasan pendapatan pemilik.</p><div style="font-size:25px;font-weight:800;color:var(--green)">RM••••••</div></article>
-  <article class="panel" data-financial><h2>🎯 Monthly Goal</h2><p style="color:var(--muted);font-size:11px">Sasaran pendapatan bulanan.</p><div style="font-size:25px;font-weight:800;color:var(--green)">••••••</div></article>
-</section>
+
 <section class="panel" data-page="home"><h2>⚡ Quick Navigation</h2><div class="actions"><button class="secondary" type="button" onclick="window.shiftPayShowPage('attendance')">🗓 Attendance</button><button class="secondary" type="button" onclick="window.shiftPayShowPage('calculator')">▦ Calculator</button><button class="secondary" type="button" onclick="window.shiftPayShowPage('premium')">♛ Premium</button></div></section>
 <section class="two" id="analytics" data-page="history"></section>
 
