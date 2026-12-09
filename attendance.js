@@ -375,7 +375,6 @@
     syncSalary(date, data);
 
     renderCalendar();
-    renderTimesheet();
     updatePreview();
 
     alert('Attendance saved successfully.');
@@ -573,6 +572,20 @@
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
+  function removeRecentRecords() {
+    document.querySelectorAll('h1,h2,h3,h4').forEach(heading => {
+      if (heading.closest('#spAttendancePanel')) return;
+      const title = heading.textContent.trim().toLowerCase();
+      if (title === 'recent records' || title === 'rekod terkini') {
+        const panel = heading.closest('article') ||
+          heading.closest('.panel') ||
+          heading.closest('.sp-card') ||
+          heading.parentElement;
+        if (panel) panel.remove();
+      }
+    });
+  }
+
   function hideOldCalendar() {
     // Prevent the old Attendance calendar from appearing twice.
     document.querySelectorAll(
@@ -685,7 +698,6 @@
     host.prepend(panel);
     hideOldCalendar();
 
-    $('spTimesheetMonth').value = monthKey(today());
 
     $('spPrevMonth').addEventListener('click', () => {
       shownMonth.setMonth(shownMonth.getMonth() - 1);
@@ -708,7 +720,9 @@
 
     renderCalendar();
     loadEditor(selectedDate);
-    renderTimesheet();
+    removeRecentRecords();
+    const recentObserver = new MutationObserver(removeRecentRecords);
+    recentObserver.observe(document.body, { childList: true, subtree: true });
   }
 
   window.addEventListener('shiftpay-records-updated', () => {
