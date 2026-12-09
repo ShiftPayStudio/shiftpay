@@ -535,7 +535,7 @@
       if (!sorted.length) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 5;
+        td.colSpan = 6;
         td.textContent = t('noRecords');
         tr.appendChild(td);
         body.appendChild(tr);
@@ -546,6 +546,7 @@
 
         const values = [
           r.date || '-',
+          r.status === 'Leave' || r.status === 'Cuti' ? 'Cuti' : r.status === 'MC' ? 'MC' : 'Hari kerja',
           `${Number(r.hours || 0).toFixed(2)} h` +
             (Number(r.ot || 0) > 0 ? ` · OT ${Number(r.ot).toFixed(2)} h` : ''),
           money(r.total, r.currency || 'MYR'),
@@ -656,11 +657,11 @@
 
   function exportCSV() {
     const rows = [
-      ['Date','Clock In','Clock Out','Hours','Regular Hours',
+      ['Date','Day Type','Clock In','Clock Out','Hours','Regular Hours',
        'Overtime Hours','Hourly Rate','OT Multiplier','Regular Pay',
        'OT Pay','Total Pay','Currency','Note'],
       ...records.map(r => [
-        r.date,r.startTime || '',r.endTime || '',
+        r.date,r.status || 'Work',r.startTime || '',r.endTime || '',
         r.hours ?? '',r.regular ?? '',r.ot ?? '',
         r.hourlyRate ?? '',r.otMultiplier ?? '',
         r.regularPay ?? '',r.otPay ?? '',r.total ?? '',
