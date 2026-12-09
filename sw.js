@@ -1,5 +1,5 @@
 
-const CACHE = 'shiftpay-v16';
+const CACHE = 'shiftpay-v17';
 
 const ASSETS = [
   './',
