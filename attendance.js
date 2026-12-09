@@ -619,7 +619,7 @@
   }
 
   function install() {
-    const host = document.querySelector('.lower[data-page="history"]');
+    const host = document.querySelector('#analytics[data-page="history"], .lower[data-page="history"]');
     if (!host || $('spAttendancePanel')) return;
 
     const panel = document.createElement('section');
