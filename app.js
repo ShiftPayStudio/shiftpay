@@ -337,7 +337,8 @@
     const start = timeMinutes($('startTime')?.value);
     const end = timeMinutes($('endTime')?.value);
     const rate = Number($('hourlyRate')?.value);
-    const breakHoursInput = Number($('breakHours')?.value || 0);\n    const breakMinutes = breakHoursInput * 60;
+    const breakHoursInput = Number($('breakHours')?.value || 0);
+    const breakMinutes = breakHoursInput * 60;
     const regularLimit = Number($('regularHours')?.value);
     let multiplier = Number($('otMultiplier')?.value);
 
@@ -440,8 +441,9 @@
     $('hourlyRate').value = r.hourlyRate ?? '';
     $('startTime').value = r.startTime || '';
     $('endTime').value = r.endTime || '';
-    $('breakHours').value = r.breakMinutes ??
-      Math.round(Number(r.breakHours || 0) * 60);
+    $('breakHours').value = r.breakHours !== undefined
+      ? Number(r.breakHours)
+      : Number(r.breakMinutes || 0) / 60;
     $('regularHours').value = r.regularHours ?? 8;
     $('otMultiplier').value = r.otMultiplier ?? 1.5;
     $('note').value = r.note || '';
@@ -516,6 +518,7 @@
   }
 
   function render() {
+    renderDashboardEarnings();
     const sorted = records.slice().sort((a,b) =>
       String(b.date || '').localeCompare(String(a.date || '')) ||
       Number(b.savedAt ? new Date(b.savedAt).getTime() : b.id) -
