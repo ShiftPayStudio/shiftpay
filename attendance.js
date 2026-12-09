@@ -320,7 +320,7 @@
 
     $('spStart').value = data.start;
     $('spEnd').value = data.end;
-    $('spBreak').value = data.breakMinutes;
+    $('spBreak').value = (data.breakMinutes / 60).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
     $('spStatus').value = statusIsOff(data.status)
       ? 'Off'
       : data.status === 'Leave' || data.status === 'Cuti'
@@ -340,7 +340,7 @@
     const data = {
       start: $('spStart').value,
       end: $('spEnd').value,
-      breakMinutes: Number($('spBreak').value) || 0,
+      breakMinutes: Math.max(0, Number($('spBreak').value) || 0) * 60,
       status: $('spStatus').value,
       note: $('spNote').value.trim()
     };
@@ -361,7 +361,7 @@
     const data = {
       start: $('spStart').value,
       end: $('spEnd').value,
-      breakMinutes: Math.max(0, Number($('spBreak').value) || 0),
+      breakMinutes: Math.max(0, Number($('spBreak').value) || 0) * 60,
       status: $('spStatus').value,
       note: $('spNote').value.trim()
     };
@@ -679,8 +679,8 @@
             <input id="spEnd" type="time" value="17:00">
           </div>
           <div>
-            <label for="spBreak">UNPAID BREAK (MINUTES)</label>
-            <input id="spBreak" type="number" min="0" step="1" value="60">
+            <label for="spBreak">UNPAID BREAK (HOURS)</label>
+            <input id="spBreak" type="number" min="0" step="0.25" value="1">
           </div>
           <div>
             <label for="spStatus">STATUS</label>
