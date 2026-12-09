@@ -106,3 +106,9 @@ with check (
 
 -- New employer posts are intentionally pending. Review them before publishing:
 -- update public.shiftpay_jobs set status = 'published' where id = 'JOB_UUID';
+
+-- Supabase table privileges (RLS policies above still control which rows are accessible).
+grant usage on schema public to anon, authenticated;
+grant select on table public.shiftpay_jobs to anon, authenticated;
+grant insert, update, delete on table public.shiftpay_jobs to authenticated;
+grant select, insert, update on table public.shiftpay_job_applications to authenticated;
