@@ -114,12 +114,7 @@ document.querySelectorAll('.range button').forEach(b=>b.addEventListener('click'
 })();
 
 // Visual privacy toggle only; it does not secure data stored in the browser.
-(function(){
-  const body=document.body,btn=document.getElementById('financeEye');
-  if(!btn)return;
-  function sync(){const hidden=body.classList.contains('finance-hidden');btn.textContent=hidden?'👁️ Papar Kewangan':'🙈 Sembunyi Kewangan';btn.setAttribute('aria-pressed',String(!hidden));btn.setAttribute('aria-label',hidden?'Papar maklumat kewangan':'Sembunyikan maklumat kewangan');}
-  btn.addEventListener('click',()=>{body.classList.toggle('finance-hidden');sync();});sync();
-})();
+;
 
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 </script></body></html>
