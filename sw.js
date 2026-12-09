@@ -1,5 +1,5 @@
 
-const CACHE = 'shiftpay-v2';
+const CACHE = 'shiftpay-v3';
 
 const ASSETS = [
   './',
@@ -24,24 +24,28 @@ self.addEventListener('activate', event => {
           .filter(key => key.startsWith('shiftpay-') && key !== CACHE)
           .map(key => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then(response => {
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(event.request, copy));
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache =>
+            cache.put(event.request, copy)
+          );
+        }
         return response;
       })
-      .catch(() => caches.match(event.request).then(cached =>
-        cached || caches.match('./index.html')
-      ))
+      .catch(() =>
+        caches.match(event.request).then(cached =>
+          cached || caches.match('./index.html')
+        )
+      )
   );
 });
-
