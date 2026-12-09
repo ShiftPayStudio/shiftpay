@@ -1,334 +1,734 @@
-
-/* ShiftPay calculator. Existing local records are kept in shiftpay_records. */
+/* ShiftPay Global Calculator, Languages, Currencies & Editable Records */
 'use strict';
-const $ = id => document.getElementById(id);
 
-const currencies = [
-  'USD','EUR','GBP','MYR','IDR','SGD','AUD','CAD','NZD','INR','PHP','THB',
-  'JPY','CNY','KRW','AED','SAR','CHF','BRL','MXN','ZAR','NGN','BDT','PKR','VND'
-];
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEY = 'shiftpay_records';
+  const LANG_KEY = 'shiftpay_language';
+  const CUR_KEY = 'shiftpay_last_currency';
 
-const translations = {
-  en: {
-    eyebrow:'GLOBAL WORK & PAY TOOL', headline:'Know your hours. Know your earnings.',
-    subhead:'Calculate regular pay and overtime, then keep your work records in one place.',
-    calculator:'Salary calculator', date:'WORK DATE', rate:'HOURLY RATE', start:'START TIME', end:'END TIME',
-    break:'UNPAID BREAK (HOURS)', regular:'REGULAR HOURS / DAY', ot:'OVERTIME MULTIPLIER',
-    note:'NOTE (OPTIONAL)', calculate:'Calculate pay', save:'Save record', reset:'Reset',
-    disclaimer:'Estimate only. Enter your unpaid break manually. Premium automatically applies 1.5x Monday–Saturday and 2.0x Sunday OT.',
-    estimated:'ESTIMATED DAILY PAY', worked:'Hours worked', regularPay:'Regular pay', otHours:'Overtime hours',
-    otPay:'Overtime pay', monthly:"This month's records", days:'Work days', monthHours:'Total hours',
-    monthPay:'Total pay', export:'Export CSV', history:'Work history', thDate:'Date', thHours:'Hours',
-    thOt:'OT', thPay:'Pay', thNote:'Notes', thAction:'Action', footnote:'ShiftPay is an estimation tool and is not payroll or legal advice.'
-  },
-  ms: {
-    eyebrow:'ALAT KERJA & GAJI GLOBAL', headline:'Kenali waktu kerja. Ketahui pendapatan.',
-    subhead:'Kira gaji biasa dan OT, kemudian simpan rekod kerja anda.', calculator:'Kalkulator gaji',
-    date:'TARIKH KERJA', rate:'KADAR SEJAM', start:'WAKTU MASUK', end:'WAKTU KELUAR',
-    break:'REHAT TANPA GAJI (JAM)', regular:'JAM BIASA / HARI', ot:'PENGGANDA OT', note:'CATATAN (PILIHAN)',
-    calculate:'Kira gaji', save:'Simpan rekod', reset:'Set semula',
-    disclaimer:'Anggaran sahaja. Masukkan sendiri tempoh rehat tanpa gaji. Premium menetapkan OT 1.5x Isnin–Sabtu dan 2.0x Ahad secara automatik.',
-    estimated:'ANGGARAN GAJI HARIAN', worked:'Jumlah jam kerja', regularPay:'Gaji biasa', otHours:'Jam OT',
-    otPay:'Bayaran OT', monthly:'Rekod bulan ini', days:'Hari bekerja', monthHours:'Jumlah jam',
-    monthPay:'Jumlah gaji', export:'Eksport CSV', history:'Sejarah kerja', thDate:'Tarikh', thHours:'Jam',
-    thOt:'OT', thPay:'Gaji', thNote:'Catatan', thAction:'Tindakan',
-    footnote:'ShiftPay ialah alat anggaran dan bukan nasihat penggajian atau undang-undang.'
-  }
-};
-
-let current = {hours:0,regular:0,ot:0,regularPay:0,otPay:0,total:0};
-let records = [];
-
-try {
-  const saved = JSON.parse(localStorage.getItem('shiftpay_records') || '[]');
-  records = Array.isArray(saved) ? saved : [];
-} catch (_) { records = []; }
-
-function localDateString(date = new Date()) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth()+1).padStart(2,'0');
-  const d = String(date.getDate()).padStart(2,'0');
-  return `${y}-${m}-${d}`;
-}
-
-function currency() {
-  return $('currency').value || 'MYR';
-}
-
-function money(n, code = currency()) {
-  try {
-    return new Intl.NumberFormat(undefined,{
-      style:'currency',
-      currency:code,
-      maximumFractionDigits:2
-    }).format(Number(n)||0);
-  } catch (_) {
-    return `${code} ${(Number(n)||0).toFixed(2)}`;
-  }
-}
-
-function timeMinutes(value) {
-  if (!value) return NaN;
-  const [h,m] = value.split(':').map(Number);
-  return h*60+m;
-}
-
-function calc() {
-  const start = timeMinutes($('startTime').value);
-  const end = timeMinutes($('endTime').value);
-  const rate = Number($('hourlyRate').value);
-  const breakHours = Number($('breakHours').value);
-  const regularLimit = Number($('regularHours').value);
-  let multiplier = Number($('otMultiplier').value);
-
-  if ([start,end,rate,breakHours,regularLimit,multiplier].some(v=>!Number.isFinite(v)) ||
-      rate<0 || breakHours<0 || regularLimit<0 || multiplier<1) {
-    alert('Please check the values.');
-    return null;
-  }
-
-  let minutes = end-start;
-  if (minutes<0) minutes += 1440;
-  minutes -= breakHours*60;
-
-  if (minutes<0) {
-    alert('Unpaid break cannot exceed the shift duration.');
-    return null;
-  }
-
-  if (window.shiftPayPremiumActive && $('workDate').value) {
-    const day = new Date(`${$('workDate').value}T12:00:00`).getDay();
-    multiplier = day===0 ? 2 : 1.5;
-    $('otMultiplier').value = String(multiplier);
-    $('otMultiplier').readOnly = true;
-    $('otMultiplier').title = 'Premium Advanced OT sets this automatically from the work date.';
-  } else {
-    $('otMultiplier').readOnly = false;
-    $('otMultiplier').title = '';
-  }
-
-  const hours = minutes/60;
-  const regular = Math.min(hours,regularLimit);
-  const ot = Math.max(0,hours-regularLimit);
-  const regularPay = regular*rate;
-  const otPay = ot*rate*multiplier;
-
-  current = {
-    hours,
-    regular,
-    ot,
-    regularPay,
-    otPay,
-    total:regularPay+otPay,
-    hourlyRate:rate,
-    otMultiplier:multiplier,
-    breakHours,
-    regularHours:regularLimit,
-    startTime:$('startTime').value,
-    endTime:$('endTime').value
-  };
-
-  try { localStorage.setItem('shiftpay_last_hourly_rate',String(rate)); } catch (_) {}
-  try { localStorage.setItem('shiftpay_last_regular_hours',String(regularLimit)); } catch (_) {}
-  try { localStorage.setItem('shiftpay_last_ot_multiplier',String(multiplier)); } catch (_) {}
-  try { localStorage.setItem('shiftpay_last_currency',currency()); } catch (_) {}
-
-  $('totalPay').textContent = money(current.total);
-  $('hoursWorked').textContent = `${hours.toFixed(2)} h`;
-  $('regularPay').textContent = money(regularPay);
-  $('overtimeHours').textContent = `${ot.toFixed(2)} h`;
-  $('overtimePay').textContent = money(otPay);
-
-  return current;
-}
-
-function render() {
-  const body = $('historyBody');
-  body.replaceChildren();
-
-  if (!records.length) {
-    const tr=document.createElement('tr');
-    const td=document.createElement('td');
-    td.className='empty';
-    td.colSpan=6;
-    td.textContent='No records yet';
-    tr.appendChild(td);
-    body.appendChild(tr);
-  }
-
-  records.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(r=>{
-    const tr=document.createElement('tr');
-
-    const values=[
-      r.date||'-',
-      Number(r.hours||0).toFixed(2),
-      Number(r.ot||0).toFixed(2),
-      money(Number(r.total||0),r.currency||currency()),
-      r.note&&r.note.trim()?r.note:'-'
-    ];
-
-    values.forEach((value,index)=>{
-      const td=document.createElement('td');
-      td.textContent=value;
-      if(index===4)td.className='note-cell';
-      tr.appendChild(td);
-    });
-
-    const action=document.createElement('td');
-    const button=document.createElement('button');
-    button.className='danger';
-    button.textContent='×';
-    button.setAttribute('aria-label','Delete record');
-    button.onclick=()=>{
-      records=records.filter(x=>x.id!==r.id);
-      persist();
-    };
-
-    action.appendChild(button);
-    tr.appendChild(action);
-    body.appendChild(tr);
-  });
-
-  const month=localDateString().slice(0,7);
-  const monthly=records.filter(r=>r.date&&r.date.startsWith(month));
-
-  $('monthDays').textContent=monthly.length;
-  $('monthHours').textContent=monthly.reduce((s,r)=>s+Number(r.hours||0),0).toFixed(2);
-  $('monthPay').textContent=money(monthly.reduce((s,r)=>s+Number(r.total||0),0));
-}
-
-function persist() {
-  localStorage.setItem('shiftpay_records',JSON.stringify(records));
-  render();
-}
-
-function applyLanguage() {
-  const language=$('language').value;
-  const t=translations[language]||translations.en;
-
-  document.querySelectorAll('[data-i18n]').forEach(el=>{
-    const key=el.dataset.i18n;
-    if(t[key])el.textContent=t[key];
-  });
-
-  document.documentElement.lang=language;
-}
-
-function setupCurrencies() {
-  currencies.forEach(code=>{
-    const option=document.createElement('option');
-    option.value=code;
-    option.textContent=code;
-    $('currency').appendChild(option);
-  });
-
-  $('currency').value='MYR';
-}
-
-$('calculate').onclick=calc;
-
-$('save').onclick=()=>{
-  const result=calc();
-  if(!result)return;
-
-  const date=$('workDate').value;
-  if(!date){
-    alert('Please choose a date.');
-    return;
-  }
-
-  records.push({
-    id:Date.now(),
-    date,
-    hours:result.hours,
-    regular:result.regular,
-    ot:result.ot,
-    regularPay:result.regularPay,
-    otPay:result.otPay,
-    total:result.total,
-    hourlyRate:result.hourlyRate,
-    otMultiplier:result.otMultiplier,
-    regularHours:result.regularHours,
-    breakHours:result.breakHours,
-    startTime:result.startTime,
-    endTime:result.endTime,
-    currency:currency(),
-    note:$('note').value.trim(),
-    savedAt:new Date().toISOString()
-  });
-
-  try {
-    localStorage.setItem('shiftpay_last_currency',currency());
-  } catch (_) {}
-
-  persist();
-  $('note').value='';
-  alert('Record saved successfully!');
-};
-
-$('reset').onclick=()=>{
-  $('startTime').value='08:00';
-  $('endTime').value='17:00';
-  $('breakHours').value='0';
-  $('note').value='';
-  calc();
-};
-
-$('currency').onchange=()=>{
-  calc();
-  render();
-};
-
-$('language').onchange=applyLanguage;
-$('workDate').addEventListener('change',calc);
-$('breakHours').addEventListener('input',calc);
-$('startTime').addEventListener('change',calc);
-$('endTime').addEventListener('change',calc);
-$('hourlyRate').addEventListener('input',calc);
-$('regularHours').addEventListener('input',calc);
-
-$('otMultiplier').addEventListener('input',()=>{
-  if(!window.shiftPayPremiumActive)calc();
-});
-
-window.addEventListener('shiftpay-premium-state',calc);
-
-$('export').onclick=()=>{
-  const rows=[
-    ['Date','Clock In','Clock Out','Hours','Regular Hours','Overtime Hours',
-     'Hourly Rate','OT Multiplier','Regular Pay','OT Pay','Total Pay','Currency','Note'],
-    ...records.map(r=>[
-      r.date,
-      r.startTime||'',
-      r.endTime||'',
-      r.hours??'',
-      r.regular??'',
-      r.ot??'',
-      r.hourlyRate??'',
-      r.otMultiplier??'',
-      r.regularPay??'',
-      r.otPay??'',
-      r.total??'',
-      r.currency||'MYR',
-      r.note||''
-    ])
+  const currencies = [
+    'USD','EUR','GBP','MYR','IDR','SGD','AUD','CAD','NZD','INR',
+    'PHP','THB','JPY','CNY','KRW','AED','SAR','CHF','BRL','MXN',
+    'ZAR','NGN','BDT','PKR','VND','HKD','TWD','BND','TRY','RUB',
+    'PLN','SEK','NOK','DKK','ISK','CZK','HUF','RON','ILS','KWD',
+    'QAR','OMR','BHD','EGP','KES','GHS','LKR','NPR','MMK','KHR',
+    'LAK','MOP','MUR','FJD','XOF','XAF'
   ];
 
-  const csv=rows.map(row=>
-    row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')
-  ).join('\n');
+  const languages = {
+    en: {
+      language:'Language', currency:'Currency',
+      calculate:'Calculate Pay', save:'Save Record', update:'Update Record',
+      reset:'Reset', edit:'Edit', delete:'Delete',
+      date:'WORK DATE', rate:'HOURLY RATE', start:'START TIME',
+      end:'END TIME', break:'UNPAID BREAK (MIN)',
+      regular:'REGULAR HOURS / DAY', ot:'OVERTIME MULTIPLIER',
+      note:'NOTE (OPTIONAL)', calculator:'Salary Calculator',
+      estimated:'Estimated Daily Pay', worked:'Hours Worked',
+      regularPay:'Regular Pay', otHours:'Overtime Hours',
+      otPay:'Overtime Pay', history:'Work History',
+      noRecords:'No saved records yet',
+      confirmDelete:'Delete this record permanently?',
+      saved:'Record saved successfully!',
+      updated:'Record updated successfully!',
+      deleted:'Record deleted.',
+      check:'Please check the values.',
+      chooseDate:'Please choose a work date.',
+      cancelEdit:'Editing cancelled.',
+      disclaimer:'Estimate only. Use the regular hours and overtime multiplier from your employment terms.',
+      dashboard:'Recent Records'
+    },
+    ms: {
+      language:'Bahasa', currency:'Mata Wang',
+      calculate:'Kira Gaji', save:'Simpan Rekod', update:'Kemaskini Rekod',
+      reset:'Set Semula', edit:'Edit', delete:'Padam',
+      date:'TARIKH KERJA', rate:'KADAR SEJAM', start:'WAKTU MASUK',
+      end:'WAKTU KELUAR', break:'REHAT TANPA GAJI (MINIT)',
+      regular:'JAM BIASA / HARI', ot:'PENGGANDA OT',
+      note:'CATATAN (PILIHAN)', calculator:'Kalkulator Gaji',
+      estimated:'Anggaran Gaji Harian', worked:'Jumlah Jam Kerja',
+      regularPay:'Gaji Biasa', otHours:'Jam OT',
+      otPay:'Bayaran OT', history:'Sejarah Kerja',
+      noRecords:'Belum ada rekod disimpan',
+      confirmDelete:'Padam rekod ini secara kekal?',
+      saved:'Rekod berjaya disimpan!',
+      updated:'Rekod berjaya dikemaskini!',
+      deleted:'Rekod telah dipadam.',
+      check:'Sila semak nilai yang dimasukkan.',
+      chooseDate:'Sila pilih tarikh kerja.',
+      cancelEdit:'Edit dibatalkan.',
+      disclaimer:'Anggaran sahaja. Gunakan jam biasa dan pengganda OT mengikut syarat pekerjaan anda.',
+      dashboard:'Rekod Terkini'
+    },
+    id: {
+      language:'Bahasa', currency:'Mata Uang',
+      calculate:'Hitung Gaji', save:'Simpan Catatan', update:'Perbarui Catatan',
+      reset:'Atur Ulang', edit:'Edit', delete:'Hapus',
+      date:'TANGGAL KERJA', rate:'TARIF PER JAM', start:'JAM MASUK',
+      end:'JAM KELUAR', break:'ISTIRAHAT TANPA BAYAR (MENIT)',
+      regular:'JAM NORMAL / HARI', ot:'PENGALI LEMBUR',
+      note:'CATATAN (OPSIONAL)', calculator:'Kalkulator Gaji',
+      estimated:'Perkiraan Gaji Harian', worked:'Total Jam Kerja',
+      regularPay:'Gaji Normal', otHours:'Jam Lembur',
+      otPay:'Bayaran Lembur', history:'Riwayat Kerja',
+      noRecords:'Belum ada catatan', confirmDelete:'Hapus catatan ini?',
+      saved:'Catatan berhasil disimpan!', updated:'Catatan berhasil diperbarui!',
+      deleted:'Catatan dihapus.', check:'Periksa nilai yang dimasukkan.',
+      chooseDate:'Pilih tanggal kerja.', cancelEdit:'Edit dibatalkan.',
+      disclaimer:'Hanya perkiraan. Gunakan jam normal dan pengali lembur sesuai ketentuan kerja.',
+      dashboard:'Catatan Terbaru'
+    },
+    es: {
+      language:'Idioma', currency:'Moneda',
+      calculate:'Calcular salario', save:'Guardar registro', update:'Actualizar registro',
+      reset:'Restablecer', edit:'Editar', delete:'Eliminar',
+      date:'FECHA DE TRABAJO', rate:'TARIFA POR HORA',
+      start:'HORA DE ENTRADA', end:'HORA DE SALIDA',
+      break:'DESCANSO NO PAGADO (MIN)',
+      regular:'HORAS NORMALES / DÍA', ot:'MULTIPLICADOR DE HORAS EXTRA',
+      note:'NOTA (OPCIONAL)', calculator:'Calculadora salarial',
+      estimated:'Salario diario estimado', worked:'Horas trabajadas',
+      regularPay:'Pago normal', otHours:'Horas extra', otPay:'Pago de horas extra',
+      history:'Historial laboral', noRecords:'No hay registros',
+      confirmDelete:'¿Eliminar este registro?', saved:'Registro guardado.',
+      updated:'Registro actualizado.', deleted:'Registro eliminado.',
+      check:'Compruebe los valores.', chooseDate:'Seleccione una fecha.',
+      cancelEdit:'Edición cancelada.', disclaimer:'Solo estimación.',
+      dashboard:'Registros recientes'
+    },
+    fr: {
+      language:'Langue', currency:'Devise',
+      calculate:'Calculer le salaire', save:'Enregistrer', update:'Modifier le registre',
+      reset:'Réinitialiser', edit:'Modifier', delete:'Supprimer',
+      date:'DATE DE TRAVAIL', rate:'TAUX HORAIRE',
+      start:'HEURE DE DÉBUT', end:'HEURE DE FIN',
+      break:'PAUSE NON PAYÉE (MIN)',
+      regular:'HEURES NORMALES / JOUR', ot:'MULTIPLICATEUR SUPPLÉMENTAIRE',
+      note:'NOTE (FACULTATIVE)', calculator:'Calculateur de salaire',
+      estimated:'Salaire journalier estimé', worked:'Heures travaillées',
+      regularPay:'Salaire normal', otHours:'Heures supplémentaires',
+      otPay:'Paiement supplémentaire', history:'Historique',
+      noRecords:'Aucun enregistrement', confirmDelete:'Supprimer ce registre ?',
+      saved:'Enregistrement sauvegardé.', updated:'Enregistrement modifié.',
+      deleted:'Enregistrement supprimé.', check:'Vérifiez les valeurs.',
+      chooseDate:'Choisissez une date.', cancelEdit:'Modification annulée.',
+      disclaimer:'Estimation uniquement.', dashboard:'Enregistrements récents'
+    },
+    zh: {
+      language:'语言', currency:'货币',
+      calculate:'计算工资', save:'保存记录', update:'更新记录',
+      reset:'重置', edit:'编辑', delete:'删除',
+      date:'工作日期', rate:'每小时工资', start:'开始时间',
+      end:'结束时间', break:'无薪休息（分钟）',
+      regular:'每日正常工时', ot:'加班倍数', note:'备注（可选）',
+      calculator:'工资计算器', estimated:'预计每日工资',
+      worked:'工作时数', regularPay:'正常工资',
+      otHours:'加班时数', otPay:'加班工资',
+      history:'工作记录', noRecords:'暂无记录',
+      confirmDelete:'确定删除此记录？', saved:'记录已保存。',
+      updated:'记录已更新。', deleted:'记录已删除。',
+      check:'请检查输入数值。', chooseDate:'请选择工作日期。',
+      cancelEdit:'已取消编辑。', disclaimer:'仅供估算。',
+      dashboard:'最近记录'
+    },
+    hi: {
+      language:'भाषा', currency:'मुद्रा',
+      calculate:'वेतन गणना', save:'रिकॉर्ड सहेजें', update:'रिकॉर्ड अपडेट करें',
+      reset:'रीसेट', edit:'संपादित करें', delete:'हटाएं',
+      date:'कार्य तिथि', rate:'प्रति घंटे की दर',
+      start:'शुरू समय', end:'समाप्ति समय',
+      break:'अवैतनिक ब्रेक (मिनट)', regular:'सामान्य घंटे / दिन',
+      ot:'ओवरटाइम गुणक', note:'नोट (वैकल्पिक)',
+      calculator:'वेतन कैलकुलेटर', estimated:'अनुमानित दैनिक वेतन',
+      worked:'काम के घंटे', regularPay:'सामान्य वेतन',
+      otHours:'ओवरटाइम घंटे', otPay:'ओवरटाइम भुगतान',
+      history:'कार्य इतिहास', noRecords:'कोई रिकॉर्ड नहीं',
+      confirmDelete:'क्या यह रिकॉर्ड हटाना है?', saved:'रिकॉर्ड सहेजा गया।',
+      updated:'रिकॉर्ड अपडेट किया गया।', deleted:'रिकॉर्ड हटा दिया गया।',
+      check:'कृपया मान जांचें।', chooseDate:'कार्य तिथि चुनें।',
+      cancelEdit:'संपादन रद्द।', disclaimer:'केवल अनुमान।',
+      dashboard:'हाल के रिकॉर्ड'
+    },
+    ar: {
+      language:'اللغة', currency:'العملة',
+      calculate:'احسب الراتب', save:'حفظ السجل', update:'تحديث السجل',
+      reset:'إعادة تعيين', edit:'تعديل', delete:'حذف',
+      date:'تاريخ العمل', rate:'الأجر بالساعة', start:'وقت البدء',
+      end:'وقت الانتهاء', break:'استراحة غير مدفوعة (دقيقة)',
+      regular:'الساعات العادية / اليوم', ot:'مضاعف العمل الإضافي',
+      note:'ملاحظة (اختياري)', calculator:'حاسبة الراتب',
+      estimated:'الراتب اليومي التقديري', worked:'ساعات العمل',
+      regularPay:'الأجر العادي', otHours:'ساعات إضافية',
+      otPay:'أجر إضافي', history:'سجل العمل',
+      noRecords:'لا توجد سجلات', confirmDelete:'هل تريد حذف هذا السجل؟',
+      saved:'تم حفظ السجل.', updated:'تم تحديث السجل.',
+      deleted:'تم حذف السجل.', check:'يرجى مراجعة القيم.',
+      chooseDate:'يرجى اختيار تاريخ العمل.', cancelEdit:'تم إلغاء التعديل.',
+      disclaimer:'تقدير فقط.', dashboard:'السجلات الأخيرة'
+    }
+  };
 
-  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download='shiftpay-records.csv';
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
+  let records = [];
+  let editingId = null;
+  let current = null;
 
-setupCurrencies();
-$('workDate').value=localDateString();
-calc();
-render();
-applyLanguage();
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+    records = Array.isArray(saved) ? saved : [];
+  } catch (_) {
+    records = [];
+  }
+
+  const language = () =>
+    $('language')?.value || localStorage.getItem(LANG_KEY) || 'en';
+
+  const t = key =>
+    (languages[language()] || languages.en)[key] || languages.en[key] || key;
+
+  const currency = () =>
+    $('currency')?.value || localStorage.getItem(CUR_KEY) || 'MYR';
+
+  function locale() {
+    return ({
+      en:'en-US', ms:'ms-MY', id:'id-ID', es:'es-ES',
+      fr:'fr-FR', zh:'zh-CN', hi:'hi-IN', ar:'ar-SA'
+    })[language()] || 'en-US';
+  }
+
+  function money(value, code = currency()) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '—';
+    try {
+      return new Intl.NumberFormat(locale(), {
+        style:'currency', currency:code,
+        minimumFractionDigits:2, maximumFractionDigits:2
+      }).format(n);
+    } catch (_) {
+      return `${code} ${n.toFixed(2)}`;
+    }
+  }
+
+  function localDateString(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth()+1).padStart(2,'0');
+    const d = String(date.getDate()).padStart(2,'0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function timeMinutes(value) {
+    if (!value) return NaN;
+    const [h,m] = value.split(':').map(Number);
+    return h*60+m;
+  }
+
+  function addGlobalControls() {
+    const header = document.querySelector('.top > div:last-child');
+    if (!header || $('spGlobalSettings')) return;
+
+    const box = document.createElement('div');
+    box.id = 'spGlobalSettings';
+    box.innerHTML = `
+      <label>
+        <span id="spLanguageLabel">Language</span>
+        <select id="language" aria-label="Language">
+          <option value="en">English</option>
+          <option value="ms">Bahasa Melayu</option>
+          <option value="id">Bahasa Indonesia</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="zh">中文</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ar">العربية</option>
+        </select>
+      </label>
+      <label>
+        <span id="spCurrencyLabel">Currency</span>
+        <select id="currency" aria-label="Currency"></select>
+      </label>`;
+
+    const eye = $('financeEye');
+    header.insertBefore(box, eye || header.firstChild);
+
+    const style = document.createElement('style');
+    style.textContent = `
+      #spGlobalSettings{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+      #spGlobalSettings label{display:grid;gap:3px;color:#a9c2aa;font-size:9px;font-weight:700}
+      #spGlobalSettings select{max-width:120px;width:100%;background:#101b13;color:#effff4;border:1px solid #405b43;border-radius:8px;padding:7px;font-size:11px}
+      .sp-record-actions{display:flex;gap:5px;flex-wrap:wrap}
+      .sp-record-actions button{border:1px solid #526c48;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:700;background:#172519;color:#eaffdf}
+      .sp-record-actions .sp-delete{border-color:#8b4242;background:#321717;color:#ffdede}
+      .sp-record-actions .sp-edit{background:#243b20}
+      .sp-editing{outline:2px solid #b7ff78;outline-offset:3px}
+      @media(max-width:600px){#spGlobalSettings{width:100%;order:3}#spGlobalSettings label{flex:1}#spGlobalSettings select{max-width:none}}
+    `;
+    document.head.appendChild(style);
+
+    currencies.forEach(code => {
+      const option = document.createElement('option');
+      option.value = code;
+      option.textContent = code;
+      $('currency').appendChild(option);
+    });
+
+    $('language').value = languages[localStorage.getItem(LANG_KEY)]
+      ? localStorage.getItem(LANG_KEY) : 'en';
+
+    const oldCurrency = localStorage.getItem(CUR_KEY) || 'MYR';
+    $('currency').value = currencies.includes(oldCurrency) ? oldCurrency : 'MYR';
+
+    $('language').addEventListener('change', () => {
+      try { localStorage.setItem(LANG_KEY, language()); } catch (_) {}
+      applyLanguage();
+      calc();
+      render();
+    });
+
+    $('currency').addEventListener('change', () => {
+      try { localStorage.setItem(CUR_KEY, currency()); } catch (_) {}
+      calc();
+      render();
+    });
+  }
+
+  function applyLanguage() {
+    const set = (selector, value) => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = value;
+    };
+
+    set('#calculatorCard .section-head h2', t('calculator'));
+    set('#calculate', t('calculate'));
+    set('#save', editingId === null ? t('save') : t('update'));
+    set('#reset', t('reset'));
+    set('#historySection .section-head h2', t('history'));
+    set('#spLanguageLabel', t('language'));
+    set('#spCurrencyLabel', t('currency'));
+
+    const labels = {
+      workDate:'date', hourlyRate:'rate', startTime:'start',
+      endTime:'end', breakHours:'break', regularHours:'regular',
+      otMultiplier:'ot', note:'note'
+    };
+
+    Object.entries(labels).forEach(([id,key]) => {
+      const label = document.querySelector(`label[for="${id}"]`);
+      if (label) label.textContent = t(key);
+    });
+
+    const resultLabels = {
+      totalPay:'estimated', hoursWorked:'worked',
+      regularPay:'regularPay', overtimeHours:'otHours',
+      overtimePay:'otPay'
+    };
+
+    Object.entries(resultLabels).forEach(([id,key]) => {
+      const el = $(id);
+      const parent = el?.parentElement;
+      const small = parent?.querySelector('small');
+      if (small) small.textContent = t(key);
+    });
+
+    document.documentElement.lang = language();
+    document.documentElement.dir = language() === 'ar' ? 'rtl' : 'ltr';
+  }
+
+  function calc() {
+    const start = timeMinutes($('startTime')?.value);
+    const end = timeMinutes($('endTime')?.value);
+    const rate = Number($('hourlyRate')?.value);
+    const breakMinutes = Number($('breakHours')?.value || 0);
+    const regularLimit = Number($('regularHours')?.value);
+    let multiplier = Number($('otMultiplier')?.value);
+
+    if ([start,end,rate,breakMinutes,regularLimit,multiplier].some(v =>
+      !Number.isFinite(v)) ||
+      rate < 0 || breakMinutes < 0 ||
+      regularLimit < 0 || multiplier < 1) {
+      return null;
+    }
+
+    if (window.shiftPayPremiumActive && $('workDate')?.value) {
+      const day = new Date(`${$('workDate').value}T12:00:00`).getDay();
+      multiplier = day === 0 ? 2 : 1.5;
+      $('otMultiplier').value = String(multiplier);
+      $('otMultiplier').readOnly = true;
+    } else if ($('otMultiplier')) {
+      $('otMultiplier').readOnly = false;
+    }
+
+    let minutes = end - start;
+    if (minutes < 0) minutes += 1440;
+
+    if (breakMinutes > minutes) {
+      return null;
+    }
+
+    minutes -= breakMinutes;
+
+    const hours = minutes / 60;
+    const regular = Math.min(hours, regularLimit);
+    const ot = Math.max(0, hours - regularLimit);
+    const regularPay = regular * rate;
+    const otPay = ot * rate * multiplier;
+
+    current = {
+      hours, regular, ot, regularPay, otPay,
+      total:regularPay+otPay,
+      hourlyRate:rate,
+      otMultiplier:multiplier,
+      breakHours:breakMinutes/60,
+      breakMinutes,
+      regularHours:regularLimit,
+      startTime:$('startTime').value,
+      endTime:$('endTime').value
+    };
+
+    try {
+      localStorage.setItem('shiftpay_last_hourly_rate', String(rate));
+      localStorage.setItem('shiftpay_last_regular_hours', String(regularLimit));
+      localStorage.setItem('shiftpay_last_ot_multiplier', String(multiplier));
+      localStorage.setItem(CUR_KEY, currency());
+    } catch (_) {}
+
+    $('totalPay').textContent = money(current.total);
+    $('hoursWorked').textContent = `${hours.toFixed(2)} h`;
+    $('regularPay').textContent = money(regularPay);
+    $('overtimeHours').textContent = `${ot.toFixed(2)} h`;
+    $('overtimePay').textContent = money(otPay);
+
+    return current;
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(records));
+      window.dispatchEvent(new Event('shiftpay-records-updated'));
+      render();
+    } catch (_) {
+      alert('Unable to save. Your device storage may be full.');
+    }
+  }
+
+  function makeActionButtons(record) {
+    const box = document.createElement('div');
+    box.className = 'sp-record-actions';
+
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'sp-edit';
+    edit.textContent = t('edit');
+    edit.onclick = () => editRecord(record.id);
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'sp-delete';
+    del.textContent = t('delete');
+    del.onclick = () => deleteRecord(record.id);
+
+    box.append(edit,del);
+    return box;
+  }
+
+  function editRecord(id) {
+    const r = records.find(x => String(x.id) === String(id));
+    if (!r) return;
+
+    editingId = r.id;
+
+    $('workDate').value = r.date || localDateString();
+    $('hourlyRate').value = r.hourlyRate ?? '';
+    $('startTime').value = r.startTime || '';
+    $('endTime').value = r.endTime || '';
+    $('breakHours').value = r.breakMinutes ??
+      Math.round(Number(r.breakHours || 0) * 60);
+    $('regularHours').value = r.regularHours ?? 8;
+    $('otMultiplier').value = r.otMultiplier ?? 1.5;
+    $('note').value = r.note || '';
+
+    if ($('currency')) {
+      $('currency').value = currencies.includes(r.currency) ? r.currency : 'MYR';
+    }
+
+    applyLanguage();
+    calc();
+
+    $('save').textContent = t('update');
+    $('calculatorCard').classList.add('sp-editing');
+    window.shiftPayShowPage?.('calculator');
+    $('calculatorCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    $('save').textContent = t('save');
+    $('calculatorCard')?.classList.remove('sp-editing');
+  }
+
+  function deleteRecord(id) {
+    if (!confirm(t('confirmDelete'))) return;
+
+    records = records.filter(r => String(r.id) !== String(id));
+
+    if (String(editingId) === String(id)) {
+      cancelEdit();
+    }
+
+    persist();
+    alert(t('deleted'));
+  }
+
+  function render() {
+    const sorted = records.slice().sort((a,b) =>
+      String(b.date || '').localeCompare(String(a.date || '')) ||
+      Number(b.savedAt ? new Date(b.savedAt).getTime() : b.id) -
+      Number(a.savedAt ? new Date(a.savedAt).getTime() : a.id)
+    );
+
+    const body = $('historyBody');
+
+    if (body) {
+      body.replaceChildren();
+
+      if (!sorted.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.textContent = t('noRecords');
+        tr.appendChild(td);
+        body.appendChild(tr);
+      }
+
+      sorted.forEach(r => {
+        const tr = document.createElement('tr');
+
+        const values = [
+          r.date || '-',
+          `${Number(r.hours || 0).toFixed(2)} h` +
+            (Number(r.ot || 0) > 0 ? ` · OT ${Number(r.ot).toFixed(2)} h` : ''),
+          money(r.total, r.currency || 'MYR'),
+          r.note || '-'
+        ];
+
+        values.forEach(value => {
+          const td = document.createElement('td');
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+
+        const action = document.createElement('td');
+        action.appendChild(makeActionButtons(r));
+        tr.appendChild(action);
+        body.appendChild(tr);
+      });
+    }
+
+    const dashboard = $('dashboardRecent');
+
+    if (dashboard) {
+      dashboard.replaceChildren();
+
+      if (!sorted.length) {
+        const empty = document.createElement('div');
+        empty.className = 'record';
+        empty.textContent = t('noRecords');
+        dashboard.appendChild(empty);
+      }
+
+      sorted.slice(0,8).forEach(r => {
+        const item = document.createElement('div');
+        item.className = 'record';
+
+        const date = document.createElement('div');
+        date.className = 'date';
+        date.textContent = (r.date || '--').slice(8,10) || '--';
+
+        const detail = document.createElement('div');
+        const title = document.createElement('b');
+        title.textContent = r.date || '-';
+
+        const note = document.createElement('small');
+        note.textContent = r.note || `${Number(r.hours || 0).toFixed(2)} h`;
+
+        detail.append(title,note);
+
+        const pay = document.createElement('div');
+        pay.className = 'pay';
+        pay.textContent = money(r.total,r.currency || 'MYR');
+
+        const actions = makeActionButtons(r);
+        actions.style.marginLeft = 'auto';
+
+        item.append(date,detail,pay,actions);
+        dashboard.appendChild(item);
+      });
+    }
+
+    const month = localDateString().slice(0,7);
+    const monthly = records.filter(r => r.date?.startsWith(month));
+    const sameCurrency = monthly.filter(r =>
+      (r.currency || 'MYR') === currency()
+    );
+
+    if ($('monthDays')) $('monthDays').textContent =
+      new Set(monthly.map(r => r.date)).size;
+
+    if ($('monthHours')) $('monthHours').textContent =
+      monthly.reduce((s,r) => s + Number(r.hours || 0),0).toFixed(2) + ' h';
+
+    if ($('monthPay')) $('monthPay').textContent =
+      money(sameCurrency.reduce((s,r) => s + Number(r.total || 0),0));
+  }
+
+  function saveRecord() {
+    const result = calc();
+
+    if (!result) {
+      alert(t('check'));
+      return;
+    }
+
+    const date = $('workDate').value;
+
+    if (!date) {
+      alert(t('chooseDate'));
+      return;
+    }
+
+    const record = {
+      id:editingId ?? Date.now(),
+      date,
+      hours:result.hours,
+      regular:result.regular,
+      ot:result.ot,
+      regularPay:result.regularPay,
+      otPay:result.otPay,
+      total:result.total,
+      hourlyRate:result.hourlyRate,
+      otMultiplier:result.otMultiplier,
+      regularHours:result.regularHours,
+      breakHours:result.breakHours,
+      breakMinutes:result.breakMinutes,
+      startTime:result.startTime,
+      endTime:result.endTime,
+      currency:currency(),
+      note:$('note').value.trim(),
+      savedAt:new Date().toISOString()
+    };
+
+    const index = records.findIndex(r =>
+      String(r.id) === String(editingId)
+    );
+
+    if (index >= 0) {
+      records[index] = {...records[index], ...record};
+    } else {
+      records.push(record);
+    }
+
+    const wasEditing = editingId !== null;
+    cancelEdit();
+    persist();
+
+    $('note').value = '';
+    alert(wasEditing ? t('updated') : t('saved'));
+  }
+
+  function resetForm() {
+    cancelEdit();
+    $('workDate').value = localDateString();
+    $('hourlyRate').value =
+      localStorage.getItem('shiftpay_last_hourly_rate') || '';
+    $('startTime').value = '08:00';
+    $('endTime').value = '17:00';
+    $('breakHours').value = '0';
+    $('regularHours').value =
+      localStorage.getItem('shiftpay_last_regular_hours') || '8';
+    $('otMultiplier').value =
+      localStorage.getItem('shiftpay_last_ot_multiplier') || '1.5';
+    $('note').value = '';
+    calc();
+  }
+
+  function exportCSV() {
+    const rows = [
+      ['Date','Clock In','Clock Out','Hours','Regular Hours',
+       'Overtime Hours','Hourly Rate','OT Multiplier','Regular Pay',
+       'OT Pay','Total Pay','Currency','Note'],
+      ...records.map(r => [
+        r.date,r.startTime || '',r.endTime || '',
+        r.hours ?? '',r.regular ?? '',r.ot ?? '',
+        r.hourlyRate ?? '',r.otMultiplier ?? '',
+        r.regularPay ?? '',r.otPay ?? '',r.total ?? '',
+        r.currency || 'MYR',r.note || ''
+      ])
+    ];
+
+    const csv = rows.map(row =>
+      row.map(v => '"' + String(v ?? '').replaceAll('"','""') + '"').join(',')
+    ).join('\n');
+
+    const blob = new Blob(['\ufeff'+csv], {
+      type:'text/csv;charset=utf-8'
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'shiftpay-records.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url),1500);
+  }
+
+  function start() {
+    addGlobalControls();
+
+    if (!$('currency') || !$('language')) {
+      console.error('ShiftPay language/currency controls could not be created.');
+      return;
+    }
+
+    $('calculate').onclick = () => {
+      const result = calc();
+      if (!result) alert(t('check'));
+    };
+
+    $('save').onclick = saveRecord;
+    $('reset').onclick = resetForm;
+    $('export').onclick = exportCSV;
+
+    $('workDate').addEventListener('change',calc);
+    $('breakHours').addEventListener('input',calc);
+    $('startTime').addEventListener('change',calc);
+    $('endTime').addEventListener('change',calc);
+    $('hourlyRate').addEventListener('input',calc);
+    $('regularHours').addEventListener('input',calc);
+
+    $('otMultiplier').addEventListener('input',() => {
+      if (!window.shiftPayPremiumActive) calc();
+    });
+
+    window.addEventListener('shiftpay-premium-state',calc);
+    window.addEventListener('shiftpay-records-updated',() => {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY) || '[]');
+        records = Array.isArray(data) ? data : [];
+        render();
+      } catch (_) {}
+    });
+
+    if (!$('workDate').value) $('workDate').value = localDateString();
+    if (!$('startTime').value) $('startTime').value = '08:00';
+    if (!$('endTime').value) $('endTime').value = '17:00';
+
+    applyLanguage();
+    calc();
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded',start);
+  } else {
+    start();
+  }
+})();
