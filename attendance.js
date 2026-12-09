@@ -677,7 +677,11 @@
         </div>
       </div>
 
-      <div class="sp-card">
+      <div class="sp-actions" style="margin-top:14px">
+        <button class="sp-btn alt" id="spShowTimesheet" type="button">Download Timesheet</button>
+      </div>
+
+      <div class="sp-card" id="spTimesheetPanel" hidden>
         <h2>Monthly Timesheet</h2>
         <label for="spTimesheetMonth">SELECT MONTH</label>
         <input id="spTimesheetMonth" type="month">
@@ -721,6 +725,18 @@
 
     $('spSave').addEventListener('click', saveEditor);
     $('spClear').addEventListener('click', clearEditor);
+    $('spShowTimesheet').addEventListener('click', () => {
+      const panel = $('spTimesheetPanel');
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      $('spShowTimesheet').textContent = opening
+        ? 'Hide Timesheet'
+        : 'Download Timesheet';
+      if (opening) {
+        renderTimesheet();
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
     $('spDownload').addEventListener('click', downloadTimesheet);
     $('spTimesheetMonth').addEventListener('change', renderTimesheet);
 
