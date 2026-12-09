@@ -1,4 +1,4 @@
-```javascript
+
 /* ShiftPay Attendance Calendar + shared salary records */
 'use strict';
 (() => {
