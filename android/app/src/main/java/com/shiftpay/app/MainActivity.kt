@@ -9,9 +9,9 @@ import android.webkit.WebResourceRequest
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.graphics.Color
-import androidx.activity.ComponentActivity
+import android.app.Activity
 
-class MainActivity : ComponentActivity() {
+class MainActivity : Activity() {
     private lateinit var webView: WebView
 
     @SuppressLint("SetJavaScriptEnabled")
