@@ -80,10 +80,16 @@
   }
 
   function statusIsOff(status) {
-    const value = String(status || '').toLowerCase();
+    const value = String(status || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[_-]+/g, ' ')
+      .replace(/\\s+/g, ' ');
+
     return [
-      'off', 'day off', 'leave', 'cuti',
-      'rest', 'rest day', 'absent', 'tidak hadir'
+      'off', 'day off', 'off day',
+      'leave', 'cuti', 'rest', 'rest day',
+      'hari rehat', 'absent', 'tidak hadir'
     ].includes(value);
   }
 
@@ -106,21 +112,25 @@
   function calculateDay(date, data) {
     const isOff = statusIsOff(data.status);
 
+    // An off/leave day must never accrue working or overtime hours.
     const totalMinutes = isOff ? 0 : duration(data.start, data.end);
     const breakMinutes = Math.max(0, Number(data.breakMinutes) || 0);
     const paidMinutes = Math.max(0, totalMinutes - breakMinutes);
     const hours = paidMinutes / 60;
 
-    // Prefer Calculator record for the same date.
+    // Prefer a saved Calculator record, then an Attendance-managed record.
     const calculatorRecord = getCalculatorRecord(date);
     const managedRecord = getManagedRecord(date);
+    const savedRecord = calculatorRecord || managedRecord;
 
     const rateValue =
       calculatorRecord?.hourlyRate ??
       managedRecord?.hourlyRate ??
       lastValue('shiftpay_last_hourly_rate', '');
 
-    const rate = rateValue === '' ? null : Number(rateValue);
+    let rate = rateValue === '' || rateValue === null
+      ? null
+      : Number(rateValue);
 
     const regularValue =
       calculatorRecord?.regularHours ??
@@ -128,7 +138,6 @@
       lastValue('shiftpay_last_regular_hours', '8');
 
     const regularHours = Math.max(0, Number(regularValue) || 8);
-
     const isSunday = new Date(`${date}T12:00:00`).getDay() === 0;
 
     const multiplierValue =
@@ -153,6 +162,34 @@
 
     const normalHours = Math.max(0, hours - overtimeHours);
 
+    // Recover a missing historical hourly rate from the saved pay and hours.
+    if (rate === null || !Number.isFinite(rate) || rate <= 0) {
+      const savedTotal = Number(savedRecord?.total ?? savedRecord?.totalPay);
+      const savedRegular = Math.max(0, Number(savedRecord?.regular ?? normalHours) || 0);
+      const savedOT = Math.max(0, Number(savedRecord?.ot ?? overtimeHours) || 0);
+      const savedMultiplier = Math.max(1, Number(savedRecord?.otMultiplier ?? multiplier) || multiplier);
+      const rateBasis = savedRegular + (savedOT * savedMultiplier);
+
+      if (Number.isFinite(savedTotal) && savedTotal >= 0 && rateBasis > 0) {
+        rate = savedTotal / rateBasis;
+      }
+    }
+
+    if (isOff) {
+      return {
+        hours: 0,
+        overtimeHours: 0,
+        normalHours: 0,
+        rate: Number.isFinite(rate) && rate > 0 ? rate : null,
+        regularPay: 0,
+        overtimePay: 0,
+        totalPay: 0,
+        currency,
+        multiplier,
+        regularHours
+      };
+    }
+
     if (rate === null || !Number.isFinite(rate) || rate <= 0) {
       return {
         hours, overtimeHours, normalHours, rate: null,
@@ -170,17 +207,6 @@
       totalPay: regularPay + overtimePay,
       currency, multiplier, regularHours
     };
-  }
-
-  function saveAttendanceData(date, data) {
-    attendance[date] = {
-      start: data.start,
-      end: data.end,
-      breakMinutes: data.breakMinutes,
-      status: data.status,
-      note: data.note
-    };
-    write(AKEY, attendance);
   }
 
   function syncSalary(date, data) {
