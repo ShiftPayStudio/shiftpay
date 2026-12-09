@@ -1,7 +1,7 @@
 /* ShiftPay Attendance Calendar + shared salary records */
 'use strict';
 (() => {
-  const AKEY='shiftpay_attendance', RKEY='shiftpay_records', GKEY='shiftpay_monthly_goal_v1';
+  const AKEY='shiftpay_attendance', RKEY='shiftpay_records';
   const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
   const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
   const money=n=>'RM'+(Number(n)||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -22,28 +22,7 @@
   function styles(){
     if($('spAttendanceStyle'))return;
     const s=document.createElement('style');s.id='spAttendanceStyle';s.textContent=`
-      #analytics,#historySection{display:none!important}
-      #monthlyCard{margin-top:12px!important;padding:11px 13px!important}
-      #monthlyCard .section-head{margin-bottom:8px!important}
-      #monthlyCard .section-head h2{font-size:13px!important}
-      #monthlyCard .section-head p{font-size:10px!important}
-      #monthlyCard .stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
-      #monthlyCard .result{padding:8px!important}#monthlyCard .result strong{font-size:13px!important;margin-top:4px!important}
-      #monthlyCard .result small{font-size:9px!important}#monthlyCard .actions{margin-top:8px!important}
-      #monthlyCard .actions button{padding:8px 12px!important;font-size:10px!important}
-      .sp-goal{background:linear-gradient(145deg,#102f58,#091a34)!important}
-      .sp-goal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-      .sp-goal-head h2{margin:0 0 5px!important}.sp-goal-head p{color:#9bb1cf;font-size:11px;margin:0}
-      .sp-goal-tag{color:#83d9ff;border:1px solid #28577f;border-radius:20px;padding:6px 9px;font-size:9px;white-space:nowrap}
-      .sp-goal-input{display:flex;align-items:end;gap:8px;margin-top:17px}
-      .sp-goal-input label{display:block;color:#a9bed8;font-size:10px;font-weight:700;margin-bottom:6px}
-      .sp-goal-input input{width:100%;min-width:0;background:#071831;color:white;border:1px solid #345578;border-radius:10px;padding:11px}
-      .sp-goal-input button{white-space:nowrap;padding:11px 14px}
-      .sp-goal-progress{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
-      .sp-goal-progress strong{font-size:23px;color:#65e0b7}.sp-goal-progress span{font-size:12px;color:#9ed6ff;font-weight:800}
-      .sp-goal-track{height:11px;background:#17365b;border-radius:20px;overflow:hidden;margin:10px 0}
-      .sp-goal-track span{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#1688ff,#25d7a0);transition:width .3s}
-      .sp-goal-foot{display:flex;justify-content:space-between;gap:8px;color:#9bb1cf;font-size:10px}
+      #analytics,#historySection,#monthlyCard{display:none!important}
       #spAttendancePanel{grid-column:1/-1}.sp-cal-head{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
       .sp-cal-head b{text-transform:capitalize;font-size:15px}.sp-cal-head button{background:#102746;color:white;border:1px solid #345578;border-radius:9px;padding:5px 17px;font-size:22px}
       .sp-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -70,35 +49,8 @@
       .sp-break-auto{margin-top:7px}.sp-break-help{display:block;color:#9bb1cf;font-size:9px;margin-top:6px}
       @media(max-width:480px){.sp-day{min-height:42px;border-radius:8px}.sp-edit-fields{grid-template-columns:1fr}
       .sp-edit-fields .full,.sp-hours{grid-column:auto}.sp-report-mini{align-items:flex-start}
-      .sp-goal-input{flex-wrap:wrap}.sp-goal-input>div{flex:1 1 100%}.sp-goal-input button{width:100%}}`;
+}`;
     document.head.appendChild(s);
-  }
-
-  function updateGoal(){
-    const month=today().slice(0,7),earned=salaryRecords().filter(r=>String(r.date||'').startsWith(month)).reduce((n,r)=>n+Number(r.total||0),0);
-    let target=0;try{target=Number(localStorage.getItem(GKEY)||0);}catch(_){}
-    const pct=target>0?earned/target*100:0;
-    if($('spGoalAmount')&&document.activeElement!==$('spGoalAmount'))$('spGoalAmount').value=target||'';
-    if($('spGoalEarned'))$('spGoalEarned').textContent=money(earned);
-    if($('spGoalPercent'))$('spGoalPercent').textContent=(target>0?Math.round(pct):0)+'%';
-    if($('spGoalBar'))$('spGoalBar').style.width=Math.min(100,pct)+'%';
-    if($('spGoalTarget'))$('spGoalTarget').textContent='Target: '+money(target);
-  }
-  function saveGoal(){
-    const n=Number($('spGoalAmount')?.value);
-    if(!Number.isFinite(n)||n<=0){alert('Masukkan sasaran bulanan yang sah.');return;}
-    localStorage.setItem(GKEY,String(n));updateGoal();alert('Monthly Goal berjaya disimpan.');
-  }
-  function installGoal(lower){
-    if($('spGoalPanel'))return;
-    const p=document.createElement('article');p.className='panel sp-goal';p.id='spGoalPanel';
-    p.innerHTML=`<div class="sp-goal-head"><div><h2>◎ Monthly Goal</h2><p>Set your monthly income target.</p></div><span class="sp-goal-tag">MONTHLY TARGET</span></div>
-      <div class="sp-goal-input"><div style="flex:1"><label for="spGoalAmount">TARGET INCOME (MYR)</label><input id="spGoalAmount" type="number" min="0" step="0.01" placeholder="Example: 5000"></div><button type="button" class="primary" id="spGoalSave">Save Goal</button></div>
-      <div class="sp-goal-progress"><strong id="spGoalEarned">RM0.00</strong><span id="spGoalPercent">0%</span></div><div class="sp-goal-track"><span id="spGoalBar"></span></div>
-      <div class="sp-goal-foot"><span>Income earned this month</span><b id="spGoalTarget">Target: RM0.00</b></div>`;
-    const recent=lower.querySelector('#dashboardRecent')?.closest('article');
-    if(recent)lower.insertBefore(p,recent);else lower.insertBefore(p,lower.firstChild);
-    $('spGoalSave').onclick=saveGoal;updateGoal();
   }
 
   function autoBreakHours(){
@@ -173,13 +125,13 @@
     const t=calculateTimes(),status=$('spStatus').value,note=$('spNote').value.trim(),start=$('spStart').value,end=$('spEnd').value;
     attendance[selectedDate]={start,end,breakHours:t.breakHours,breakManual,hours:t.hours,ot:t.ot,status,holiday:$('spHoliday').checked,note,updatedAt:new Date().toISOString()};
     if(!saveAttendance())return;syncSalary(selectedDate,t,note,start,end,status);
-    buildCalendar();showCalendar();updateGoal();alert('Rekod kehadiran dan gaji berjaya disimpan.');
+    buildCalendar();showCalendar();alert('Rekod kehadiran dan gaji berjaya disimpan.');
   }
   function clearSelected(){
     if(!confirm('Kosongkan rekod kehadiran untuk tarikh ini?'))return;
     delete attendance[selectedDate];if(!saveAttendance())return;
     const list=salaryRecords(),next=list.filter(r=>!(r.date===selectedDate&&r.attendanceManaged));
-    if(next.length!==list.length)writeRecords(next);buildCalendar();showCalendar();updateGoal();
+    if(next.length!==list.length)writeRecords(next);buildCalendar();showCalendar();
   }
   function monthlyReport(){
     const y=viewDate.getFullYear(),m=viewDate.getMonth(),mk=`${y}-${pad(m+1)}`,days=new Date(y,m+1,0).getDate(),recordsNow=salaryRecords();let rows='';
@@ -198,7 +150,6 @@
     const lower=document.querySelector('.lower[data-page="history"]');if(!lower||$('spAttendancePanel'))return;
     styles();if($('analytics'))$('analytics').style.display='none';if($('historySection'))$('historySection').style.display='none';
     const old=document.querySelector('.lower[data-page="history"] > article:first-child');if(old)old.style.display='none';
-    installGoal(lower);
     const panel=document.createElement('article');panel.className='panel';panel.id='spAttendancePanel';
     panel.innerHTML=`<h2 id="spCalendarPanelTitle">🗓️ Kalendar Kehadiran</h2>
       <div id="spCalendarView"><div id="spCalendar"></div><div class="sp-legend"><span>🟢 Hadir</span><span>🟡 Cuti</span><span>🔴 Tidak hadir</span><span>🔵 Rehat</span><span>🟨 Cuti umum</span></div>
@@ -219,7 +170,7 @@
     $('spSave').onclick=saveSelected;$('spClear').onclick=clearSelected;$('spPDF').onclick=monthlyReport;
     ['spStart','spEnd'].forEach(id=>$(id).addEventListener('input',()=>{if(!breakManual)refreshBreakUI();calculateTimes();}));
     $('spBreak').addEventListener('input',calculateTimes);
-    buildCalendar();showCalendar();updateGoal();
+    buildCalendar();showCalendar();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();
