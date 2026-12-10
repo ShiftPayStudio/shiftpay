@@ -43,8 +43,8 @@ jobs:
       - name: Publish APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.3
-          name: ShiftPay v1.0.3
+          tag_name: v1.0.4
+          name: ShiftPay v1.0.4
           target_commitish: main
           files: android/app/build/outputs/apk/debug/app-debug.apk
           generate_release_notes: true
