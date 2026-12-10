@@ -1,6 +1,6 @@
 /* ShiftPay Professional
    Company Payroll Dashboard
-   Supabase Auth + Stripe Sandbox
+   Supabase Auth + Stripe LIVE
    Navy + Gold Premium Theme
 */
 (() => {
@@ -8,9 +8,11 @@
 
   const SUPABASE_URL = 'https://sfiovkercsdxvbwpnbup.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_GW1XLknDWIiOal2kbSHdbA_QJ8l9sWn';
-  const CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/create-checkout-test`;
-  const MONTHLY_PRICE = 'price_1UjwMCFpTAZkOm896TuFkXgl';
-  const YEARLY_PRICE = 'price_1UjwNEFpTAZkOm89vnSERD8e';
+
+  // STRIPE LIVE CONFIGURATION
+  const CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/create-checkout`;
+  const MONTHLY_PRICE = 'price_1Ujve3CTo0ltpFrSfmaYnKm1';
+  const YEARLY_PRICE = 'price_1Ujve3CTo0ltpFrSNE1DADUf';
 
   const $ = id => document.getElementById(id);
   const db = window.supabase?.createClient
@@ -232,13 +234,11 @@
         display:inline-block; padding:4px 7px; border-radius:20px;
         background:#123b63; color:#9bd2ff; font-size:9px;
       }
-      /* GOLD PREMIUM BADGE */
       #premiumFeatures .sp-head .sp-tag {
         background:linear-gradient(100deg,#ffe58b,#ffbd28) !important;
         color:#342200 !important; border:1px solid #d9a62c;
         font-weight:800;
       }
-      /* GOLD PREMIUM NAVIGATION */
       .nav button[data-tab="premium"],
       .mobile button[data-tab="premium"] { color:#ffd45c !important; }
       .nav button[data-tab="premium"].active,
@@ -302,7 +302,7 @@
       <div style="margin-bottom:10px">
         <b style="font-size:13px">Choose your Premium plan</b>
         <p class="sp-muted">RM20 per month or RM250 per year.</p>
-        <p class="sp-muted">Stripe Sandbox testing. No real payment will be charged.</p>
+        <p class="sp-muted">Secure payment processed by Stripe.</p>
       </div>
       <div class="actions">
         <button class="gold" id="premiumMonthly" type="button">Monthly · RM20</button>
@@ -346,6 +346,7 @@
     employees = emp.data || [];
     departments = dept.data || [];
     payrollRuns = runs.data || [];
+
     try {
       localStorage.setItem('shiftpay_premium_snapshot_v1', JSON.stringify({
         userId: user.id, savedAt: Date.now(), company, employees, departments, payrollRuns
@@ -483,7 +484,7 @@
         ${payrollRuns.length ? payrollRuns.map(r => `<div class="sp-row">
           <span>${safe(r.period_start)} – ${safe(r.period_end)}<br><span class="sp-muted">${money(r.total_net, r.currency)}</span></span>
           <span><span class="sp-tag">${safe(r.status)}</span><br>${button('Open', `open-run:${r.id}`, 'secondary')}</span>
-        </div>`).join('') : '<div class="sp-empty">No payroll periods created.</div>'}
+        </div>`).join('') : '<div class="sp-empty">No payroll runs created.</div>'}
       </div>
       <div class="sp-panel"><h4>Active Employees Available</h4>
         <div class="sp-muted">${active.length} employee(s)</div>
@@ -765,8 +766,6 @@
 
     } catch (error) {
       console.error('Premium status:', error);
-      // Offline fallback: allow a previously verified subscription to view its cached dashboard
-      // for up to 7 days, never beyond the verified subscription expiry.
       try {
         const cached = JSON.parse(localStorage.getItem('shiftpay_premium_entitlement_v1') || 'null');
         const snapshot = JSON.parse(localStorage.getItem('shiftpay_premium_snapshot_v1') || 'null');
@@ -961,6 +960,7 @@
       if (type === 'payroll-item') {
         const employee = employees.find(e => e.id === data.employee_id);
         if (!employee) throw new Error('Please select an employee.');
+        if (!selectedRun) throw new Error('Payroll period is not selected.');
 
         const rate = number(data, 'hourly_rate') || Number(employee.hourly_rate || 0);
         const regularHours = number(data, 'regular_hours');
