@@ -59,14 +59,52 @@
   }
 
   function validPin(pin) {
-    return /^\d{4,12}$/.test(pin);
+    return /^\d{4}$/.test(pin);
+  }
+
+  function requestPin(title, confirmLabel) {
+    return new Promise(resolve => {
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:#000b';
+      overlay.innerHTML = `
+        <form style="width:min(100%,360px);padding:22px;border:1px solid #405b43;border-radius:18px;background:#101b13;color:#effff4;box-shadow:0 20px 60px #0009">
+          <h2 style="font-size:18px;margin:0 0 8px">${title}</h2>
+          <p style="font-size:12px;color:#a9c2aa;margin:0 0 14px">Enter exactly 4 numbers. Your PIN will be hidden while typing.</p>
+          <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="new-password" aria-label="Four digit PIN" placeholder="••••" required style="width:100%;padding:14px;text-align:center;letter-spacing:12px;font-size:22px;border:1px solid #597b48;border-radius:11px;background:#080d0a;color:#fff">
+          <p data-pin-error style="min-height:16px;font-size:11px;color:#ffaaaa;margin:8px 0"></p>
+          <div style="display:flex;gap:9px">
+            <button type="button" data-pin-cancel style="flex:1;padding:12px;border:1px solid #405b43;border-radius:10px;background:#172519;color:#effff4">Cancel</button>
+            <button type="submit" style="flex:1;padding:12px;border:0;border-radius:10px;background:#b7ff78;color:#10200a;font-weight:800">${confirmLabel}</button>
+          </div>
+        </form>`;
+      const form = overlay.querySelector('form');
+      const input = form.querySelector('input');
+      const error = form.querySelector('[data-pin-error]');
+      input.addEventListener('input', () => {
+        input.value = input.value.replace(/[^0-9]/g, '').slice(0, 4);
+        error.textContent = '';
+      });
+      const close = value => { overlay.remove(); resolve(value); };
+      overlay.querySelector('[data-pin-cancel]').addEventListener('click', () => close(null));
+      overlay.addEventListener('click', event => { if (event.target === overlay) close(null); });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (!validPin(input.value)) {
+          error.textContent = 'PIN mesti tepat 4 digit nombor.';
+          input.focus();
+          return;
+        }
+        close(input.value);
+      });
+      document.body.appendChild(overlay);
+      input.focus();
+    });
   }
 
   async function setPin() {
-    const first = window.prompt('Create a 4–12 digit Salary PIN:');
+    const first = await requestPin('Create Salary PIN', 'Continue');
     if (first === null) return;
-    if (!validPin(first)) { alert('PIN must contain 4–12 digits.'); return; }
-    const second = window.prompt('Confirm your new Salary PIN:');
+    const second = await requestPin('Confirm Salary PIN', 'Save PIN');
     if (second === null) return;
     if (first !== second) { alert('PIN confirmation does not match.'); return; }
     const pinHash = await hashPin(first);
@@ -93,7 +131,7 @@
         await saveMeta({ shiftpay_salary_hidden: true });
         return;
       }
-      const pin = window.prompt('Enter your Salary PIN to open salary details:');
+      const pin = await requestPin('Open Salary', 'Unlock Salary');
       if (pin === null) return;
       const stored = String(meta.shiftpay_salary_pin_hash || '').split(':');
       const enteredHash = stored.length === 2 ? await hashPin(pin, stored[0]) : '';
