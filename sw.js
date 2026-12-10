@@ -48,7 +48,21 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const isAllowedCDN = ['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'].includes(url.hostname);
+  if (url.origin !== self.location.origin && !isAllowedCDN) return;
+  if (isAllowedCDN) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(request);
+        if (response.ok || response.type === 'opaque') cache.put(request, response.clone());
+        return response;
+      } catch (_) {
+        return (await cache.match(request)) || Response.error();
+      }
+    })());
+    return;
+  }
   if (isCareerRequest(url)) {
     event.respondWith(fetch(request).catch(() => caches.match('./offline-career.html')));
     return;
