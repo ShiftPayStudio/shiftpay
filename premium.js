@@ -346,6 +346,11 @@
     employees = emp.data || [];
     departments = dept.data || [];
     payrollRuns = runs.data || [];
+    try {
+      localStorage.setItem('shiftpay_premium_snapshot_v1', JSON.stringify({
+        userId: user.id, savedAt: Date.now(), company, employees, departments, payrollRuns
+      }));
+    } catch (_) {}
   }
 
   async function ensureCompany() {
@@ -668,6 +673,18 @@
     window.dispatchEvent(new Event('shiftpay-premium-state'));
   }
 
+  async function getVerifiedSubscriptionExpiry() {
+    if (!db || !user) return 0;
+    const [legacy, stripe] = await Promise.all([
+      db.from('subscriptions').select('status,expires_at').eq('user_id', user.id).maybeSingle(),
+      db.from('stripe_subscriptions').select('status,current_period_end').eq('user_id', user.id).order('current_period_end',{ascending:false}).limit(10)
+    ]);
+    const expiries = [];
+    if (!legacy.error && legacy.data?.status === 'active' && legacy.data.expires_at) expiries.push(new Date(legacy.data.expires_at).getTime());
+    if (!stripe.error && Array.isArray(stripe.data)) stripe.data.filter(x=>['active','trialing'].includes(x.status)&&x.current_period_end).forEach(x=>expiries.push(new Date(x.current_period_end).getTime()));
+    return expiries.filter(Number.isFinite).reduce((a,b)=>Math.max(a,b),0);
+  }
+
   async function refreshStatus() {
     if (!db || checking) return;
     checking = true;
@@ -713,8 +730,14 @@
       }
 
       if (premium) {
-        try { await loadData(); }
-        catch (error) { fail(error); }
+        try {
+          await loadData();
+          const validUntil = Math.min(Date.now() + 7 * 24 * 60 * 60 * 1000,
+            (await getVerifiedSubscriptionExpiry()) || Date.now() + 7 * 24 * 60 * 60 * 1000);
+          localStorage.setItem('shiftpay_premium_entitlement_v1', JSON.stringify({
+            userId: user.id, verifiedAt: Date.now(), verifiedUntil: validUntil
+          }));
+        } catch (error) { fail(error); }
       } else {
         company = null;
         employees = [];
@@ -728,7 +751,28 @@
 
     } catch (error) {
       console.error('Premium status:', error);
-      if (el('premiumStatus')) el('premiumStatus').textContent = 'Unable to check Premium status. Please refresh.';
+      // Offline fallback: allow a previously verified subscription to view its cached dashboard
+      // for up to 7 days, never beyond the verified subscription expiry.
+      try {
+        const cached = JSON.parse(localStorage.getItem('shiftpay_premium_entitlement_v1') || 'null');
+        const snapshot = JSON.parse(localStorage.getItem('shiftpay_premium_snapshot_v1') || 'null');
+        const valid = cached && snapshot && user && cached.userId === user.id &&
+          snapshot.userId === user.id && cached.verifiedUntil > Date.now() &&
+          Date.now() - cached.verifiedAt <= 7 * 24 * 60 * 60 * 1000;
+        if (valid) {
+          premium = true;
+          company = snapshot.company || null;
+          employees = Array.isArray(snapshot.employees) ? snapshot.employees : [];
+          departments = Array.isArray(snapshot.departments) ? snapshot.departments : [];
+          payrollRuns = Array.isArray(snapshot.payrollRuns) ? snapshot.payrollRuns : [];
+          if (el('premiumStatus')) el('premiumStatus').textContent = 'Premium active · Offline cached view (read-only). Reconnect to sync changes.';
+          showState();
+          updateCalculator();
+          renderDashboard();
+          return;
+        }
+      } catch (_) {}
+      if (el('premiumStatus')) el('premiumStatus').textContent = 'Premium verification needs internet. Reconnect to verify your subscription.';
     } finally {
       checking = false;
     }
