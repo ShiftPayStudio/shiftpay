@@ -334,5 +334,21 @@ window.addEventListener('message',event=>{if(event.origin!==location.origin)retu
 // Visual privacy toggle only; it does not secure data stored in the browser.
 ;
 
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
+if('serviceWorker' in navigator){
+  const hadController=!!navigator.serviceWorker.controller;
+  let refreshed=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(hadController&&!refreshed){refreshed=true;window.location.reload();}
+  });
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+      .then(reg=>reg.update())
+      .catch(()=>{});
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible'&&navigator.serviceWorker.controller){
+      navigator.serviceWorker.getRegistration().then(reg=>reg&&reg.update()).catch(()=>{});
+    }
+  });
+}
 </script><script src="./offline-status.js" defer></script></body></html>
