@@ -334,4 +334,4 @@ window.addEventListener('message',event=>{if(event.origin!==location.origin)retu
 ;
 
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
-</script></body></html>
+</script><script src="./offline-status.js" defer></script></body></html>
