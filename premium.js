@@ -648,6 +648,16 @@
     container.querySelectorAll('[data-action]').forEach(b => {
       b.addEventListener('click', () => handleAction(b.dataset.action));
     });
+    if (!navigator.onLine) {
+      const notice = document.createElement('p');
+      notice.className = 'sp-muted';
+      notice.textContent = 'Offline cached view · Premium data is read-only until internet returns.';
+      container.querySelector('.sp-content')?.prepend(notice);
+      container.querySelectorAll('.sp-content form, .sp-content [data-action]').forEach(control => {
+        control.disabled = true;
+        control.setAttribute('aria-disabled', 'true');
+      });
+    }
   }
 
   function showState() {
@@ -732,11 +742,15 @@
       if (premium) {
         try {
           await loadData();
-          const validUntil = Math.min(Date.now() + 7 * 24 * 60 * 60 * 1000,
-            (await getVerifiedSubscriptionExpiry()) || Date.now() + 7 * 24 * 60 * 60 * 1000);
-          localStorage.setItem('shiftpay_premium_entitlement_v1', JSON.stringify({
-            userId: user.id, verifiedAt: Date.now(), verifiedUntil: validUntil
-          }));
+          const subscriptionExpiry = await getVerifiedSubscriptionExpiry();
+          if (subscriptionExpiry > Date.now()) {
+            const validUntil = Math.min(Date.now() + 7 * 24 * 60 * 60 * 1000, subscriptionExpiry);
+            localStorage.setItem('shiftpay_premium_entitlement_v1', JSON.stringify({
+              userId: user.id, verifiedAt: Date.now(), verifiedUntil: validUntil
+            }));
+          } else {
+            localStorage.removeItem('shiftpay_premium_entitlement_v1');
+          }
         } catch (error) { fail(error); }
       } else {
         company = null;
