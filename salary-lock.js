@@ -43,11 +43,19 @@
     applyState();
   }
 
-  async function hashPin(pin) {
+  async function hashPin(pin, saltHex) {
     if (!window.crypto?.subtle) throw new Error('Secure PIN storage is not available in this browser.');
-    const bytes = new TextEncoder().encode(pin);
-    const digest = await crypto.subtle.digest('SHA-256', bytes);
-    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    const salt = saltHex
+      ? new Uint8Array(saltHex.match(/.{2}/g).map(part => parseInt(part, 16)))
+      : crypto.getRandomValues(new Uint8Array(16));
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' },
+      material,
+      256
+    );
+    const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+    return saltHex ? hex(bits) : hex(salt) + ':' + hex(bits);
   }
 
   function validPin(pin) {
@@ -87,8 +95,9 @@
       }
       const pin = window.prompt('Enter your Salary PIN to open salary details:');
       if (pin === null) return;
-      const enteredHash = await hashPin(pin);
-      if (enteredHash !== meta.shiftpay_salary_pin_hash) {
+      const stored = String(meta.shiftpay_salary_pin_hash || '').split(':');
+      const enteredHash = stored.length === 2 ? await hashPin(pin, stored[0]) : '';
+      if (enteredHash !== stored[1]) {
         alert('Incorrect PIN. Salary remains hidden.');
         return;
       }
