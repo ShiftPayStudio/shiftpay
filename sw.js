@@ -6,6 +6,7 @@ const CORE = [
   './index.html',
   './tools.html',
   './offline-career.html',
+  './offline-status.js',
   './about.html',
   './privacy-policy.html',
   './terms.html',
