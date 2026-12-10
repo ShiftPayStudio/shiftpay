@@ -1,6 +1,6 @@
 /* ShiftPay Offline-First service worker */
 'use strict';
-const CACHE = 'shiftpay-offline-v24';
+const CACHE = 'shiftpay-offline-v25';
 const CORE = [
   './',
   './index.html',
@@ -85,18 +85,17 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
+  // Network-first: online users receive the newest app files; cache is the offline fallback.
   event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) return cached;
     try {
-      const response = await fetch(request);
+      const response = await fetch(request, { cache: 'no-cache' });
       if (response.ok && response.type === 'basic') {
         const cache = await caches.open(CACHE);
-        cache.put(request, response.clone());
+        await cache.put(request, response.clone());
       }
       return response;
     } catch (_) {
-      return Response.error();
+      return (await caches.match(request)) || Response.error();
     }
   })());
 });
