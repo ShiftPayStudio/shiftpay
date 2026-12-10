@@ -1,0 +1,153 @@
+/* ShiftPay per-account salary privacy lock.
+   This is a screen-privacy feature, not encryption or server-side access control. */
+(() => {
+  'use strict';
+  const SUPABASE_URL = 'https://sfiovkercsdxvbwpnbup.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_GW1XLknDWIiOal2kbSHdbA_QJ8l9sWn';
+  const db = window.supabase?.createClient
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
+  const $ = id => document.getElementById(id);
+  let user = null;
+  let busy = false;
+
+  function applyState() {
+    const meta = user?.user_metadata || {};
+    const locked = Boolean(meta.shiftpay_salary_pin_hash) && meta.shiftpay_salary_hidden !== false;
+    document.body.classList.toggle('sp-salary-locked', locked);
+    const button = $('salaryPrivacyToggle');
+    if (button) {
+      button.textContent = !meta.shiftpay_salary_pin_hash
+        ? '🔐 Set Salary PIN'
+        : locked ? '🔓 Open Salary' : '🔒 Hide Salary';
+      button.setAttribute('aria-label', button.textContent);
+    }
+    const note = $('salaryPrivacyNote');
+    if (note) note.textContent = locked
+      ? 'Salary details are hidden. Other ShiftPay sections remain available.'
+      : 'Salary details are visible on this device.';
+  }
+
+  async function refreshUser() {
+    if (!db) return;
+    const { data, error } = await db.auth.getUser();
+    if (error) throw error;
+    user = data.user || null;
+    applyState();
+  }
+
+  async function saveMeta(values) {
+    const { data, error } = await db.auth.updateUser({ data: values });
+    if (error) throw error;
+    user = data.user;
+    applyState();
+  }
+
+  async function hashPin(pin) {
+    if (!window.crypto?.subtle) throw new Error('Secure PIN storage is not available in this browser.');
+    const bytes = new TextEncoder().encode(pin);
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function validPin(pin) {
+    return /^\d{4,12}$/.test(pin);
+  }
+
+  async function setPin() {
+    const first = window.prompt('Create a 4–12 digit Salary PIN:');
+    if (first === null) return;
+    if (!validPin(first)) { alert('PIN must contain 4–12 digits.'); return; }
+    const second = window.prompt('Confirm your new Salary PIN:');
+    if (second === null) return;
+    if (first !== second) { alert('PIN confirmation does not match.'); return; }
+    const pinHash = await hashPin(first);
+    await saveMeta({ shiftpay_salary_pin_hash: pinHash, shiftpay_salary_hidden: true });
+    alert('Salary PIN saved. Salary is now hidden. Use Open Salary to unlock it.');
+  }
+
+  async function toggleSalary() {
+    if (busy) return;
+    if (!db) { alert('Account service is unavailable. Please refresh and try again.'); return; }
+    busy = true;
+    const button = $('salaryPrivacyToggle');
+    if (button) button.disabled = true;
+    try {
+      await refreshUser();
+      if (!user) throw new Error('Please log in to your ShiftPay account.');
+      const meta = user.user_metadata || {};
+      if (!meta.shiftpay_salary_pin_hash) {
+        await setPin();
+        return;
+      }
+      const locked = meta.shiftpay_salary_hidden !== false;
+      if (!locked) {
+        await saveMeta({ shiftpay_salary_hidden: true });
+        return;
+      }
+      const pin = window.prompt('Enter your Salary PIN to open salary details:');
+      if (pin === null) return;
+      const enteredHash = await hashPin(pin);
+      if (enteredHash !== meta.shiftpay_salary_pin_hash) {
+        alert('Incorrect PIN. Salary remains hidden.');
+        return;
+      }
+      await saveMeta({ shiftpay_salary_hidden: false });
+    } catch (error) {
+      alert(error?.message || 'Could not update Salary privacy settings.');
+    } finally {
+      busy = false;
+      if (button) button.disabled = false;
+      applyState();
+    }
+  }
+
+  function addControls() {
+    const header = document.querySelector('.top > div:last-child');
+    if (!header || $('salaryPrivacyToggle')) return;
+    const button = document.createElement('button');
+    button.id = 'salaryPrivacyToggle';
+    button.type = 'button';
+    button.className = 'eye-toggle';
+    button.addEventListener('click', toggleSalary);
+    header.insertBefore(button, header.firstChild);
+
+    const note = document.createElement('p');
+    note.id = 'salaryPrivacyNote';
+    note.style.cssText = 'font-size:10px;color:var(--muted);margin:8px 0 0;text-align:right';
+    const top = document.querySelector('.top');
+    if (top) top.insertAdjacentElement('afterend', note);
+
+    const style = document.createElement('style');
+    style.textContent = `
+      #salaryPrivacyToggle{white-space:nowrap}
+      body.sp-salary-locked [data-financial],
+      body.sp-salary-locked #hourlyRate,
+      body.sp-salary-locked #historyBody tr>*:nth-child(4),
+      body.sp-salary-locked #historySection thead th:nth-child(4),
+      body.sp-salary-locked #monthlyCard #monthPay{display:none!important}
+      body.sp-salary-locked #hourlyRate{display:none!important}
+      body.sp-salary-locked #hourlyRate{visibility:hidden!important}
+      body.sp-salary-locked .field:has(#hourlyRate){display:none!important}
+      @media(max-width:600px){#salaryPrivacyToggle{font-size:10px;padding:8px 9px}.top{align-items:flex-start}.top>div:last-child{flex-wrap:wrap;justify-content:flex-end}}
+    `;
+    document.head.appendChild(style);
+  }
+
+  async function init() {
+    addControls();
+    if (!db) return;
+    try { await refreshUser(); } catch (_) {}
+    db.auth.onAuthStateChange((_event, session) => {
+      user = session?.user || null;
+      applyState();
+    });
+    applyState();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})();
