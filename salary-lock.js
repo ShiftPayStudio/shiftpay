@@ -65,39 +65,48 @@
   function requestPin(title, confirmLabel) {
     return new Promise(resolve => {
       const overlay = document.createElement('div');
-      overlay.style.cssText = 'position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:#000b';
+      overlay.className = 'sp-pin-overlay';
       overlay.innerHTML = `
-        <form style="width:min(100%,360px);padding:22px;border:1px solid #405b43;border-radius:18px;background:#101b13;color:#effff4;box-shadow:0 20px 60px #0009">
-          <h2 style="font-size:18px;margin:0 0 8px">${title}</h2>
-          <p style="font-size:12px;color:#a9c2aa;margin:0 0 14px">Enter exactly 4 numbers. Your PIN will be hidden while typing.</p>
-          <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="new-password" aria-label="Four digit PIN" placeholder="••••" required style="width:100%;padding:14px;text-align:center;letter-spacing:12px;font-size:22px;border:1px solid #597b48;border-radius:11px;background:#080d0a;color:#fff">
-          <p data-pin-error style="min-height:16px;font-size:11px;color:#ffaaaa;margin:8px 0"></p>
-          <div style="display:flex;gap:9px">
-            <button type="button" data-pin-cancel style="flex:1;padding:12px;border:1px solid #405b43;border-radius:10px;background:#172519;color:#effff4">Cancel</button>
-            <button type="submit" style="flex:1;padding:12px;border:0;border-radius:10px;background:#b7ff78;color:#10200a;font-weight:800">${confirmLabel}</button>
-          </div>
-        </form>`;
+        <section class="sp-pin-card" role="dialog" aria-modal="true" aria-labelledby="spPinTitle">
+          <button class="sp-pin-close" type="button" aria-label="Close">×</button>
+          <div class="sp-pin-brand"><span class="sp-pin-brand-mark">S</span><span>SHIFTPAY</span></div>
+          <div class="sp-pin-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path><path d="M12 14.5v2.5"></path></svg></div>
+          <p class="sp-pin-eyebrow">PRIVATE FINANCIAL SPACE</p>
+          <h2 id="spPinTitle">${title}</h2>
+          <p class="sp-pin-copy">Enter your 4-digit PIN to view your salary details. Your PIN stays hidden.</p>
+          <form>
+            <label class="sp-pin-label" for="spPinInput">4-DIGIT SECURITY PIN</label>
+            <input id="spPinInput" class="sp-pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" aria-label="Four digit PIN" placeholder="••••" required>
+            <p class="sp-pin-error" data-pin-error aria-live="polite"></p>
+            <button class="sp-pin-submit" type="submit">${confirmLabel}<span aria-hidden="true">→</span></button>
+            <button class="sp-pin-cancel" type="button">Cancel</button>
+          </form>
+          <p class="sp-pin-foot"><span>▣</span> Your salary information is private</p>
+        </section>`;
       const form = overlay.querySelector('form');
-      const input = form.querySelector('input');
-      const error = form.querySelector('[data-pin-error]');
+      const input = overlay.querySelector('#spPinInput');
+      const error = overlay.querySelector('[data-pin-error]');
+      const close = value => { overlay.remove(); resolve(value); };
       input.addEventListener('input', () => {
         input.value = input.value.replace(/[^0-9]/g, '').slice(0, 4);
         error.textContent = '';
+        input.classList.remove('is-invalid');
       });
-      const close = value => { overlay.remove(); resolve(value); };
-      overlay.querySelector('[data-pin-cancel]').addEventListener('click', () => close(null));
+      overlay.querySelector('.sp-pin-close').addEventListener('click', () => close(null));
+      overlay.querySelector('.sp-pin-cancel').addEventListener('click', () => close(null));
       overlay.addEventListener('click', event => { if (event.target === overlay) close(null); });
       form.addEventListener('submit', event => {
         event.preventDefault();
         if (!validPin(input.value)) {
-          error.textContent = 'PIN mesti tepat 4 digit nombor.';
+          error.textContent = 'Please enter exactly 4 numbers.';
+          input.classList.add('is-invalid');
           input.focus();
           return;
         }
         close(input.value);
       });
       document.body.appendChild(overlay);
-      input.focus();
+      requestAnimationFrame(() => input.focus());
     });
   }
 
@@ -168,6 +177,28 @@
     const style = document.createElement('style');
     style.textContent = `
       #salaryPrivacyToggle{white-space:nowrap}
+      .sp-pin-overlay{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:rgba(4,12,25,.82);backdrop-filter:blur(9px);animation:spPinFade .18s ease-out}
+      .sp-pin-card{position:relative;width:min(100%,390px);padding:26px 24px 20px;border:1px solid rgba(101,230,209,.24);border-radius:25px;background:linear-gradient(155deg,#172b43 0%,#0c192b 72%);color:#f4fbff;box-shadow:0 28px 90px rgba(0,0,0,.55);text-align:center;animation:spPinRise .22s ease-out}
+      .sp-pin-close{position:absolute;right:16px;top:14px;width:34px;height:34px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:rgba(255,255,255,.06);color:#c9d8e6;font-size:22px;line-height:1;cursor:pointer}
+      .sp-pin-brand{display:flex;align-items:center;justify-content:center;gap:9px;color:#b7c9d8;font-size:10px;font-weight:800;letter-spacing:2.5px}
+      .sp-pin-brand-mark{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#65e6d1;color:#10253a;font-size:15px;font-weight:900;letter-spacing:0}
+      .sp-pin-lock{display:grid;place-items:center;width:66px;height:66px;margin:22px auto 14px;border:1px solid rgba(101,230,209,.28);border-radius:22px;background:rgba(101,230,209,.09);box-shadow:0 0 32px rgba(101,230,209,.08)}
+      .sp-pin-lock svg{width:31px;height:31px;fill:none;stroke:#65e6d1;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+      .sp-pin-eyebrow{margin:0 0 7px;color:#65e6d1;font-size:9px;font-weight:800;letter-spacing:2px}
+      .sp-pin-card h2{margin:0;color:#fff;font-size:23px;font-weight:800;letter-spacing:-.5px}
+      .sp-pin-copy{max-width:285px;margin:9px auto 22px;color:#a9bbcc;font-size:12px;line-height:1.6}
+      .sp-pin-label{display:block;margin-bottom:9px;color:#91a8bc;font-size:9px;font-weight:800;letter-spacing:1.6px}
+      .sp-pin-input{display:block;width:100%;box-sizing:border-box;padding:15px 12px;border:1px solid rgba(101,230,209,.34);border-radius:14px;outline:none;background:#081526;color:#fff;text-align:center;font-size:25px;font-weight:800;letter-spacing:14px;text-indent:14px;box-shadow:inset 0 1px 8px rgba(0,0,0,.24);transition:border-color .18s,box-shadow .18s}
+      .sp-pin-input:focus{border-color:#65e6d1;box-shadow:0 0 0 3px rgba(101,230,209,.12)}
+      .sp-pin-input.is-invalid{border-color:#ff8585}
+      .sp-pin-error{min-height:16px;margin:7px 0 8px;color:#ff9a9a;font-size:11px}
+      .sp-pin-submit{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(100deg,#65e6d1,#8af0d8);color:#092239;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(101,230,209,.16)}
+      .sp-pin-submit span{font-size:18px;line-height:12px}
+      .sp-pin-cancel{width:100%;margin-top:9px;padding:10px;border:0;background:transparent;color:#9fb1c2;font-size:12px;font-weight:700;cursor:pointer}
+      .sp-pin-foot{display:flex;align-items:center;justify-content:center;gap:7px;margin:13px 0 0;color:#71889e;font-size:10px}
+      .sp-pin-foot span{color:#65e6d1}
+      @keyframes spPinFade{from{opacity:0}to{opacity:1}}
+      @keyframes spPinRise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
       body.sp-salary-locked [data-financial],
       body.sp-salary-locked #hourlyRate,
       body.sp-salary-locked #historyBody tr>*:nth-child(4),
@@ -176,7 +207,8 @@
       body.sp-salary-locked #hourlyRate{display:none!important}
       body.sp-salary-locked #hourlyRate{visibility:hidden!important}
       body.sp-salary-locked .field:has(#hourlyRate){display:none!important}
-      @media(max-width:600px){#salaryPrivacyToggle{font-size:10px;padding:8px 9px}.top{align-items:flex-start}.top>div:last-child{flex-wrap:wrap;justify-content:flex-end}}
+      @media(max-width:600px){#salaryPrivacyToggle{font-size:10px;padding:8px 9px}.top{align-items:flex-start}.top>div:last-child{flex-wrap:wrap;justify-content:flex-end}.sp-pin-card{padding:24px 20px 18px;border-radius:22px}.sp-pin-lock{margin-top:18px}}
+      @media(prefers-reduced-motion:reduce){.sp-pin-overlay,.sp-pin-card{animation:none}}
     `;
     document.head.appendChild(style);
   }
