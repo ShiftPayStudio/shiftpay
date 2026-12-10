@@ -84,12 +84,12 @@
       .trim()
       .toLowerCase()
       .replace(/[_-]+/g, ' ')
-      .replace(/\\s+/g, ' ');
+      .replace(/\s+/g, ' ');
 
     return [
       'off', 'day off', 'off day',
       'leave', 'cuti', 'mc', 'medical leave', 'rest', 'rest day',
-      'hari rehat', 'absent', 'tidak hadir'
+      'hari rehat', 'absent', 'tidak hadir', 'holiday', 'public holiday', 'cuti umum'
     ].includes(value);
   }
 
@@ -209,6 +209,11 @@
     };
   }
 
+  function saveAttendanceData(date, data) {
+    attendance[date] = { start:data.start || '08:00', end:data.end || '17:00', breakMinutes:Math.max(0,Number(data.breakMinutes)||0), status:data.status || 'Work', note:String(data.note||'').trim(), updatedAt:new Date().toISOString() };
+    write(AKEY, attendance);
+  }
+
   function syncSalary(date, data) {
     const result = calculateDay(date, data);
     const index = records.findIndex(r =>
@@ -234,6 +239,7 @@
       breakMinutes: data.breakMinutes,
       breakHours: data.breakMinutes / 60,
       note: data.note || '',
+      status: data.status || 'Work',
       attendanceManaged: true,
       savedAt: new Date().toISOString()
     };
@@ -289,9 +295,7 @@
 
       if (date === selectedDate) el.classList.add('selected');
       if (date === today()) el.classList.add('today');
-      const dayRecords = records.filter(r => r && r.date === date && r.status);
-      const dayRecord = dayRecords[dayRecords.length - 1];
-      const dayType = (dayRecord && dayRecord.status) || '';
+      const dayType = String(item?.status || '').trim();
       if (dayType === 'Work') el.classList.add('status-work');
       if (dayType === 'Leave' || dayType === 'Cuti') el.classList.add('status-leave');
       if (dayType === 'MC') el.classList.add('status-mc');
@@ -300,7 +304,9 @@
 
       el.addEventListener('click', () => {
         selectedDate = date;
+        editingDate = date;
         renderCalendar();
+        loadEditor(date);
       });
 
       grid.appendChild(el);
@@ -376,6 +382,7 @@
 
     renderCalendar();
     updatePreview();
+    renderTimesheet();
 
     alert('Attendance saved successfully.');
   }
@@ -521,7 +528,7 @@
   }
 
   function downloadTimesheet() {
-    const month = monthKey(today());
+    const month = $('spTimesheetMonth')?.value || monthKey(today());
 
     const dates = Object.keys(attendance)
       .filter(date => monthKey(date) === month)
@@ -647,6 +654,8 @@
         #spAttendancePanel .sp-day.status-leave:after{background:#69aaff}
         #spAttendancePanel .sp-day.status-mc:after{background:#ff7777}
         #spAttendancePanel .sp-day.blank{visibility:hidden}
+        #spAttendancePanel .sp-muted{font-size:12px;opacity:.72;margin:0 0 12px}
+        #spAttendancePanel textarea{font:inherit}
         #spAttendancePanel .sp-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11px;opacity:.85}
         #spAttendancePanel .sp-legend span{display:inline-flex;align-items:center;gap:6px}
         #spAttendancePanel .sp-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -671,9 +680,27 @@
           <button class="sp-btn alt" id="spNextMonth">Next ›</button>
         </div>
         <div class="sp-calendar" id="spCalendarGrid"></div>
-        <div class="sp-legend"><span><i class="work"></i>Hari kerja</span><span><i class="leave"></i>Cuti</span><span><i class="mc"></i>MC</span></div>
+        <div class="sp-legend"><span><i class="work"></i>Work</span><span><i class="leave"></i>Leave</span><span><i class="mc"></i>MC</span></div>
       </div>
-
+      <section class="sp-card" id="spAttendanceEditor">
+        <h2>Daily Attendance</h2><p id="spSelectedDate" class="sp-muted"></p>
+        <div class="sp-grid">
+          <div><label for="spStart">Clock In</label><input id="spStart" type="time" value="08:00"></div>
+          <div><label for="spEnd">Clock Out</label><input id="spEnd" type="time" value="17:00"></div>
+          <div><label for="spBreak">Unpaid Break (hours)</label><input id="spBreak" type="number" min="0" max="24" step="0.25" value="1"></div>
+          <div><label for="spStatus">Attendance Status</label><select id="spStatus"><option value="Work">Present / Work</option><option value="Leave">Annual Leave</option><option value="MC">Medical Leave (MC)</option><option value="Off">Rest Day</option><option value="Holiday">Public Holiday</option><option value="Absent">Absent</option></select></div>
+          <div style="grid-column:1/-1"><label for="spNote">Note</label><textarea id="spNote" rows="2" maxlength="500" placeholder="Optional note for this day" style="width:100%;box-sizing:border-box;background:var(--input,#0b1722);color:inherit;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:9px;padding:10px"></textarea></div>
+        </div>
+        <div class="sp-stats" style="margin-top:14px"><div class="sp-stat"><small>Paid Hours</small><strong id="spPaidHours">0.00 h</strong></div><div class="sp-stat"><small>OT Hours</small><strong id="spOTHours">0.00 h</strong></div><div class="sp-stat"><small>Estimated Pay</small><strong id="spDailyPay">—</strong></div></div>
+        <div class="sp-actions"><button class="sp-btn" id="spSaveAttendance" type="button">Save Attendance</button><button class="sp-btn alt" id="spClearAttendance" type="button">Delete Day Record</button></div>
+      </section>
+      <section class="sp-card">
+        <div class="sp-actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Monthly Timesheet</h2><input id="spTimesheetMonth" type="month" style="max-width:170px"></div>
+        <div class="sp-stats" style="margin:14px 0"><div class="sp-stat"><small>Days Present</small><strong id="spTotalDays">0</strong></div><div class="sp-stat"><small>Total Hours</small><strong id="spTotalHours">0.00 h</strong></div><div class="sp-stat"><small>OT Hours</small><strong id="spTotalOT">0.00 h</strong></div></div>
+        <div id="spMonthSalary" class="sp-salary-line"></div>
+        <div class="sp-table-wrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Status</th><th>In</th><th>Out</th><th>Paid h</th><th>OT h</th><th>Rate</th><th>Regular Pay</th><th>OT Pay</th><th>Total</th><th>Note</th><th>Action</th></tr></thead><tbody id="spTimesheetBody"></tbody></table></div>
+        <div class="sp-actions"><button class="sp-btn alt" id="spDownloadTimesheet" type="button">Export Monthly CSV</button></div>
+      </section>
     `;
 
     host.prepend(panel);
@@ -690,7 +717,19 @@
       renderCalendar();
     });
 
+    $('spSaveAttendance').addEventListener('click', saveEditor);
+    $('spClearAttendance').addEventListener('click', clearEditor);
+    $('spDownloadTimesheet').addEventListener('click', downloadTimesheet);
+    $('spTimesheetMonth').value = monthKey(today());
+    $('spTimesheetMonth').addEventListener('change', renderTimesheet);
+    ['spStart','spEnd','spBreak','spStatus','spNote'].forEach(id => {
+      $(id).addEventListener('input', updatePreview);
+      $(id).addEventListener('change', updatePreview);
+    });
+
     renderCalendar();
+    loadEditor(selectedDate);
+    renderTimesheet();
     removeRecentRecords();
     const recentObserver = new MutationObserver(removeRecentRecords);
     recentObserver.observe(document.body, { childList: true, subtree: true });
