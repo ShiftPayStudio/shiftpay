@@ -137,11 +137,11 @@ try{
 
   // Reload after saving to verify the record survives a real page refresh.
   await home.reload({waitUntil:'domcontentloaded'});
-  await home.waitForTimeout(1200);
+  await home.waitForFunction(()=>typeof window.shiftPayShowPage==='function',{timeout:15000});
   await home.evaluate(()=>{
     document.body.classList.add('sp-authenticated');
     document.querySelector('.sp-welcome')?.remove();
-    window.shiftPayShowPage?.('history');
+    window.shiftPayShowPage('history');
   });
   await home.waitForSelector('#export',{state:'visible'});
   const reloadedRecords=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_records')||'[]'));
