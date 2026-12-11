@@ -88,6 +88,17 @@ jobs:
         with:
           version: latest
 
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check payment Edge Functions
+        run: |
+          deno check --no-lock supabase/functions/create-payment/index.ts
+          deno check --no-lock supabase/functions/toyyibpay-callback/index.ts
+          deno check --no-lock supabase/functions/stripe-webhook/index.ts
+
       - name: Apply database migrations
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_database }}
         shell: bash
