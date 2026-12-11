@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T14:14:40.378009+00:00",
+  "updated_at": "2026-12-11T14:15:45.000426+00:00",
   "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
   "jobs": [
     {
@@ -18,8 +18,8 @@
       "description": "Handle daily office administration, filing, correspondence, reports, meetings, office supplies and staff attendance support.",
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
       "source": "Hiredly",
-      "created_at": null,
-      "last_verified_at": "2026-12-11T14:14:40.378009Z",
+      "created_at": "2026-12-03T00:00:00Z",
+      "last_verified_at": "2026-12-11T14:15:45.000426Z",
       "status": "active"
     },
     {
@@ -38,8 +38,8 @@
       "description": "Manage project documents, drawings, correspondence, revision records, document submissions and project reporting.",
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-document-controller-1",
       "source": "Hiredly",
-      "created_at": null,
-      "last_verified_at": "2026-12-11T14:14:40.378009Z",
+      "created_at": "2026-12-03T00:00:00Z",
+      "last_verified_at": "2026-12-11T14:15:45.000426Z",
       "status": "active"
     },
     {
@@ -58,8 +58,8 @@
       "description": "Provide site technical support, read construction drawings, inspect work progress, assist quality control and prepare site records.",
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-technician",
       "source": "Hiredly",
-      "created_at": null,
-      "last_verified_at": "2026-12-11T14:14:40.378009Z",
+      "created_at": "2026-12-03T00:00:00Z",
+      "last_verified_at": "2026-12-11T14:15:45.000426Z",
       "status": "active"
     },
     {
@@ -78,8 +78,8 @@
       "description": "Conduct site safety inspections, risk assessments, toolbox briefings, incident investigations and DOSH compliance monitoring.",
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-safety-and-health-officer-sho",
       "source": "Hiredly",
-      "created_at": null,
-      "last_verified_at": "2026-12-11T14:14:40.378009Z",
+      "created_at": "2026-12-03T00:00:00Z",
+      "last_verified_at": "2026-12-11T14:15:45.000426Z",
       "status": "active"
     },
     {
