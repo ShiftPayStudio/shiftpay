@@ -1,0 +1,53 @@
+name: ShiftPay pre-launch QA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.html"
+      - "*.js"
+      - "external_jobs.json"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "scripts/**"
+      - ".github/workflows/prelaunch-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: Static integrity checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/prelaunch-check.mjs
+
+  browser:
+    name: Mobile layout and download tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Start local site
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 >/tmp/shiftpay-http.log 2>&1 &
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/shiftpay-http.log
+          exit 1
+      - run: node scripts/prelaunch-browser.mjs
