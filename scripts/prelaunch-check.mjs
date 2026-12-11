@@ -65,7 +65,7 @@ if (feed) {
 }
 
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
-if (!/id="downloadApk"[^>]*disabled/.test(index)) errors.push('APK button must remain disabled until a signed APK is published.');
+if (!/id="downloadApk"[^>]*href="https:\/\/github\.com\/ShiftPayStudio\/shiftpay\/releases\/download\/v1\.0\.8\/app-debug\.apk"/.test(index)) errors.push('APK download must point to the current published release.');
 if (!index.includes('shiftpay-jobs-resize')) errors.push('Main page is missing Career Hub iframe resize handling.');
 const jobs=fs.readFileSync(path.join(root,'jobs.html'),'utf8');
 if (!jobs.includes('shiftpay-jobs-resize')) errors.push('Career Hub is missing dynamic iframe resize notification.');
@@ -89,4 +89,4 @@ if (errors.length) {
 console.log('PRE-LAUNCH STATIC CHECK PASSED');
 console.log('HTML pages: '+htmlFiles.length+' · JS syntax: passed · duplicate IDs: none');
 console.log('Career Hub feed: 4 Malaysia + 1 overseas · salary and source links: present');
-console.log('APK: safely disabled until signed release · responsive iframe handlers: present');
+console.log('APK: current published release linked · responsive iframe handlers: present');
