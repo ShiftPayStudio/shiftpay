@@ -25,27 +25,27 @@ MAX_PAGES = 5
 # The updater rechecks the public detail page before publishing each one.
 MALAYSIA_SEEDS = [
     {
-        "id": "hiredly-office-admin-cce-20261211",
-        "title": "Office Administrator/Administrative Assistant",
-        "company_name": "china construction engineering (s.e.a) malaysia sdn bhd",
-        "country": "Malaysia", "city": "Terbrau, Johor",
-        "category": "Administration & Office Support", "job_type": "Full-Time",
-        "workplace": "On-site", "currency": "MYR", "salary_min": 3000,
-        "salary_max": 4000, "salary_period": "monthly",
-        "description": "Handle daily office administration, filing, correspondence, reports, meetings, office supplies and staff attendance support.",
-        "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
+        "id": "hiredly-senior-finance-yifu-20261211",
+        "title": "Senior Finance Executive (Mandarin Speaker)",
+        "company_name": "YIFU CATERING MANAGEMENT SDN. BHD.",
+        "country": "Malaysia", "city": "Kuala Lumpur",
+        "category": "Accounting & Finance", "job_type": "Full-Time",
+        "workplace": "On-site", "currency": "MYR", "salary_min": 4500,
+        "salary_max": 6000, "salary_period": "monthly",
+        "description": "Manage full-set accounts, month-end and year-end closing, tax and audit coordination, and bilingual financial reporting.",
+        "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-yifu-catering-management-sdn-bhd-job-senior-finance-executive-mandarin-speaker",
         "source": "Hiredly"
     },
     {
-        "id": "hiredly-document-controller-cce-20261211",
-        "title": "Document Controller",
-        "company_name": "china construction engineering (s.e.a) malaysia sdn bhd",
-        "country": "Malaysia", "city": "Terbrau, Johor",
-        "category": "Administration & Office Support", "job_type": "Full-Time",
+        "id": "hiredly-junior-it-simplyfi-20261211",
+        "title": "Junior IT Engineer (Cloud & Security)",
+        "company_name": "Simplyfi Malaysia SDN BHD",
+        "country": "Malaysia", "city": "Skudai, Johor",
+        "category": "Information Technology & Cybersecurity", "job_type": "Full-Time",
         "workplace": "On-site", "currency": "MYR", "salary_min": 3000,
-        "salary_max": 4000, "salary_period": "monthly",
-        "description": "Manage project documents, drawings, correspondence, revision records, document submissions and project reporting.",
-        "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-document-controller-1",
+        "salary_max": 4500, "salary_period": "monthly",
+        "description": "Support AWS cloud operations, security, CI/CD, incident response, runbooks and ISO 27001/SOC 2 preparation.",
+        "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-simplyfi-malaysia-sdn-bhd-job-junior-it-engineer-cloud-security",
         "source": "Hiredly"
     },
     {
@@ -61,18 +61,18 @@ MALAYSIA_SEEDS = [
         "source": "Hiredly"
     },
     {
-        "id": "hiredly-sho-cce-20261211",
-        "title": "Safety and Health Officer (SHO)",
+        "id": "hiredly-office-admin-cce-20261211",
+        "title": "Office Administrator/Administrative Assistant",
         "company_name": "china construction engineering (s.e.a) malaysia sdn bhd",
         "country": "Malaysia", "city": "Terbrau, Johor",
-        "category": "Safety & Health", "job_type": "Full-Time",
-        "workplace": "On-site", "currency": "MYR", "salary_min": 5000,
-        "salary_max": 6000, "salary_period": "monthly",
-        "description": "Conduct site safety inspections, risk assessments, toolbox briefings, incident investigations and DOSH compliance monitoring.",
-        "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-safety-and-health-officer-sho",
+        "category": "Administration & Office Support", "job_type": "Full-Time",
+        "workplace": "On-site", "currency": "MYR", "salary_min": 3000,
+        "salary_max": 4000, "salary_period": "monthly",
+        "description": "Handle daily office administration, filing, correspondence, reports, meetings, office supplies and staff attendance support.",
+        "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
         "source": "Hiredly"
     }
-]
+
 
 class TextOnly(HTMLParser):
     def __init__(self):
