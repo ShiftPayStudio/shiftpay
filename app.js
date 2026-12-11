@@ -808,10 +808,10 @@
       const hasOtherOt = Array.from(byCurrency.values()).some(item => item.otherOt > 0);
       reportHtml += `<section class="month">
         <h2>${esc(key === 'Undated' ? key : monthName(key))}</h2>
-        <table><colgroup>
-          <col style="width:12%"><col style="width:8%"><col style="width:8%">
-          <col style="width:14%"><col style="width:16%"><col style="width:20%">
-          <col style="width:12%">
+        <table class="work-table"><colgroup>
+          <col style="width:12%"><col style="width:7%"><col style="width:7%">
+          <col style="width:14%"><col style="width:13%"><col style="width:31%">
+          <col style="width:16%">
         </colgroup><thead><tr>
           <th>Date</th><th>In</th><th>Out</th>
           <th>Hours + OT</th><th>Pay Status</th><th>Note</th><th>Pay</th>
@@ -845,11 +845,14 @@
       .toolbar button.secondary{background:#e5edf6;color:#17385f}
       .month{margin:0 0 18px;break-inside:auto;page-break-inside:auto}
       table{width:100%;border-collapse:collapse;table-layout:fixed}
-      th{background:#17385f;color:#fff;font-size:8px;text-align:left;padding:7px 5px;white-space:normal}
-      td{border-bottom:1px solid #d8e0e9;padding:7px 5px;font-size:8px;vertical-align:top;overflow-wrap:anywhere}
+      th{background:#17385f;color:#fff;font-size:7.5px;text-align:left;padding:7px 4px;white-space:normal;overflow-wrap:anywhere}
+      td{border-bottom:1px solid #d8e0e9;padding:7px 4px;font-size:7.5px;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
       tbody tr:nth-child(even){background:#f2f6fa}
-      .num{text-align:right;white-space:nowrap}
-      .date{white-space:nowrap}
+      .num{text-align:right;white-space:normal;font-variant-numeric:tabular-nums}
+      .work-table .date,.work-table td:nth-child(2),.work-table td:nth-child(3){white-space:nowrap;overflow-wrap:normal}
+      .work-table td:nth-child(4){white-space:normal;overflow-wrap:anywhere;word-break:normal}
+      .work-table td:nth-child(5){overflow-wrap:anywhere;word-break:normal}
+      .work-table td:last-child{white-space:nowrap}
       .note{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0}
       .summary{margin-top:8px;padding:8px 10px;background:#edf3f9;border-left:3px solid #3478f6;font-size:9px}.salary-summary-title{font-size:11px;color:#17385f;margin:12px 0 5px}.salary-summary{min-width:0}.salary-summary th,.salary-summary td{font-size:8px;padding:6px 5px}.salary-summary th{background:#e2ebf5;color:#17385f}.salary-summary td{background:#fff;color:#182333}
       .footer{margin-top:18px;color:#64748b;font-size:8px;text-align:right}
@@ -862,6 +865,7 @@
       <div class="footer">ShiftPay • Work hours timesheet</div>
       </div>
       <div class="toolbar">
+        <button id="backShiftPay" class="secondary" type="button">← Back to ShiftPay</button>
         <button id="sharePdf" type="button">Share PDF</button>
         <button id="savePdf" class="secondary" type="button">Save PDF</button>
         <button id="printPdf" class="secondary" type="button">Print</button>
@@ -891,6 +895,7 @@
           catch(error){alert(error.message||'Unable to create PDF. Use Print instead.');}
           finally{button.disabled=false;button.textContent='Save PDF';}
         }
+        document.getElementById('backShiftPay').addEventListener('click',()=>{window.location.href='./';});
         document.getElementById('sharePdf').addEventListener('click',sharePdf);
         document.getElementById('savePdf').addEventListener('click',savePdf);
         document.getElementById('printPdf').addEventListener('click',()=>window.print());
