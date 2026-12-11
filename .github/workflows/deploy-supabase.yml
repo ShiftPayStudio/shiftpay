@@ -53,31 +53,24 @@ jobs:
         with:
           version: latest
 
-      - name: Link Supabase project
-        if: ${{ inputs.deploy_database }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          supabase link --project-ref "${PROJECT_REF}" --password "${SUPABASE_DB_PASSWORD}"
-
       - name: Apply database migrations
         if: ${{ inputs.deploy_database }}
         shell: bash
         run: |
           set -euo pipefail
-          supabase db push --linked --yes
+          supabase db push --remote="${PROJECT_REF}" --yes
 
       - name: Deploy create-payment
         if: ${{ inputs.deploy_functions }}
         shell: bash
-        run: supabase functions deploy create-payment --project-ref "${PROJECT_REF}"
+        run: supabase functions deploy create-payment --project-ref "${PROJECT_REF}" --yes
 
       - name: Deploy toyyibpay-callback
         if: ${{ inputs.deploy_functions }}
         shell: bash
-        run: supabase functions deploy toyyibpay-callback --project-ref "${PROJECT_REF}"
+        run: supabase functions deploy toyyibpay-callback --project-ref "${PROJECT_REF}" --yes
 
       - name: Deploy stripe-webhook
         if: ${{ inputs.deploy_functions }}
         shell: bash
-        run: supabase functions deploy stripe-webhook --project-ref "${PROJECT_REF}"
+        run: supabase functions deploy stripe-webhook --project-ref "${PROJECT_REF}" --yes
