@@ -89,8 +89,6 @@ def normalize(job):
         return None
     if period not in allowed_periods:
         return None
-    if (low is None or low <= 0) and (high is None or high <= 0):
-        return None
     if low is not None and low <= 0:
         low = None
     if high is not None and high <= 0:
@@ -196,7 +194,7 @@ def main():
             if expiry and expiry <= now:
                 continue
             active.append(item)
-        active.sort(key=lambda x: parse_date(x.get("created_at")) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+        active.sort(key=lambda x: (x.get("salary_min") is not None or x.get("salary_max") is not None, parse_date(x.get("created_at")) or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
         selected = active[:MAX_JOBS]
         for item in selected:
             item.pop("provider_id", None)
