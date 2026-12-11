@@ -1,0 +1,86 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const root = process.cwd();
+const required = [
+  'index.html','jobs.html','tools.html','app.js','attendance.js','profile.js',
+  'premium.js','premium-dates.js','approval.js','smart-clock.js','salary-lock.js',
+  'sw.js','manifest.webmanifest','external_jobs.json','scripts/update_career_jobs.py'
+];
+const errors = [];
+for (const file of required) if (!fs.existsSync(path.join(root,file))) errors.push('Missing file: '+file);
+
+const htmlFiles = fs.readdirSync(root).filter(f=>f.endsWith('.html'));
+for (const file of htmlFiles) {
+  const source = fs.readFileSync(path.join(root,file),'utf8');
+  const ids = [...source.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]);
+  const seen = new Set();
+  for (const id of ids) {
+    if (seen.has(id)) errors.push(file+': duplicate id '+id);
+    seen.add(id);
+  }
+  const scripts = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+  for (let i=0;i<scripts.length;i++) {
+    const attrs=scripts[i][1]||'', body=scripts[i][2]||'';
+    if (/\bsrc\s*=/.test(attrs) || !body.trim() || /application\/(ld\+json|json)/i.test(attrs)) continue;
+    try { new vm.Script(body,{filename:file+' inline script '+(i+1)}); }
+    catch(e) { errors.push(file+' inline script '+(i+1)+': '+e.message); }
+  }
+  for (const match of source.matchAll(/\b(?:src|href)=["']([^"'#]+)["']/gi)) {
+    const raw=match[1];
+    if (/^(?:https?:|mailto:|tel:|data:|javascript:|\/\/)/i.test(raw)) continue;
+    const local=decodeURIComponent(raw.split('?')[0].split('#')[0]).replace(/^\.\//,'');
+    if (!local || local.startsWith('#')) continue;
+    if (!fs.existsSync(path.join(root,local))) errors.push(file+': missing local asset '+raw);
+  }
+}
+
+for (const file of ['app.js','attendance.js','profile.js','premium.js','premium-dates.js','approval.js','smart-clock.js','salary-lock.js','retention.js','offline-status.js']) {
+  if (!fs.existsSync(path.join(root,file))) continue;
+  try { new vm.Script(fs.readFileSync(path.join(root,file),'utf8'),{filename:file}); }
+  catch(e) { errors.push(file+': '+e.message); }
+}
+
+try {
+  JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
+} catch(e) { errors.push('manifest.webmanifest: '+e.message); }
+
+let feed;
+try { feed=JSON.parse(fs.readFileSync(path.join(root,'external_jobs.json'),'utf8')); }
+catch(e) { errors.push('external_jobs.json: '+e.message); }
+if (feed) {
+  const jobs=Array.isArray(feed.jobs)?feed.jobs:[];
+  const my=jobs.filter(j=>String(j.country).toLowerCase()==='malaysia');
+  const overseas=jobs.filter(j=>String(j.country).toLowerCase()!=='malaysia');
+  if (jobs.length!==5) errors.push('Career Hub feed should contain 5 listings; found '+jobs.length);
+  if (my.length!==4) errors.push('Career Hub feed should contain 4 Malaysia listings; found '+my.length);
+  if (overseas.length!==1) errors.push('Career Hub feed should contain 1 overseas listing; found '+overseas.length);
+  for (const j of jobs) {
+    if (!j.title || !j.company_name || !/^https:\/\//i.test(j.external_url||'')) errors.push('Invalid job card: '+(j.id||'unknown'));
+    if (!(Number(j.salary_min)>0 || Number(j.salary_max)>0)) errors.push('Missing published salary: '+j.title);
+    if (!j.currency || !j.salary_period) errors.push('Missing salary currency/period: '+j.title);
+    if (j.source==='Hiredly' && !Number.isFinite(Date.parse(j.last_verified_at))) errors.push('Hiredly listing has no verification timestamp: '+j.title);
+  }
+}
+
+const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+if (!/id="downloadApk"[^>]*disabled/.test(index)) errors.push('APK button must remain disabled until a signed APK is published.');
+if (!index.includes('shiftpay-jobs-resize')) errors.push('Main page is missing Career Hub iframe resize handling.');
+const jobs=fs.readFileSync(path.join(root,'jobs.html'),'utf8');
+if (!jobs.includes('shiftpay-jobs-resize')) errors.push('Career Hub is missing dynamic iframe resize notification.');
+if (!jobs.includes('grouped by currency')) errors.push('Salary sorting must disclose currency grouping.');
+const tools=fs.readFileSync(path.join(root,'tools.html'),'utf8');
+if (!/setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),10000\)/.test(tools)) errors.push('Tools download URL lifetime was not hardened.');
+const premium=fs.readFileSync(path.join(root,'premium.js'),'utf8');
+if (/a\.click\(\);\s*URL\.revokeObjectURL\(url\);/.test(premium)) errors.push('Premium CSV download revokes its URL immediately.');
+
+if (errors.length) {
+  console.error('PRE-LAUNCH CHECK FAILED');
+  for (const e of errors) console.error(' - '+e);
+  process.exit(1);
+}
+console.log('PRE-LAUNCH STATIC CHECK PASSED');
+console.log('HTML pages: '+htmlFiles.length+' · JS syntax: passed · duplicate IDs: none');
+console.log('Career Hub feed: 4 Malaysia + 1 overseas · salary and source links: present');
+console.log('APK: safely disabled until signed release · responsive iframe handlers: present');
