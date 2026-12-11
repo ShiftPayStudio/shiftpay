@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-  let admin: ReturnType<typeof createClient> | null = null;
+  let admin: any = null;
   let orderId: string | null = null;
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
