@@ -84,9 +84,8 @@ Deno.serve(async (req) => {
       billpaymentStatus: "1"
     });
 
-    const base = (
-      Deno.env.get("TOYYIBPAY_BASE_URL") || "https://dev.toyyibpay.com"
-    ).replace(/\/$/, "");
+    const mode = String(Deno.env.get("TOYYIBPAY_MODE") || "sandbox").trim().toLowerCase();
+    const base = mode === "live" ? "https://toyyibpay.com" : "https://dev.toyyibpay.com";
 
     const verifyResponse = await fetch(
       base + "/index.php/api/getBillTransactions",
