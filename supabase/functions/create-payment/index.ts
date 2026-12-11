@@ -118,7 +118,7 @@ Deno.serve(async (req) => {
       // enforced below against the authenticated user's verified UUID.
       const { data: job, error: lookupError } = await admin
         .from("shiftpay_jobs")
-        .select("id, employer_id, payment_status, status")
+        .select("id, employer_id, payment_status, status, expires_at")
         .eq("id", jobId)
         .maybeSingle();
 
@@ -163,8 +163,10 @@ Deno.serve(async (req) => {
         return json({ error: "This vacancy was rejected and cannot be paid or published." }, 409);
       }
 
-      if (job.payment_status === "paid") {
-        return json({ error: "This vacancy has already been paid." }, 409);
+      const isExpiredPaidListing = job.payment_status === "paid" &&
+        (job.status === "expired" || (job.expires_at && Date.parse(job.expires_at) <= Date.now()));
+      if (job.payment_status === "paid" && !isExpiredPaidListing) {
+        return json({ error: "This vacancy is already paid and still active." }, 409);
       }
     }
 
