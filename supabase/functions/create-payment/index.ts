@@ -46,14 +46,6 @@ Deno.serve(async (req) => {
       return json({ error: "Your session is invalid. Sign out and sign in again." }, 401);
     }
 
-    // Read the vacancy with the authenticated user's JWT and normal RLS.
-    // This avoids relying on the legacy service-role environment key for a
-    // simple ownership check; privileged writes still use the admin client.
-    const userClient = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: `Bearer ${token}` } },
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
-
     let body: any;
     try {
       body = await req.json();
@@ -117,7 +109,10 @@ Deno.serve(async (req) => {
 
     // Verify the exact vacancy against the authenticated Supabase user.
     if (jobId) {
-      const { data: job, error: lookupError } = await userClient
+      // Use the service-role client for this ownership lookup. The caller's
+      // RLS policy may intentionally block employer reads; ownership is still
+      // enforced below against the authenticated user's verified UUID.
+      const { data: job, error: lookupError } = await admin
         .from("shiftpay_jobs")
         .select("id, employer_id, payment_status, status")
         .eq("id", jobId)
