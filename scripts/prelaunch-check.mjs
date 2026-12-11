@@ -89,6 +89,7 @@ const premium=fs.readFileSync(path.join(root,'premium.js'),'utf8');
 if (/a\.click\(\);\s*URL\.revokeObjectURL\(url\);/.test(premium)) errors.push('Premium CSV download revokes its URL immediately.');
 if (!jobs.includes("j.status!=='active'") || !jobs.includes("48*60*60*1000")) errors.push('Career Hub external feed is missing active-status and freshness validation.');
 if (!jobs.includes("Renew · RM15") || !jobs.includes('expiringSoon')) errors.push('Career Hub renewal reminder/action is missing.');
+if (!jobs.includes('id="jobRenewalAlerts"') || !jobs.includes('data-renewal-manage') || !jobs.includes('Renew for RM15')) errors.push('Employer dashboard is missing paid-ad expiry and renewal alerts.');
 if (!jobs.includes('RM15 total for 7 days') || jobs.includes('RM10') || jobs.includes('RM9 + RM1')) errors.push('Career Hub must display RM15 for a seven-day listing without outdated RM10 pricing.');
 const payment = fs.readFileSync(path.join(root,'supabase/functions/create-payment/index.ts'),'utf8');
 if (!payment.includes('cents: 1500, currency: "MYR"') || !payment.includes('shiftpay-create-payment-2026-12-12-v14') || payment.includes('ShiftPay Job Ad RM10')) errors.push('Career Hub payment backend must charge RM15 for 7 days and expose v14.');
