@@ -102,7 +102,7 @@ def normalize(job):
     types = job.get("jobType") or []
     if isinstance(types, str):
         types = [types]
-    type_text = ", ".join(clean_text(x, 30) for x in types if x)
+    type_text = clean_text(types[0], 30) if types else ""
     industry = job.get("jobIndustry") or []
     if isinstance(industry, str):
         industry = [industry]
