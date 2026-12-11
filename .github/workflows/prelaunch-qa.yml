@@ -26,6 +26,7 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/prelaunch-check.mjs
+      - run: node scripts/retention-test.mjs
 
   browser:
     name: Mobile layout and download tests
