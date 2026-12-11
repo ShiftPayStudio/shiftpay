@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          supabase db push --remote="${SUPABASE_DB_URL}" --yes
+          supabase db push --db-url="${SUPABASE_DB_URL}" --yes
 
       - name: Deploy create-payment
         if: ${{ inputs.deploy_functions }}
