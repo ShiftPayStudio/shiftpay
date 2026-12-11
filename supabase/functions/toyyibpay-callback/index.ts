@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createHash, timingSafeEqual } from "node:crypto";
+import { Buffer } from "node:buffer";
 
 const reply = (body: string, status = 200) =>
   new Response(body, { status, headers: { "Content-Type": "text/plain" } });
