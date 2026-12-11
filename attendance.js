@@ -382,7 +382,6 @@
 
     renderCalendar();
     updatePreview();
-    renderTimesheet();
 
     alert('Attendance saved successfully.');
   }
@@ -405,178 +404,6 @@
     loadEditor(date);
     renderCalendar();
     renderTimesheet();
-  }
-
-  function renderTimesheet() {
-    const monthInput = $('spTimesheetMonth');
-    const body = $('spTimesheetBody');
-    if (!monthInput || !body) return;
-
-    records = read(RKEY, []);
-    if (!Array.isArray(records)) records = [];
-
-    const month = monthInput.value || monthKey(today());
-    body.replaceChildren();
-
-    const dates = Object.keys(attendance)
-      .filter(date => monthKey(date) === month)
-      .sort();
-
-    const totals = {};
-    let days = 0;
-    let totalHours = 0;
-    let totalOT = 0;
-
-    dates.forEach(date => {
-      const data = getData(date);
-      const result = calculateDay(date, data);
-
-      if (!statusIsOff(data.status)) days++;
-
-      totalHours += result.hours;
-      totalOT += result.overtimeHours;
-
-      const code = result.currency || 'MYR';
-
-      if (!totals[code]) {
-        totals[code] = {
-          regular: 0,
-          overtime: 0,
-          total: 0,
-          missingRate: false
-        };
-      }
-
-      if (result.totalPay === null) {
-        totals[code].missingRate = true;
-      } else {
-        totals[code].regular += result.regularPay;
-        totals[code].overtime += result.overtimePay;
-        totals[code].total += result.totalPay;
-      }
-
-      const tr = document.createElement('tr');
-
-      const values = [
-        date,
-        data.status || 'Work',
-        statusIsOff(data.status) ? '—' : data.start,
-        statusIsOff(data.status) ? '—' : data.end,
-        `${result.hours.toFixed(2)} h`,
-        `${result.overtimeHours.toFixed(2)} h`,
-        result.rate === null ? '—' : money(result.rate, code),
-        result.regularPay === null ? '—' : money(result.regularPay, code),
-        result.overtimePay === null ? '—' : money(result.overtimePay, code),
-        result.totalPay === null ? '—' : money(result.totalPay, code),
-        data.note || ''
-      ];
-
-      values.forEach(value => {
-        const td = document.createElement('td');
-        td.textContent = value;
-        tr.appendChild(td);
-      });
-
-      const actionCell = document.createElement('td');
-      const edit = document.createElement('button');
-      edit.type = 'button';
-      edit.textContent = 'Edit';
-      edit.className = 'sp-small-btn';
-
-      edit.addEventListener('click', () => {
-        selectedDate = date;
-        editingDate = date;
-        renderCalendar();
-        loadEditor(date);
-        $('spAttendanceEditor').scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
-      });
-
-      actionCell.appendChild(edit);
-      tr.appendChild(actionCell);
-      body.appendChild(tr);
-    });
-
-    $('spTotalDays').textContent = days;
-    $('spTotalHours').textContent = `${totalHours.toFixed(2)} h`;
-    $('spTotalOT').textContent = `${totalOT.toFixed(2)} h`;
-
-    const salaryBox = $('spMonthSalary');
-    salaryBox.replaceChildren();
-
-    Object.entries(totals).forEach(([code, total]) => {
-      const line = document.createElement('div');
-      line.className = 'sp-salary-line';
-
-      line.textContent = total.missingRate
-        ? `${code}: Some daily salaries unavailable. Enter hourly rate in Calculator.`
-        : `${code}: Regular ${money(total.regular, code)} | OT ${money(total.overtime, code)} | Total ${money(total.total, code)}`;
-
-      salaryBox.appendChild(line);
-    });
-
-    if (!dates.length) {
-      const tr = document.createElement('tr');
-      const td = document.createElement('td');
-      td.colSpan = 12;
-      td.textContent = 'No attendance records for this month.';
-      tr.appendChild(td);
-      body.appendChild(tr);
-    }
-  }
-
-  function downloadTimesheet() {
-    const month = $('spTimesheetMonth')?.value || monthKey(today());
-
-    const dates = Object.keys(attendance)
-      .filter(date => monthKey(date) === month)
-      .sort();
-
-    const headers = [
-      'Date','Status','Clock In','Clock Out','Paid Hours',
-      'OT Hours','Hourly Rate','Regular Pay','OT Pay',
-      'Daily Total','Currency','Note'
-    ];
-
-    const rows = dates.map(date => {
-      const data = getData(date);
-      const result = calculateDay(date, data);
-
-      return [
-        date,
-        data.status,
-        statusIsOff(data.status) ? '' : data.start,
-        statusIsOff(data.status) ? '' : data.end,
-        result.hours.toFixed(2),
-        result.overtimeHours.toFixed(2),
-        result.rate ?? '',
-        result.regularPay ?? '',
-        result.overtimePay ?? '',
-        result.totalPay ?? '',
-        result.currency,
-        data.note
-      ];
-    });
-
-    const csv = [headers, ...rows]
-      .map(row => row.map(value =>
-        `"${String(value ?? '').replace(/"/g, '""')}"`
-      ).join(','))
-      .join('\r\n');
-
-    const blob = new Blob(['\ufeff' + csv], {
-      type: 'text/csv;charset=utf-8;'
-    });
-
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ShiftPay-Timesheet-${month}.csv`;
-    a.click();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
   function removeRecentRecords() {
@@ -733,12 +560,6 @@
         <div class="sp-stats" style="margin-top:14px"><div class="sp-stat"><small>Paid Hours</small><strong id="spPaidHours">0.00 h</strong></div><div class="sp-stat"><small>OT Hours</small><strong id="spOTHours">0.00 h</strong></div><div class="sp-stat"><small>Estimated Pay</small><strong id="spDailyPay">—</strong></div></div>
         <div class="sp-actions"><button class="sp-btn" id="spSaveAttendance" type="button">Save Attendance</button><button class="sp-btn alt" id="spClearAttendance" type="button">Delete Day Record</button></div>
       </section>
-      <section class="sp-card">
-        <div class="sp-actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Monthly Timesheet</h2><input id="spTimesheetMonth" type="month" style="max-width:170px"></div>
-        <div class="sp-stats" style="margin:14px 0"><div class="sp-stat"><small>Days Present</small><strong id="spTotalDays">0</strong></div><div class="sp-stat"><small>Total Hours</small><strong id="spTotalHours">0.00 h</strong></div><div class="sp-stat"><small>OT Hours</small><strong id="spTotalOT">0.00 h</strong></div></div>
-        <div id="spMonthSalary" class="sp-salary-line"></div>
-        <div class="sp-table-wrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Status</th><th>In</th><th>Out</th><th>Paid h</th><th>OT h</th><th>Rate</th><th>Regular Pay</th><th>OT Pay</th><th>Total</th><th>Note</th><th>Action</th></tr></thead><tbody id="spTimesheetBody"></tbody></table></div>
-        <div class="sp-actions"><button class="sp-btn alt" id="spDownloadTimesheet" type="button">Export Monthly CSV</button></div>
       </section>
     `;
 
@@ -758,9 +579,6 @@
 
     $('spSaveAttendance').addEventListener('click', saveEditor);
     $('spClearAttendance').addEventListener('click', clearEditor);
-    $('spDownloadTimesheet').addEventListener('click', downloadTimesheet);
-    $('spTimesheetMonth').value = monthKey(today());
-    $('spTimesheetMonth').addEventListener('change', renderTimesheet);
     ['spStart','spEnd','spBreak','spStatus','spNote'].forEach(id => {
       $(id).addEventListener('input', updatePreview);
       $(id).addEventListener('change', updatePreview);
