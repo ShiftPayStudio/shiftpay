@@ -188,7 +188,9 @@ def check_hiredly_listing(seed, now):
             "Existing feed was not replaced."
         )
     item = dict(seed)
-    item["created_at"] = None
+    posted_match = re.search(r'"dateposted"\s*:\s*"([^"]+)"', source, re.I)
+    posted = parse_date(posted_match.group(1)) if posted_match else None
+    item["created_at"] = posted.isoformat().replace("+00:00", "Z") if posted else None
     item["last_verified_at"] = now.isoformat().replace("+00:00", "Z")
     item["status"] = "active"
     return item
