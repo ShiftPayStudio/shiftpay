@@ -69,10 +69,23 @@ Deno.serve(async (req) => {
     });
 
     if (jobId) {
-      const { data: job, error } = await admin.from("shiftpay_jobs")
+      const { data: job, error: jobLookupError } = await admin.from("shiftpay_jobs")
         .select("id,employer_id,payment_status").eq("id", jobId).maybeSingle();
-      if (error || !job || job.employer_id !== user.id) {
-        return json({ error: "Vacancy not found or not owned by this account." }, 404);
+      if (jobLookupError) {
+        console.error("create-payment job lookup failed:", {
+          jobId, authenticatedUserId: user.id, message: jobLookupError.message
+        });
+        return json({ error: "Unable to verify this vacancy in the payment database. Please contact ShiftPay support." }, 500);
+      }
+      if (!job) {
+        console.error("create-payment vacancy missing:", { jobId, authenticatedUserId: user.id });
+        return json({ error: "Vacancy record was not found in this ShiftPay database. Please refresh Career Hub and try again." }, 404);
+      }
+      if (job.employer_id !== user.id) {
+        console.error("create-payment owner mismatch:", {
+          jobId, authenticatedUserId: user.id, jobOwnerId: job.employer_id
+        });
+        return json({ error: "The signed-in account does not own this vacancy. Sign in with the account that created it." }, 403);
       }
       if (job.payment_status === "paid") return json({ error: "This vacancy has already been paid." }, 409);
     }
