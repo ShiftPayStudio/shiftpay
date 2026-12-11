@@ -165,8 +165,12 @@ def check_hiredly_listing(seed, now):
     has_title = title in text
     has_salary_low = re.search(r"rm\s*" + re.escape(low), text) is not None
     has_salary_high = re.search(r"rm\s*" + re.escape(high), text) is not None
-    has_apply = any(term in text for term in ("quick apply", "apply now", "apply for this job"))
-    print(f"Hiredly verification {seed['title']}: bytes={len(payload)} title={has_title} low={has_salary_low} high={has_salary_high} apply={has_apply} sample={text[:180]!r}")
+    valid_through = re.search(r'"validThrough"\\s*:\\s*"([^"]+)"', source, re.I)
+    if valid_through:
+        valid_until = parse_date(valid_through.group(1))
+        if valid_until and valid_until <= now:
+            print(f"Removed expired Hiredly listing: {seed['title']}")
+            return None
     closed_markers = (
         "this job is no longer available",
         "this job has expired",
@@ -178,9 +182,9 @@ def check_hiredly_listing(seed, now):
     if any(marker in text for marker in closed_markers):
         print(f"Removed closed Hiredly listing: {seed['title']}")
         return None
-    if not (has_title and has_salary_low and has_salary_high and has_apply):
+    if not (has_title and has_salary_low and has_salary_high):
         raise RuntimeError(
-            f"Could not verify title, published salary and apply status for '{seed['title']}'. "
+            f"Could not verify title and published salary for '{seed['title']}'. "
             "Existing feed was not replaced."
         )
     item = dict(seed)
