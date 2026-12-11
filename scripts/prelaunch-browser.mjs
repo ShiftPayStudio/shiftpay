@@ -80,6 +80,8 @@ try{
   jobsPage.on('pageerror',e=>failures.push('Career Hub browser error: '+e.message));
   await jobsPage.route('https://sfiovkercsdxvbwpnbup.supabase.co/**',route=>route.fulfill({status:200,contentType:'application/json',body:'[]'}));
   await jobsPage.goto(base+'/jobs.html',{waitUntil:'domcontentloaded'});
+  const centreBeforeJobs=await jobsPage.evaluate(()=>document.getElementById('employerPanel').getBoundingClientRect().top < document.querySelector('.hero').getBoundingClientRect().top);
+  assert(centreBeforeJobs,'Employer & Applicant Centre is not positioned above the job listings.');
   await jobsPage.waitForFunction(()=>document.querySelectorAll('#jobList .job').length===5,{timeout:20000});
   const cardData=await jobsPage.locator('#jobList .job').evaluateAll(cards=>cards.map(c=>({text:c.innerText,salary:c.querySelector('.salary')?.innerText})));
   assert(cardData.length===5,'Career Hub did not render exactly five source listings');
@@ -113,6 +115,18 @@ try{
   await home.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
   await home.evaluate(()=>{document.body.classList.add('sp-authenticated');document.querySelector('.sp-welcome')?.remove();});
   await home.waitForTimeout(2500);
+  await home.evaluate(()=>window.shiftPayShowPage('home'));
+  await home.waitForSelector('#smartClock');
+  const clockOrder=await home.evaluate(()=>['clockLiveTime','clockWorkDate','clockStartTime','clockEndTime','clockNote'].map(id=>!!document.getElementById(id)));
+  assert(clockOrder.every(Boolean),'Smart Clock fields are missing from the Home layout.');
+  await home.locator('#spSupportToggle').click();
+  assert(await home.locator('#spSupportPanel').isVisible(),'AI Support panel did not open.');
+  await home.locator('#spSupportQuestion').fill('How do I use Smart Clock?');
+  await home.locator('#spSupportForm button[type="submit"]').click();
+  await home.waitForFunction(()=>document.querySelectorAll('#spSupportMessages .sp-support-msg.bot').length>=2);
+  assert((await home.locator('#spSupportMessages').innerText()).includes('Clock In'),'AI Support FAQ fallback did not answer a Smart Clock question.');
+  await home.locator('#spSupportClose').click();
+
   await home.evaluate(()=>{document.body.classList.add('sp-authenticated');document.querySelector('.sp-welcome')?.remove();window.shiftPayShowPage?.('calculator');});
   await home.waitForTimeout(1200);
 
@@ -153,6 +167,10 @@ try{
   await home.locator('#export').click();
   const report=await reportPromise;
   await report.waitForFunction(()=>typeof window.html2pdf==='function',{timeout:5000});
+  const reportLayout=await report.evaluate(()=>{const table=document.querySelector('.work-table');return table?{client:table.parentElement.clientWidth,scroll:table.parentElement.scrollWidth,minWidth:getComputedStyle(table).minWidth,cells:[...table.rows[0].cells].map(c=>{const r=c.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}})}:null;});
+  assert(Boolean(reportLayout)&&reportLayout.minWidth==='0px'&&reportLayout.scroll<=reportLayout.client+2,'Timesheet PDF table overflows or retains a forced minimum width: '+JSON.stringify(reportLayout));
+  if(reportLayout?.cells) for(let i=1;i<reportLayout.cells.length;i++) assert(reportLayout.cells[i].left>=reportLayout.cells[i-1].right-1,'Timesheet PDF table columns overlap.');
+
   const reportDownload=await Promise.all([report.waitForEvent('download'),report.locator('#downloadPdf').click()]);
   const reportFile=path.join(out,await reportDownload[0].suggestedFilename());
   await reportDownload[0].saveAs(reportFile);
