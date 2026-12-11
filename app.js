@@ -927,7 +927,7 @@
           const engine=window.html2pdf||(window.opener&&window.opener.html2pdf)||(window.parent&&window.parent.html2pdf);
           if(!engine)throw new Error('PDF engine is not ready. Return to ShiftPay and retry when the page is online.');
           if(!content||!content.querySelector('tbody tr'))throw new Error('The timesheet has no visible work records. Return to Work History and check the records.');
-          const blob=await engine().set(options).from(content).toBlob();
+          const blob=await engine().set(options).from(content).outputPdf('blob');
           if(!blob||blob.size<1000)throw new Error('The PDF was generated without its timesheet content. Please retry.');
           return blob;
         }
