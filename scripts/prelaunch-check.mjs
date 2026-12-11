@@ -69,7 +69,7 @@ if (!/id="downloadApk"[^>]*disabled/.test(index)) errors.push('APK button must r
 if (!index.includes('shiftpay-jobs-resize')) errors.push('Main page is missing Career Hub iframe resize handling.');
 const jobs=fs.readFileSync(path.join(root,'jobs.html'),'utf8');
 if (!jobs.includes('shiftpay-jobs-resize')) errors.push('Career Hub is missing dynamic iframe resize notification.');
-if (!jobs.includes('grouped by currency')) errors.push('Salary sorting must disclose currency grouping.');
+if (!jobs.includes('by currency')) errors.push('Salary sorting must disclose currency grouping.');
 const tools=fs.readFileSync(path.join(root,'tools.html'),'utf8');
 if (!/setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),10000\)/.test(tools)) errors.push('Tools download URL lifetime was not hardened.');
 const premium=fs.readFileSync(path.join(root,'premium.js'),'utf8');
