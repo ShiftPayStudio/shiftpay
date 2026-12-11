@@ -1,6 +1,12 @@
 name: Deploy ShiftPay Supabase
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/**"
+      - ".github/workflows/deploy-supabase.yml"
   workflow_dispatch:
     inputs:
       deploy_database:
@@ -43,13 +49,13 @@ jobs:
             echo "::error::Missing GitHub Actions secret SUPABASE_ACCESS_TOKEN."
             exit 1
           fi
-          if [[ "${{ inputs.deploy_database }}" == "true" && -z "${SUPABASE_DB_URL}" ]]; then
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.deploy_database }}" == "true" && -z "${SUPABASE_DB_URL}" ]]; then
             echo "::error::Missing GitHub Actions secret SUPABASE_DB_URL."
             exit 1
           fi
 
       - name: Validate database connection URL
-        if: ${{ inputs.deploy_database }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_database }}
         shell: bash
         run: |
           set -euo pipefail
@@ -83,14 +89,14 @@ jobs:
           version: latest
 
       - name: Apply database migrations
-        if: ${{ inputs.deploy_database }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_database }}
         shell: bash
         run: |
           set -euo pipefail
           supabase db push --remote="${SUPABASE_DB_URL}" --yes
 
       - name: Deploy create-payment
-        if: ${{ inputs.deploy_functions }}
+        if: ${{ github.event_name == 'push' || inputs.deploy_functions }}
         shell: bash
         run: supabase functions deploy create-payment --project-ref "${PROJECT_REF}" --yes
 
