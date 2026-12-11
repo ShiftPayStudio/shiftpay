@@ -1,0 +1,41 @@
+name: Daily Career Hub job refresh
+
+on:
+  schedule:
+    - cron: "30 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: career-hub-daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Verify and refresh up to five salary-disclosed jobs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch new listings and check active status
+        run: python scripts/update_career_jobs.py
+      - name: Commit updated job feed
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- external_jobs.json; then
+            echo "No feed changes."
+            exit 0
+          fi
+          git add external_jobs.json
+          git commit -m "Refresh verified Career Hub job listings"
+          git push
