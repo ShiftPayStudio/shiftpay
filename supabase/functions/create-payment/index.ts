@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17.7.0";
 
-const VERSION = "shiftpay-create-payment-2026-12-11-v6";
+const VERSION = "shiftpay-create-payment-2026-12-11-v7";
 const cors = {
   "Access-Control-Allow-Origin": "https://shiftpaystudio.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
@@ -85,7 +85,11 @@ Deno.serve(async (req) => {
 
     const toyyibSecret = Deno.env.get("TOYYIBPAY_USER_SECRET_KEY");
     const toyyibCategory = Deno.env.get("TOYYIBPAY_CATEGORY_CODE");
-    const toyyibBase = (Deno.env.get("TOYYIBPAY_BASE_URL") || "https://dev.toyyibpay.com").replace(/\/$/, "");
+    const toyyibMode = String(Deno.env.get("TOYYIBPAY_MODE") || "sandbox").trim().toLowerCase();
+    if (provider === "toyyibpay" && !["sandbox", "live"].includes(toyyibMode)) {
+      throw new Error("TOYYIBPAY_MODE must be set to sandbox or live.");
+    }
+    const toyyibBase = toyyibMode === "live" ? "https://toyyibpay.com" : "https://dev.toyyibpay.com";
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     const stripePrice = purpose === "premium_monthly"
       ? Deno.env.get("STRIPE_PRICE_PREMIUM_MONTHLY")
@@ -295,7 +299,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return json({ checkoutUrl, orderId: order.id, provider, functionVersion: VERSION });
+    return json({ checkoutUrl, orderId: order.id, provider, providerMode: provider === "toyyibpay" ? toyyibMode : "live", functionVersion: VERSION });
   } catch (error) {
     if (admin && orderId) {
       await admin.from("shiftpay_payment_orders")
