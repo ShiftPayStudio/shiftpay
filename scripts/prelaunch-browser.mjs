@@ -103,8 +103,8 @@ try{
   await home.waitForTimeout(1200);
 
   // Salary calculator regression: RM13/hour, 08:00-17:00, 0 break, 8 regular hours, 1.5x OT.
-  await home.locator('#rateEditButton').click();
-  await home.locator('#breakEditButton').click();
+  if(!await home.locator('#hourlyRate').isEditable()) await home.locator('#rateEditButton').click();
+  if(!await home.locator('#breakHours').isEditable()) await home.locator('#breakEditButton').click();
   await home.locator('#workDate').fill('2026-12-11');
   await home.locator('#hourlyRate').fill('13');
   await home.locator('#startTime').fill('08:00');
