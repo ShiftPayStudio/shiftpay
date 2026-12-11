@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17.7.0";
 
-const VERSION = "shiftpay-create-payment-2026-12-11-v3";
+const VERSION = "shiftpay-create-payment-2026-12-11-v4";
 const cors = {
   "Access-Control-Allow-Origin": "https://shiftpaystudio.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
@@ -195,7 +195,8 @@ Deno.serve(async (req) => {
         billEmail: user.email || "",
         billPhone: String(user.phone || "").replace(/[^0-9]/g, "").slice(0, 20),
         billPaymentChannel: "0",
-        billChargeToCustomer: "0"
+        billChargeToCustomer: "0",
+        billExpiryDays: "1"
       });
 
       const response = await fetch(toyyibBase + "/index.php/api/createBill", {
