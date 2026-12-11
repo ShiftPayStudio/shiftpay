@@ -890,15 +890,15 @@
             if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
               await navigator.share({files:[file],title:'ShiftPay Timesheet',text:'My ShiftPay work timesheet'});
             }else{
-              const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
-              alert('PDF saved. Open it from Downloads and use Share to send it.');
+              const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=file.name;link.textContent='Tap here to download PDF';link.style.cssText='display:inline-block;margin:8px 0;padding:12px 16px;background:#17385f;color:#fff;border-radius:9px;text-decoration:none;font-weight:700';document.querySelector('.toolbar').appendChild(link);
+              alert('PDF is ready. Tap the new download link in the toolbar.');
             }
           }catch(error){if(error.name!=='AbortError')alert(error.message||'Unable to share PDF. Try Save PDF.');}
           finally{button.disabled=false;button.textContent='Share PDF';}
         }
         async function downloadPdf(){
           const button=document.getElementById('downloadPdf');button.disabled=true;button.textContent='Preparing download...';
-          try{const blob=await makePdf();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ShiftPay-Timesheet.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
+          try{const blob=await makePdf();const url=URL.createObjectURL(blob);const toolbar=document.querySelector('.toolbar');let link=document.getElementById('timesheetDownloadLink');if(link)link.remove();link=document.createElement('a');link.id='timesheetDownloadLink';link.href=url;link.download='ShiftPay-Timesheet.pdf';link.textContent='Tap here to download PDF';link.style.cssText='display:inline-block;padding:10px 14px;background:#17385f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700';toolbar.appendChild(link);link.scrollIntoView({behavior:'smooth',block:'nearest'});}
           catch(error){alert(error.message||'Unable to download PDF. Use Print instead.');}
           finally{button.disabled=false;button.textContent='Download PDF';}
         }
