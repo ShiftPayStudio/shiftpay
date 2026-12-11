@@ -165,7 +165,7 @@ def check_hiredly_listing(seed, now):
     has_title = title in text
     has_salary_low = re.search(r"rm\s*" + re.escape(low), text) is not None
     has_salary_high = re.search(r"rm\s*" + re.escape(high), text) is not None
-    valid_through = re.search(r'"validThrough"\\s*:\\s*"([^"]+)"', source, re.I)
+    valid_through = re.search(r'"validThrough"\s*:\s*"([^"]+)"', source, re.I)
     if valid_through:
         valid_until = parse_date(valid_through.group(1))
         if valid_until and valid_until <= now:
