@@ -55,7 +55,7 @@ jobs:
           fi
 
       - name: Validate database connection URL
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_database }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.deploy_database) || (github.event_name == 'push' && env.SUPABASE_DB_URL != '') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -88,6 +88,10 @@ jobs:
         with:
           version: 2.62.10
 
+      - name: Explain database migration skip
+        if: ${{ github.event_name == 'push' && env.SUPABASE_DB_URL == '' }}
+        run: echo "::warning::SUPABASE_DB_URL is not configured; Edge Functions will deploy, but pending SQL migrations must be applied manually."
+
       - name: Set up Deno
         uses: denoland/setup-deno@v2
         with:
@@ -100,7 +104,7 @@ jobs:
           deno check --no-lock supabase/functions/stripe-webhook/index.ts
 
       - name: Apply database migrations
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_database }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.deploy_database) || (github.event_name == 'push' && env.SUPABASE_DB_URL != '') }}
         shell: bash
         run: |
           set -euo pipefail
