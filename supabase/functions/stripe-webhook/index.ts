@@ -134,6 +134,23 @@ Deno.serve(async (req) => {
         provider_checkout_id: session.id
       }).eq("id", order.id).in("status", ["pending", "failed"]);
       if (paidError) throw paidError;
+
+      if (order.purpose === "job_ad") {
+        const { error: revenueError } = await supabase
+          .from("shiftpay_revenue_events")
+          .upsert({
+            provider: "stripe",
+            provider_event_id: "stripe-checkout:" + session.id,
+            purpose: order.purpose,
+            user_id: order.user_id,
+            payment_order_id: order.id,
+            amount_cents: Number(session.amount_total),
+            currency: String(session.currency || order.currency).toUpperCase(),
+            paid_at: new Date().toISOString(),
+            metadata: { checkout_session_id: session.id, payment_intent: session.payment_intent || null }
+          }, { onConflict: "provider_event_id", ignoreDuplicates: true });
+        if (revenueError) throw revenueError;
+      }
     }
 
     if (event.type === "invoice.paid") {
@@ -143,7 +160,25 @@ Deno.serve(async (req) => {
       if (subId) {
         const subscription = await stripe.subscriptions.retrieve(subId);
         const userId = subscription.metadata?.user_id;
+        const purpose = subscription.metadata?.purpose;
         if (userId) await activatePremium(userId, subscription);
+
+        if (userId && (purpose === "premium_monthly" || purpose === "premium_yearly") &&
+            Number(invoice.amount_paid) > 0) {
+          const { error: revenueError } = await supabase
+            .from("shiftpay_revenue_events")
+            .upsert({
+              provider: "stripe",
+              provider_event_id: "stripe-invoice:" + invoice.id,
+              purpose,
+              user_id: userId,
+              amount_cents: Number(invoice.amount_paid),
+              currency: String(invoice.currency || "myr").toUpperCase(),
+              paid_at: new Date(Number(invoice.created || Date.now() / 1000) * 1000).toISOString(),
+              metadata: { invoice_id: invoice.id, billing_reason: invoice.billing_reason || null, subscription_id: subId }
+            }, { onConflict: "provider_event_id", ignoreDuplicates: true });
+          if (revenueError) throw revenueError;
+        }
       }
     }
 
