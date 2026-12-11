@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17.7.0";
 
-const VERSION = "shiftpay-create-payment-2026-12-11-v2";
+const VERSION = "shiftpay-create-payment-2026-12-11-v3";
 const cors = {
   "Access-Control-Allow-Origin": "https://shiftpaystudio.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
     if (jobId) {
       const { data: job, error: lookupError } = await admin
         .from("shiftpay_jobs")
-        .select("id, employer_id, payment_status")
+        .select("id, employer_id, payment_status, status")
         .eq("id", jobId)
         .maybeSingle();
 
@@ -144,6 +144,10 @@ Deno.serve(async (req) => {
           version: VERSION
         });
         return json({ error: "The signed-in account is different from the account that created this vacancy. Sign out and use the original account." }, 403);
+      }
+
+      if (job.status === "rejected") {
+        return json({ error: "This vacancy was rejected and cannot be paid or published." }, 409);
       }
 
       if (job.payment_status === "paid") {
