@@ -166,6 +166,7 @@ def check_hiredly_listing(seed, now):
     has_salary_low = re.search(r"rm\s*" + re.escape(low), text) is not None
     has_salary_high = re.search(r"rm\s*" + re.escape(high), text) is not None
     has_apply = any(term in text for term in ("quick apply", "apply now", "apply for this job"))
+    print(f"Hiredly verification {seed['title']}: bytes={len(payload)} title={has_title} low={has_salary_low} high={has_salary_high} apply={has_apply} sample={text[:180]!r}")
     closed_markers = (
         "this job is no longer available",
         "this job has expired",
