@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     }
 
     const authorization = req.headers.get("Authorization") || "";
-    const token = authorization.replace(/^Bearer\\s+/i, "").trim();
+    const token = authorization.replace(/^Bearer\s+/i, "").trim();
     if (!token) return json({ error: "Sign in is required." }, 401);
 
     const authClient = createClient(supabaseUrl, anonKey, {
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
 
     const toyyibSecret = Deno.env.get("TOYYIBPAY_USER_SECRET_KEY");
     const toyyibCategory = Deno.env.get("TOYYIBPAY_CATEGORY_CODE");
-    const toyyibBase = (Deno.env.get("TOYYIBPAY_BASE_URL") || "https://dev.toyyibpay.com").replace(/\\/$/, "");
+    const toyyibBase = (Deno.env.get("TOYYIBPAY_BASE_URL") || "https://dev.toyyibpay.com").replace(/\/$/, "");
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     const stripePrice = purpose === "premium_monthly"
       ? Deno.env.get("STRIPE_PRICE_PREMIUM_MONTHLY")
@@ -172,7 +172,7 @@ Deno.serve(async (req) => {
     }
     orderId = order.id;
 
-    const siteUrl = (Deno.env.get("SHIFT_PAY_SITE_URL") || "https://shiftpaystudio.github.io/shiftpay").replace(/\\/$/, "");
+    const siteUrl = (Deno.env.get("SHIFT_PAY_SITE_URL") || "https://shiftpaystudio.github.io/shiftpay").replace(/\/$/, "");
     let checkoutUrl = "";
 
     if (provider === "toyyibpay") {
