@@ -32,7 +32,6 @@
 
   let selectedDate = today();
   let shownMonth = new Date(`${today()}T12:00:00`);
-  let editingDate = selectedDate;
 
   const monthKey = date => date.slice(0, 7);
 
@@ -311,99 +310,6 @@
 
       grid.appendChild(el);
     }
-  }
-
-  function loadEditor(date) {
-    const data = getData(date);
-
-    $('spSelectedDate').textContent =
-      new Date(`${date}T12:00:00`).toLocaleDateString(undefined, {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
-
-    $('spStart').value = data.start;
-    $('spEnd').value = data.end;
-    $('spBreak').value = String(Number((data.breakMinutes / 60).toFixed(2)));
-    $('spStatus').value = statusIsOff(data.status)
-      ? 'Off'
-      : data.status === 'Leave' || data.status === 'Cuti'
-        ? 'Leave'
-        : data.status === 'Holiday'
-          ? 'Holiday'
-          : 'Work';
-
-    $('spNote').value = data.note;
-    updatePreview();
-  }
-
-  function updatePreview() {
-    if (!$('spStart')) return;
-
-    const date = editingDate || selectedDate;
-    const data = {
-      start: $('spStart').value,
-      end: $('spEnd').value,
-      breakMinutes: Math.max(0, Number($('spBreak').value) || 0) * 60,
-      status: $('spStatus').value,
-      note: $('spNote').value.trim()
-    };
-
-    const result = calculateDay(date, data);
-
-    $('spPaidHours').textContent = `${result.hours.toFixed(2)} h`;
-    $('spOTHours').textContent = `${result.overtimeHours.toFixed(2)} h`;
-
-    $('spDailyPay').textContent = result.totalPay === null
-      ? 'Set hourly rate in Calculator'
-      : money(result.totalPay, result.currency);
-  }
-
-  function saveEditor() {
-    const date = editingDate || selectedDate;
-
-    const data = {
-      start: $('spStart').value,
-      end: $('spEnd').value,
-      breakMinutes: Math.max(0, Number($('spBreak').value) || 0) * 60,
-      status: $('spStatus').value,
-      note: $('spNote').value.trim()
-    };
-
-    if (!statusIsOff(data.status) && (!data.start || !data.end)) {
-      alert('Please enter clock-in and clock-out time.');
-      return;
-    }
-
-    saveAttendanceData(date, data);
-    syncSalary(date, data);
-
-    renderCalendar();
-    updatePreview();
-
-    alert('Attendance saved successfully.');
-  }
-
-  function clearEditor() {
-    const date = editingDate || selectedDate;
-    if (!confirm(`Delete Attendance for ${date}?`)) return;
-
-    delete attendance[date];
-    write(AKEY, attendance);
-
-    // Only delete the Attendance-generated record.
-    records = records.filter(r =>
-      !(r && r.date === date && r.attendanceManaged === true)
-    );
-
-    write(RKEY, records);
-    window.dispatchEvent(new Event('shiftpay-records-updated'));
-
-    loadEditor(date);
-    renderCalendar();
-
   }
 
   function removeRecentRecords() {
