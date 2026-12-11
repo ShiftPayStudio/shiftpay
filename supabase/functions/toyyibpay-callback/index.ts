@@ -251,6 +251,22 @@ Deno.serve(async (req) => {
 
     if (paidError) throw paidError;
 
+    const { error: revenueError } = await supabase
+      .from("shiftpay_revenue_events")
+      .upsert({
+        provider: "toyyibpay",
+        provider_event_id: "toyyibpay-order:" + order.id,
+        purpose: order.purpose,
+        user_id: order.user_id,
+        payment_order_id: order.id,
+        amount_cents: expectedCents,
+        currency: order.currency,
+        paid_at: paidAt,
+        metadata: { bill_code: billCode, reference: orderRef }
+      }, { onConflict: "provider_event_id", ignoreDuplicates: true });
+
+    if (revenueError) throw revenueError;
+
     return reply("Payment verified");
   } catch (error) {
     console.error("toyyibpay-callback:", error);
