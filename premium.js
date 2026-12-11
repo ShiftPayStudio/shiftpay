@@ -9,10 +9,8 @@
   const SUPABASE_URL = 'https://sfiovkercsdxvbwpnbup.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_GW1XLknDWIiOal2kbSHdbA_QJ8l9sWn';
 
-  // STRIPE LIVE CONFIGURATION
-  const CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/create-checkout`;
-  const MONTHLY_PRICE = 'price_1Ujve3CTo0ltpFrSfmaYnKm1';
-  const YEARLY_PRICE = 'price_1Ujve3CTo0ltpFrSNE1DADUf';
+  // Payment routing: Malaysia uses toyyibPay; other countries use Stripe.
+  const CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/create-payment`;
 
   const $ = id => document.getElementById(id);
   const db = window.supabase?.createClient
@@ -302,15 +300,19 @@
       <div style="margin-bottom:10px">
         <b style="font-size:13px">Choose your Premium plan</b>
         <p class="sp-muted">RM20 per month or RM250 per year.</p>
-        <p class="sp-muted">Secure payment processed by Stripe.</p>
+        <p class="sp-muted">Malaysia: toyyibPay · Other countries: Stripe.</p>
+        <label class="sp-muted" for="premiumPaymentCountry">Payment country</label>
+        <select id="premiumPaymentCountry" style="width:100%;padding:10px;border-radius:8px;margin:6px 0 12px;background:#101d32;color:#fff;border:1px solid #52647a">
+          ${countries.map(c => `<option value="${c[0]}" ${c[0] === 'MY' ? 'selected' : ''}>${c[1]}</option>`).join('')}
+        </select>
       </div>
       <div class="actions">
         <button class="gold" id="premiumMonthly" type="button">Monthly · RM20</button>
         <button class="gold" id="premiumYearly" type="button">Yearly · RM250</button>
       </div>`;
 
-    el('premiumMonthly').onclick = () => startCheckout(MONTHLY_PRICE);
-    el('premiumYearly').onclick = () => startCheckout(YEARLY_PRICE);
+    el('premiumMonthly').onclick = () => startCheckout('premium_monthly');
+    el('premiumYearly').onclick = () => startCheckout('premium_yearly');
   }
 
   async function loadData() {
@@ -822,7 +824,7 @@
     await refreshStatus();
   }
 
-  async function startCheckout(priceId) {
+  async function startCheckout(purpose) {
     if (!user || !session?.access_token) return alert('Please log in first.');
     if (premium) return alert('Your Premium subscription is already active.');
 
@@ -830,6 +832,7 @@
     buttons.forEach(b => b.disabled = true);
 
     try {
+      const countryCode = el('premiumPaymentCountry')?.value || 'MY';
       const response = await fetch(CHECKOUT_URL, {
         method: 'POST',
         headers: {
@@ -837,20 +840,22 @@
           'apikey': SUPABASE_KEY,
           'Authorization': `Bearer ${session.access_token}`
         },
-        body: JSON.stringify({ priceId })
+        body: JSON.stringify({ purpose, countryCode })
       });
       const data = await response.json();
-      if (!response.ok || !data.url) throw new Error(data.error || 'Checkout could not be created.');
+      if (!response.ok || !data.checkoutUrl) throw new Error(data.error || 'Checkout could not be created.');
 
-      const checkout = new URL(data.url);
-      if (checkout.hostname !== 'checkout.stripe.com') throw new Error('Unexpected checkout address.');
+      const checkout = new URL(data.checkoutUrl);
+      const allowedHosts = data.provider === 'toyyibpay'
+        ? ['dev.toyyibpay.com', 'toyyibpay.com']
+        : ['checkout.stripe.com'];
+      if (!allowedHosts.includes(checkout.hostname)) throw new Error('Unexpected checkout address.');
       window.location.assign(checkout.href);
     } catch (error) {
-      alert(error.message);
+      alert(error.message || 'Checkout could not be created.');
       buttons.forEach(b => b.disabled = false);
     }
   }
-
   function formData(form) {
     return Object.fromEntries(new FormData(form).entries());
   }
