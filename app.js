@@ -535,7 +535,7 @@
 
   function render() {
     renderDashboardEarnings();
-    const sorted = exportRecords.slice().sort((a,b) =>
+    const sorted = records.slice().sort((a,b) =>
       String(a.date || '').localeCompare(String(b.date || '')) ||
       Number(a.savedAt ? new Date(a.savedAt).getTime() : a.id) -
       Number(b.savedAt ? new Date(b.savedAt).getTime() : b.id)
@@ -796,7 +796,7 @@
       '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
     })[ch]);
 
-    const sorted = records.slice().sort((a,b) =>
+    const sorted = exportRecords.slice().sort((a,b) =>
       String(a.date || '').localeCompare(String(b.date || '')) ||
       Number(a.savedAt ? new Date(a.savedAt).getTime() : a.id) -
       Number(b.savedAt ? new Date(b.savedAt).getTime() : b.id)
