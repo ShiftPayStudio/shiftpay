@@ -746,9 +746,12 @@
       return;
     }
 
-    let report = window.open('', '_blank');
+    let report = null;
+    if (!window.ShiftPayAndroid) report = window.open('', '_blank');
     if (!report) {
-      // Android WebView blocks pop-up windows; use an in-page iframe instead.
+      // Android WebView uses an in-page report frame instead of a blocked popup.
+      const oldFrame = document.getElementById('shiftpayPdfFrame');
+      if (oldFrame) oldFrame.remove();
       const frame = document.createElement('iframe');
       frame.id = 'shiftpayPdfFrame';
       frame.title = 'ShiftPay PDF export';
@@ -892,6 +895,12 @@
           try{
             const blob=await makePdf();
             const file=new File([blob],'ShiftPay-Timesheet.pdf',{type:'application/pdf'});
+            if(window.ShiftPayAndroid&&typeof window.ShiftPayAndroid.saveFile==='function'){
+              const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
+              if(!window.ShiftPayAndroid.saveFile(file.name,file.type,data))throw new Error('Android could not save the PDF.');
+              button.textContent='Saved to Downloads';
+              return;
+            }
             if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
               await navigator.share({files:[file],title:'ShiftPay Timesheet',text:'My ShiftPay work timesheet'});
             }else{
