@@ -1,6 +1,6 @@
 /* ShiftPay Offline-First service worker */
 'use strict';
-const CACHE = 'shiftpay-offline-v45';
+const CACHE = 'shiftpay-offline-v46';
 const CORE = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ const CORE = [
   './contact.html',
   './guides.html',
   './app.js?v=20261211-prelaunchfix1',
-  './attendance.js?v=20261211-prelaunchfix1',
+  './attendance.js?v=20261211-prelaunchfix2',
   './smart-clock.js',
   './profile.js?v=20261211-prelaunchfix1',
   './salary-lock.js?v=20261211-pin-design2',
