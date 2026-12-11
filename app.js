@@ -366,11 +366,11 @@
       if (breakMinutes > minutes) return null;
       minutes -= breakMinutes;
     }
-
     const hours = minutes / 60;
     const regular = Math.min(hours, regularLimit);
     const ot = Math.max(0, hours - regularLimit);
-    const regularPay = regular * rate;
+    const paidDayStatus = ['Paid Leave','MC Paid','Public Holiday (Paid)'].includes(dayStatus);
+    const regularPay = paidDayStatus ? regularLimit * rate : regular * rate;
     const otPay = ot * rate * multiplier;
 
     current = {
@@ -439,7 +439,7 @@
     editingId = r.id;
 
     $('workDate').value = r.date || localDateString();
-    if ($('dayStatus')) $('dayStatus').value = r.status || 'Work';
+    if ($('dayStatus')) $('dayStatus').value = ({'Leave':'Unpaid Leave','MC':'MC Unpaid'})[r.status] || r.status || 'Work';
     $('hourlyRate').value = r.hourlyRate ?? '';
     $('startTime').value = r.startTime || '';
     $('endTime').value = r.endTime || '';
@@ -526,12 +526,9 @@
       Number(a.savedAt ? new Date(a.savedAt).getTime() : a.id) -
       Number(b.savedAt ? new Date(b.savedAt).getTime() : b.id)
     );
-
     const body = $('historyBody');
-
     if (body) {
       body.replaceChildren();
-
       if (!sorted.length) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
@@ -540,29 +537,36 @@
         tr.appendChild(td);
         body.appendChild(tr);
       }
-
       sorted.forEach(r => {
         const tr = document.createElement('tr');
-
+        const status = ({
+          'Work':'Work','Paid Leave':'Paid Leave','Unpaid Leave':'Unpaid Leave',
+          'MC Paid':'MC (Paid)','MC Unpaid':'MC (Unpaid)','Absent':'Absent',
+          'Rest Day':'Rest Day','Public Holiday (Paid)':'Public Holiday (Paid)',
+          'Leave':'Unpaid Leave','MC':'MC (Unpaid)'
+        })[r.status || 'Work'] || (r.status || 'Work');
         const values = [
-          r.date || '-',
-          r.startTime || r.clockIn || '—',
-          r.endTime || r.clockOut || '—',
+          r.date || '-', r.startTime || r.clockIn || '—', r.endTime || r.clockOut || '—',
           `${Number(r.hours || 0).toFixed(2)} h` +
-            (Number(r.ot || 0) > 0 ? ` · OT ${Number(r.ot).toFixed(2)} h` : ''),
-          money(r.total, r.currency || 'MYR'),
-          r.note || '-'
+            (Number(r.ot || 0) > 0 ? ` + ${Number(r.ot).toFixed(2)} OT` : ''),
+          status
         ];
-
         values.forEach(value => {
           const td = document.createElement('td');
           td.textContent = value;
           tr.appendChild(td);
         });
-
-        const action = document.createElement('td');
-        action.appendChild(makeActionButtons(r));
-        tr.appendChild(action);
+        const note = document.createElement('td');
+        const noteText = document.createElement('div');
+        noteText.textContent = r.note || '—';
+        note.appendChild(noteText);
+        const actions = makeActionButtons(r);
+        actions.style.marginTop = '6px';
+        note.appendChild(actions);
+        tr.appendChild(note);
+        const pay = document.createElement('td');
+        pay.textContent = money(r.total, r.currency || 'MYR');
+        tr.appendChild(pay);
         body.appendChild(tr);
       });
     }
@@ -697,11 +701,10 @@
           <td class="date">${esc(r.date || '-')}</td>
           <td>${esc(r.startTime || r.clockIn || '—')}</td>
           <td>${esc(r.endTime || r.clockOut || '—')}</td>
-          <td class="num">${fmt(r.hours)}</td>
-          <td class="num">${fmt(r.regular)}</td>
-          <td class="num">${fmt(r.ot)}</td>
-          <td class="num">${fmt(r.otMultiplier)}×</td>
+          <td class="num">${fmt(r.hours)} h${Number(r.ot || 0) > 0 ? ` + ${fmt(r.ot)} OT` : ''}</td>
+          <td>${esc(({'Leave':'Unpaid Leave','MC':'MC (Unpaid)','MC Paid':'MC (Paid)','MC Unpaid':'MC (Unpaid)'})[r.status] || r.status || 'Work')}</td>
           <td class="note">${esc(r.note || '—')}</td>
+          <td class="num">${esc(money(r.total, r.currency || 'MYR'))}</td>
         </tr>`;
       }).join('');
 
@@ -709,12 +712,12 @@
       reportHtml += `<section class="month">
         <h2>${esc(key === 'Undated' ? key : monthName(key))}</h2>
         <table><colgroup>
-          <col style="width:13%"><col style="width:10%"><col style="width:10%">
-          <col style="width:10%"><col style="width:10%"><col style="width:10%">
-          <col style="width:10%"><col style="width:27%">
+          <col style="width:12%"><col style="width:8%"><col style="width:8%">
+          <col style="width:14%"><col style="width:16%"><col style="width:20%">
+          <col style="width:12%">
         </colgroup><thead><tr>
           <th>Date</th><th>In</th><th>Out</th>
-          <th>Hours</th><th>Regular</th><th>OT hrs</th><th>OT ×</th><th>Note</th>
+          <th>Hours + OT</th><th>Pay Status</th><th>Note</th><th>Pay</th>
         </tr></thead><tbody>${rows}</tbody></table>
         <div class="summary">Total hours: <b>${fmt(sum('hours'))} h</b>
           &nbsp; | &nbsp; Regular: <b>${fmt(sum('regular'))} h</b>
