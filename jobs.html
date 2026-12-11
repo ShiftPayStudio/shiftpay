@@ -126,7 +126,7 @@ async function startJobPayment(jobId,countryCode='MY'){
     const checkout=new URL(data.checkoutUrl);
     const allowed=data.provider==='toyyibpay'?(data.providerMode==='sandbox'?['dev.toyyibpay.com']:data.providerMode==='live'?['toyyibpay.com']:[]):['checkout.stripe.com'];
     if(!allowed.includes(checkout.hostname))throw new Error('Unexpected checkout address.');
-    window.location.assign(checkout.href);
+    window.top.location.href=checkout.href;
     return true;
   }catch(error){
     message('Vacancy saved, but payment could not start: '+(error.message||'Please try again from My job posts.'),true);
