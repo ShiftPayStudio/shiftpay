@@ -73,15 +73,21 @@ Deno.serve(async (req) => {
         if (!order.job_id) return new Response("Job payment has no vacancy reference", { status: 400 });
 
         const { data: job, error: jobReadError } = await supabase.from("shiftpay_jobs")
-          .select("id,employer_id").eq("id", order.job_id).maybeSingle();
+          .select("id,status,employer_id").eq("id", order.job_id).maybeSingle();
         if (jobReadError || !job || job.employer_id !== order.user_id) {
           return new Response("Vacancy ownership mismatch", { status: 400 });
         }
+        if (job.status === "rejected") {
+          return new Response("This vacancy was rejected and cannot be published automatically", { status: 409 });
+        }
+        const paidAt = new Date().toISOString();
         const { error: jobError } = await supabase.from("shiftpay_jobs").update({
           payment_status: "paid",
           payment_provider: "stripe",
           payment_order_id: order.id,
-          paid_at: new Date().toISOString()
+          paid_at: paidAt,
+          status: "published",
+          expires_at: new Date(Date.now() + 7 * 86400000).toISOString()
         }).eq("id", order.job_id).eq("employer_id", order.user_id);
         if (jobError) throw jobError;
       } else {
