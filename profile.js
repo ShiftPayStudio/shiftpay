@@ -106,9 +106,9 @@
       g.steps.forEach(step=>{ const li=document.createElement('li'); li.textContent=step; list.appendChild(li); });
     }
     const apkText={
-      en:['Get ShiftPay for Android','The installable Android APK is not published yet. The download will be enabled when a signed APK is ready.'],
-      ms:['Dapatkan ShiftPay untuk Android','Fail APK Android belum diterbitkan. Muat turun akan diaktifkan apabila APK yang boleh dipasang sudah siap.'],
-      id:['Dapatkan ShiftPay untuk Android','File APK Android belum diterbitkan. Unduhan akan diaktifkan setelah APK siap dipasang.'],
+      en:['Get ShiftPay for Android','The Android APK is not published yet. The download will be enabled after a signed release is ready.'],
+      ms:['Dapatkan ShiftPay untuk Android','Fail APK Android belum diterbitkan. Muat turun akan diaktifkan selepas keluaran bertandatangan siap.'],
+      id:['Dapatkan ShiftPay untuk Android','File APK Android belum diterbitkan. Unduhan akan diaktifkan setelah rilis bertanda tangan siap.'],
       es:['Obtener ShiftPay para Android','El APK de Android aún no está publicado. La descarga se activará cuando esté listo.'],
       fr:['Obtenir ShiftPay pour Android','Le fichier APK Android n’est pas encore publié. Le téléchargement sera activé lorsqu’il sera prêt.'],
       zh:['获取 Android 版 ShiftPay','Android APK 尚未发布。安装包准备好后将启用下载。'],
