@@ -308,9 +308,24 @@ Deno.serve(async (req) => {
         .eq("id", orderId)
         .eq("status", "pending");
     }
-    console.error("create-payment:", error);
+    const errorInfo = error && typeof error === "object"
+      ? error as Record<string, unknown>
+      : null;
+    const errorMessage = error instanceof Error
+      ? error.message
+      : String(errorInfo?.message || errorInfo?.msg || errorInfo?.error_description || error || "Unknown payment setup error.");
+    console.error("create-payment diagnostic:", {
+      message: errorMessage,
+      code: errorInfo?.code || null,
+      details: errorInfo?.details || null,
+      hint: errorInfo?.hint || null,
+      name: errorInfo?.name || null,
+      orderId,
+      version: VERSION
+    });
     return json({
-      error: error instanceof Error ? error.message : "Payment setup failed.",
+      error: errorMessage,
+      errorCode: errorInfo?.code || null,
       functionVersion: VERSION
     }, 400);
   }
