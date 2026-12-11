@@ -1,0 +1,116 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const base='http://127.0.0.1:4173';
+const out=path.join(process.cwd(),'test-downloads');
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:true});
+const failures=[];
+function assert(ok,msg){if(!ok)failures.push(msg);}
+async function noHorizontalOverflow(page,label){
+  const result=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
+  assert(result.scroll<=result.width+2 && result.body<=result.width+2, label+' horizontal overflow: '+JSON.stringify(result));
+}
+try{
+  const page=await browser.newPage({viewport:{width:360,height:800},acceptDownloads:true});
+  page.on('pageerror',e=>failures.push('Browser page error: '+e.message));
+  await page.goto(base+'/tools.html',{waitUntil:'domcontentloaded'});
+  await page.waitForSelector('#wordEditor');
+  await page.waitForFunction(()=>!!window.PDFLib,{timeout:25000});
+  await noHorizontalOverflow(page,'Tools 360px');
+
+  // Word document download
+  await page.locator('[data-open="word"]').click();
+  await page.locator('#docTitle').fill('ShiftPay QA Document');
+  await page.locator('#wordEditor').fill('ShiftPay pre-launch download test');
+  let dl=await Promise.all([page.waitForEvent('download'),page.locator('#downloadDoc').click()]);
+  let file=path.join(out,await dl[0].suggestedFilename());
+  await dl[0].saveAs(file);
+  assert(fs.existsSync(file)&&fs.statSync(file).size>100,'Word .doc download failed');
+
+  // CSV download
+  await page.locator('[data-open="csv"]').click();
+  await page.locator('#csvData').fill('Date,Description,Amount\n2026-12-11,QA,100');
+  dl=await Promise.all([page.waitForEvent('download'),page.locator('#downloadCsv').click()]);
+  file=path.join(out,await dl[0].suggestedFilename());
+  await dl[0].saveAs(file);
+  assert(fs.readFileSync(file,'utf8').includes('Description'),'CSV content missing');
+
+  // Resume download
+  await page.locator('[data-open="resume"]').click();
+  await page.locator('#cvName').fill('ShiftPay QA');
+  await page.locator('#cvRole').fill('Test Candidate');
+  await page.locator('#cvSummary').fill('A concise professional summary.');
+  dl=await Promise.all([page.waitForEvent('download'),page.locator('#downloadResumeHtml').click()]);
+  file=path.join(out,await dl[0].suggestedFilename());
+  await dl[0].saveAs(file);
+  assert(fs.readFileSync(file,'utf8').includes('ShiftPay QA'),'Resume HTML content missing');
+
+  // Create two tiny PDFs in the browser, then test the merge download.
+  const pdfBytes=await page.evaluate(async()=>{
+    const doc=await PDFLib.PDFDocument.create();doc.addPage();
+    return Array.from(await doc.save());
+  });
+  await page.locator('[data-open="pdf"]').click();
+  await page.locator('#pdfFiles').setInputFiles([
+    {name:'one.pdf',mimeType:'application/pdf',buffer:Buffer.from(pdfBytes)},
+    {name:'two.pdf',mimeType:'application/pdf',buffer:Buffer.from(pdfBytes)}
+  ]);
+  dl=await Promise.all([page.waitForEvent('download'),page.locator('#mergePdf').click()]);
+  file=path.join(out,await dl[0].suggestedFilename());
+  await dl[0].saveAs(file);
+  assert(fs.readFileSync(file).subarray(0,4).toString()==='%PDF','Merged PDF is invalid');
+
+  // Photo-to-PDF download
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j1WQAAAAASUVORK5CYII=','base64');
+  await page.locator('#imageFiles').setInputFiles({name:'pixel.png',mimeType:'image/png',buffer:png});
+  dl=await Promise.all([page.waitForEvent('download'),page.locator('#imagesPdf').click()]);
+  file=path.join(out,await dl[0].suggestedFilename());
+  await dl[0].saveAs(file);
+  assert(fs.readFileSync(file).subarray(0,4).toString()==='%PDF','Photo PDF is invalid');
+
+  for(const width of [320,360,390,768]){
+    await page.setViewportSize({width,height:800});
+    await noHorizontalOverflow(page,'Tools '+width+'px');
+  }
+
+  // Career Hub: test the actual five cards and responsive layout.
+  const jobsPage=await browser.newPage({viewport:{width:360,height:800}});
+  jobsPage.on('pageerror',e=>failures.push('Career Hub browser error: '+e.message));
+  await jobsPage.route('https://sfiovkercsdxvbwpnbup.supabase.co/**',route=>route.fulfill({status:200,contentType:'application/json',body:'[]'}));
+  await jobsPage.goto(base+'/jobs.html',{waitUntil:'domcontentloaded'});
+  await jobsPage.waitForFunction(()=>document.querySelectorAll('#jobList .job').length===5,{timeout:20000});
+  const cardData=await jobsPage.locator('#jobList .job').evaluateAll(cards=>cards.map(c=>({text:c.innerText,salary:c.querySelector('.salary')?.innerText})));
+  assert(cardData.length===5,'Career Hub did not render exactly five source listings');
+  assert(cardData.slice(0,4).every(c=>c.text.includes('Malaysia')),'First four Career Hub listings are not Malaysia listings');
+  assert(cardData[4].text.includes('Canada')||cardData[4].text.includes('United States')||cardData[4].text.includes('International'),'Fifth Career Hub listing is not overseas');
+  assert(cardData.every(c=>c.salary&&!c.salary.includes('not disclosed')),'Career Hub contains a card without disclosed salary');
+  await noHorizontalOverflow(jobsPage,'Career Hub 360px');
+  for(const width of [320,390,768]){
+    await jobsPage.setViewportSize({width,height:800});
+    await noHorizontalOverflow(jobsPage,'Career Hub '+width+'px');
+  }
+
+  // Main shell: reveal authenticated layout for visual overflow and iframe sizing checks.
+  const home=await browser.newPage({viewport:{width:360,height:800}});
+  home.on('pageerror',e=>failures.push('Main app browser error: '+e.message));
+  await home.route('https://sfiovkercsdxvbwpnbup.supabase.co/**',route=>route.fulfill({status:200,contentType:'application/json',body:'[]'}));
+  await home.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
+  await home.evaluate(()=>{document.body.classList.add('sp-authenticated');document.querySelector('.sp-welcome')?.remove();});
+  await home.waitForTimeout(2500);
+  await home.evaluate(()=>{document.body.classList.add('sp-authenticated');document.querySelector('.sp-welcome')?.remove();});
+  await noHorizontalOverflow(home,'Main app 360px');
+  await home.waitForTimeout(2500);
+  const frameHeights=await home.evaluate(()=>({jobs:document.getElementById('jobsPortalFrame')?.style.height,tools:document.getElementById('toolsPortalFrame')?.style.height}));
+  assert(Boolean(frameHeights.jobs&&frameHeights.tools),'Main app iframe height messages were not received: '+JSON.stringify(frameHeights));
+  for(const width of [320,390,768]){
+    await home.setViewportSize({width,height:800});
+    await noHorizontalOverflow(home,'Main app '+width+'px');
+  }
+
+  await jobsPage.close();await home.close();await page.close();
+}catch(e){failures.push(e.stack||String(e));}
+finally{await browser.close();}
+if(failures.length){console.error('BROWSER QA FAILED');for(const f of failures)console.error(' - '+f);process.exit(1);}
+console.log('BROWSER QA PASSED: Word, CSV, resume HTML, merged PDF, photo PDF, Career Hub 4+1 feed, and 320/360/390/768px overflow checks.');
