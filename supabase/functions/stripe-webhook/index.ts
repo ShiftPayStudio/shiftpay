@@ -6,83 +6,111 @@ Deno.serve(async (req) => {
 
   const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
   const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
-  if (!stripeKey || !webhookSecret) return new Response("Stripe is not configured", { status: 503 });
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!stripeKey || !webhookSecret || !supabaseUrl || !serviceKey) {
+    return new Response("Stripe payment service is not configured", { status: 503 });
+  }
 
   try {
     const signature = req.headers.get("stripe-signature");
     if (!signature) return new Response("Missing Stripe signature", { status: 400 });
     const rawBody = await req.text();
     const stripe = new Stripe(stripeKey);
-    const cryptoProvider = Stripe.createSubtleCryptoProvider();
     const event = await stripe.webhooks.constructEventAsync(
-      rawBody, signature, webhookSecret, undefined, cryptoProvider
+      rawBody, signature, webhookSecret, undefined, Stripe.createSubtleCryptoProvider()
     );
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-      { auth: { persistSession: false, autoRefreshToken: false } }
-    );
-
-    const markOrderPaid = async (orderId: string) => {
-      const { data: order } = await supabase.from("shiftpay_payment_orders")
-        .select("*").eq("id", orderId).maybeSingle();
-      if (!order) return null;
-      if (order.status !== "paid") {
-        await supabase.from("shiftpay_payment_orders").update({
-          status: "paid", paid_at: new Date().toISOString(), updated_at: new Date().toISOString()
-        }).eq("id", order.id).eq("status", "pending");
-      }
-      return order;
-    };
+    const supabase = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
 
     const activatePremium = async (userId: string, subscription: Stripe.Subscription) => {
       const expiry = new Date(subscription.current_period_end * 1000).toISOString();
       const state = subscription.status === "active" || subscription.status === "trialing"
         ? "active" : "inactive";
+      const { data: existing, error: readError } = await supabase.from("subscriptions")
+        .select("started_at").eq("user_id", userId).maybeSingle();
+      if (readError) throw readError;
       const { error } = await supabase.from("subscriptions").upsert({
         user_id: userId,
         status: state,
-        started_at: new Date().toISOString(),
-        expires_at: expiry
+        started_at: existing?.started_at || new Date().toISOString(),
+        expires_at: expiry,
+        updated_at: new Date().toISOString()
       }, { onConflict: "user_id" });
       if (error) throw error;
     };
 
-    if (event.type === "checkout.session.completed") {
+    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const session = event.data.object as Stripe.Checkout.Session;
       const orderId = session.metadata?.order_id || session.client_reference_id;
       if (!orderId) return new Response("Missing payment order reference", { status: 400 });
 
-      const { data: pendingOrder } = await supabase.from("shiftpay_payment_orders")
-        .select("purpose").eq("id", orderId).maybeSingle();
-      if (!pendingOrder) return new Response("Payment order not found", { status: 404 });
-      if (pendingOrder.purpose === "job_ad" && session.payment_status !== "paid") {
-        return new Response(JSON.stringify({ received: true, pending: true }), {
-          headers: { "Content-Type": "application/json" }
-        });
+      const { data: order, error } = await supabase.from("shiftpay_payment_orders")
+        .select("*").eq("id", orderId).eq("provider", "stripe").maybeSingle();
+      if (error || !order) return new Response("Payment order not found", { status: 404 });
+      if (order.status === "paid") return new Response(JSON.stringify({ received: true, duplicate: true }), {
+        headers: { "Content-Type": "application/json" }
+      });
+      if (session.metadata?.user_id && session.metadata.user_id !== order.user_id) {
+        return new Response("Payment user mismatch", { status: 400 });
       }
-      const order = await markOrderPaid(orderId);
-      if (!order) return new Response("Payment order not found", { status: 404 });
+      if (session.metadata?.purpose && session.metadata.purpose !== order.purpose) {
+        return new Response("Payment purpose mismatch", { status: 400 });
+      }
 
-      if (order.purpose === "job_ad" && session.payment_status === "paid" && order.job_id) {
-        const { error } = await supabase.from("shiftpay_jobs").update({
-          payment_status: "paid", payment_provider: "stripe",
-          payment_order_id: order.id, paid_at: new Date().toISOString()
+      if (order.purpose === "job_ad") {
+        if (session.payment_status !== "paid") {
+          return new Response(JSON.stringify({ received: true, pending: true }), {
+            headers: { "Content-Type": "application/json" }
+          });
+        }
+        if (Number(session.amount_total) !== Number(order.amount_cents) ||
+            String(session.currency || "").toUpperCase() !== String(order.currency).toUpperCase()) {
+          return new Response("Payment amount or currency mismatch", { status: 400 });
+        }
+        if (!order.job_id) return new Response("Job payment has no vacancy reference", { status: 400 });
+
+        const { data: job, error: jobReadError } = await supabase.from("shiftpay_jobs")
+          .select("id,employer_id").eq("id", order.job_id).maybeSingle();
+        if (jobReadError || !job || job.employer_id !== order.user_id) {
+          return new Response("Vacancy ownership mismatch", { status: 400 });
+        }
+        const { error: jobError } = await supabase.from("shiftpay_jobs").update({
+          payment_status: "paid",
+          payment_provider: "stripe",
+          payment_order_id: order.id,
+          paid_at: new Date().toISOString()
         }).eq("id", order.job_id).eq("employer_id", order.user_id);
-        if (error) throw error;
-      }
-
-      if ((order.purpose === "premium_monthly" || order.purpose === "premium_yearly") &&
-          session.mode === "subscription" && session.subscription) {
+        if (jobError) throw jobError;
+      } else {
+        if (session.mode !== "subscription" ||
+            (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") ||
+            !session.subscription) {
+          return new Response("Premium subscription payment is not complete", { status: 400 });
+        }
         const subscription = await stripe.subscriptions.retrieve(String(session.subscription));
+        if (subscription.metadata?.user_id !== order.user_id ||
+            subscription.metadata?.purpose !== order.purpose) {
+          return new Response("Stripe subscription metadata mismatch", { status: 400 });
+        }
         await activatePremium(order.user_id, subscription);
       }
+
+      const { error: paidError } = await supabase.from("shiftpay_payment_orders").update({
+        status: "paid",
+        paid_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        provider_checkout_id: session.id
+      }).eq("id", order.id).in("status", ["pending", "failed"]);
+      if (paidError) throw paidError;
     }
 
     if (event.type === "invoice.paid") {
       const invoice = event.data.object as Stripe.Invoice;
-      const subId = typeof invoice.subscription === "string" ? invoice.subscription : invoice.subscription?.id;
+      const subId = typeof invoice.subscription === "string"
+        ? invoice.subscription : invoice.subscription?.id;
       if (subId) {
         const subscription = await stripe.subscriptions.retrieve(subId);
         const userId = subscription.metadata?.user_id;
