@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 20
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       PROJECT_REF: sfiovkercsdxvbwpnbup
 
     steps:
@@ -43,8 +43,8 @@ jobs:
             echo "::error::Missing GitHub Actions secret SUPABASE_ACCESS_TOKEN."
             exit 1
           fi
-          if [[ "${{ inputs.deploy_database }}" == "true" && -z "${SUPABASE_DB_PASSWORD}" ]]; then
-            echo "::error::Missing GitHub Actions secret SUPABASE_DB_PASSWORD."
+          if [[ "${{ inputs.deploy_database }}" == "true" && -z "${SUPABASE_DB_URL}" ]]; then
+            echo "::error::Missing GitHub Actions secret SUPABASE_DB_URL."
             exit 1
           fi
 
@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          supabase db push --remote="${PROJECT_REF}" --password "${SUPABASE_DB_PASSWORD}" --yes
+          supabase db push --remote="${SUPABASE_DB_URL}" --yes
 
       - name: Deploy create-payment
         if: ${{ inputs.deploy_functions }}
