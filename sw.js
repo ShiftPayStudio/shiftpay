@@ -12,7 +12,7 @@ const CORE = [
   './terms.html',
   './contact.html',
   './guides.html',
-  './app.js?v=20261212-record-export-v2',
+  './app.js?v=20261212-record-export-v3',
   './attendance.js?v=20261211-prelaunchfix2',
   './smart-clock.js',
   './profile.js?v=20261211-prelaunchfix1',
