@@ -920,7 +920,7 @@
               button.textContent='Saved to Downloads';
               return;
             }
-            const url=URL.createObjectURL(blob);const toolbar=document.querySelector('.toolbar');let link=document.getElementById('timesheetDownloadLink');if(link)link.remove();link=document.createElement('a');link.id='timesheetDownloadLink';link.href=url;link.download='ShiftPay-Timesheet.pdf';link.textContent='Tap here to download PDF';link.style.cssText='display:inline-block;padding:10px 14px;background:#17385f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700';toolbar.appendChild(link);link.scrollIntoView({behavior:'smooth',block:'nearest'});
+            const url=URL.createObjectURL(blob);const toolbar=document.querySelector('.toolbar');let link=document.getElementById('timesheetDownloadLink');if(link)link.remove();link=document.createElement('a');link.id='timesheetDownloadLink';link.href=url;link.download='ShiftPay-Timesheet.pdf';link.textContent='Download PDF again';link.style.cssText='display:inline-block;padding:10px 14px;background:#17385f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700';toolbar.appendChild(link);link.click();link.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>URL.revokeObjectURL(url),30000);
           }catch(error){alert(error.message||'Unable to download PDF. Use Print instead.');}
           finally{button.disabled=false;button.textContent='Download PDF';}
         }

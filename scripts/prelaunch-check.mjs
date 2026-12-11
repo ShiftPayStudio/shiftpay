@@ -64,6 +64,8 @@ if (feed) {
   }
 }
 
+const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+if (!app.includes("link.id='timesheetDownloadLink'") || !app.includes("link.click();") || !app.includes('URL.revokeObjectURL(url),30000')) errors.push('Work History PDF must auto-download and keep its object URL alive long enough.');
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 if (!/id="downloadApk"[^>]*href="https:\/\/github\.com\/ShiftPayStudio\/shiftpay\/releases\/download\/v1\.0\.8\/app-debug\.apk"/.test(index)) errors.push('APK download must point to the current published release.');
 if (!index.includes('shiftpay-jobs-resize')) errors.push('Main page is missing Career Hub iframe resize handling.');
