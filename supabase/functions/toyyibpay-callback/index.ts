@@ -171,9 +171,19 @@ Deno.serve(async (req) => {
     const now = new Date();
     const paidAt = now.toISOString();
 
-    // Update the matching job payment only. Publishing remains an Admin action.
+    // Verified payment immediately publishes the vacancy for seven days.
     if (order.purpose === "job_ad") {
       if (!order.job_id) return reply("Job payment is missing its job reference", 409);
+
+      const { data: job, error: jobReadError } = await supabase
+        .from("shiftpay_jobs")
+        .select("id,status,employer_id")
+        .eq("id", order.job_id)
+        .eq("employer_id", order.user_id)
+        .maybeSingle();
+
+      if (jobReadError || !job) return reply("Vacancy not found for this payment", 404);
+      if (job.status === "rejected") return reply("This vacancy was rejected and cannot be published automatically", 409);
 
       const { error } = await supabase
         .from("shiftpay_jobs")
@@ -181,7 +191,9 @@ Deno.serve(async (req) => {
           payment_status: "paid",
           payment_provider: "toyyibpay",
           payment_order_id: order.id,
-          paid_at: paidAt
+          paid_at: paidAt,
+          status: "published",
+          expires_at: new Date(now.getTime() + 7 * 86400000).toISOString()
         })
         .eq("id", order.job_id)
         .eq("employer_id", order.user_id);
