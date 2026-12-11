@@ -814,9 +814,9 @@
       reportHtml += `<section class="month">
         <h2>${esc(key === 'Undated' ? key : monthName(key))}</h2>
         <table class="work-table"><colgroup>
-          <col style="width:13%"><col style="width:9%"><col style="width:9%">
-          <col style="width:13%"><col style="width:15%"><col style="width:23%">
-          <col style="width:18%">
+          <col style="width:17%"><col style="width:11%"><col style="width:11%">
+          <col style="width:13%"><col style="width:15%"><col style="width:17%">
+          <col style="width:16%">
         </colgroup><thead><tr>
           <th>Date</th><th>In</th><th>Out</th>
           <th>Hours + OT</th><th>Pay Status</th><th>Note</th><th>Pay</th>
@@ -854,7 +854,7 @@
       td{border-bottom:1px solid #d8e0e9;padding:7px 4px;font-size:7.5px;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
       tbody tr:nth-child(even){background:#f2f6fa}
       .num{text-align:right;white-space:normal;font-variant-numeric:tabular-nums}
-      .work-table .date,.work-table td:nth-child(2),.work-table td:nth-child(3){white-space:nowrap;overflow-wrap:normal;min-width:0}.work-table th:nth-child(1),.work-table td:nth-child(1),.work-table th:nth-child(2),.work-table td:nth-child(2),.work-table th:nth-child(3),.work-table td:nth-child(3){padding-left:7px;padding-right:7px;text-align:center}
+      .work-table .date,.work-table td:nth-child(2),.work-table td:nth-child(3){white-space:nowrap;overflow-wrap:normal;min-width:0}.work-table th:nth-child(1),.work-table td:nth-child(1){padding-left:13px;padding-right:15px;text-align:center;border-right:1px solid #e6edf5}.work-table th:nth-child(2),.work-table td:nth-child(2){padding-left:13px;padding-right:15px;text-align:center;border-right:1px solid #e6edf5}.work-table th:nth-child(3),.work-table td:nth-child(3){padding-left:12px;padding-right:12px;text-align:center}
       .work-table td:nth-child(4){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
       .work-table td:nth-child(5){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
       .work-table td:last-child{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
