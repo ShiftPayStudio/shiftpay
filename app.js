@@ -907,7 +907,7 @@
       .footer{margin-top:18px;color:#64748b;font-size:8px;text-align:right}
       @media screen{body{padding:18px;background:#eef2f6}.page{background:white;padding:20px;max-width:1100px;width:100%;margin:auto;box-shadow:0 2px 15px #0002}}
       @media print{.toolbar{display:none!important}body{padding:0}.page{box-shadow:none;padding:0}.month{break-inside:auto}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}}
-      </style></head><body><div class="page" id="timesheetContent">
+      </style><script src="${esc(new URL('./html2pdf.bundle.min.js', window.location.href).href)}"></script></head><body><div class="page" id="timesheetContent">
       <header><h1>ShiftPay — Work Timesheet</h1>
       <p>Generated: ${esc(new Date().toLocaleString(locale()))} &nbsp; | &nbsp; Records: ${sorted.length}</p></header>
       ${reportHtml}
@@ -924,11 +924,19 @@
         const content=document.getElementById('timesheetContent');
         const options={margin:8,filename:'ShiftPay-Timesheet.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:1100},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},pagebreak:{mode:['css','legacy']}};
         async function makePdf(){
-          const engine=window.html2pdf||(window.opener&&window.opener.html2pdf)||(window.parent&&window.parent.html2pdf);
+          const engine=window.html2pdf;
           if(!engine)throw new Error('PDF engine is not ready. Return to ShiftPay and retry when the page is online.');
           if(!content||!content.querySelector('tbody tr'))throw new Error('The timesheet has no visible work records. Return to Work History and check the records.');
+          if(document.fonts?.ready)await document.fonts.ready;
           await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-          const pdf=await engine().set(options).from(content).toPdf().get('pdf');
+          const worker=engine().set(options).from(content);
+          const canvas=await worker.toCanvas().get('canvas');
+          if(!canvas||canvas.width<200||canvas.height<100)throw new Error('The timesheet preview could not be rendered. Please retry.');
+          const pixels=canvas.getContext('2d')?.getImageData(0,0,canvas.width,canvas.height).data;
+          let visiblePixels=0;
+          if(pixels)for(let i=0;i<pixels.length;i+=4)if(pixels[i]<245||pixels[i+1]<245||pixels[i+2]<245){visiblePixels++;if(visiblePixels>100)break;}
+          if(visiblePixels<100)throw new Error('The timesheet rendered as a blank page. Please retry.');
+          const pdf=await worker.toPdf().get('pdf');
           if(!pdf||typeof pdf.output!=='function')throw new Error('The PDF engine could not render the timesheet. Please retry.');
           const blob=pdf.output('blob');
           if(!blob||blob.size<1000)throw new Error('The PDF was generated without its timesheet content. Please retry.');
@@ -981,7 +989,6 @@
       })();
       <\/script></body></html>`);
     report.document.close();
-    try { report.html2pdf = window.html2pdf; } catch (_) {}
   }
 
   function start() {
