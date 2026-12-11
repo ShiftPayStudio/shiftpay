@@ -858,16 +858,19 @@
       td{border-bottom:1px solid #d8e0e9;padding:7px 4px;font-size:7.5px;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
       tbody tr:nth-child(even){background:#f2f6fa}
       .num{text-align:right;white-space:normal;font-variant-numeric:tabular-nums}
-      .work-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed}
-      .work-table th,.work-table td{text-align:left;padding:11px;border-bottom:1px solid #d8e0e8;font-size:11px;vertical-align:middle}
-      .work-table th{color:#526174;white-space:nowrap;background:#e8eef5}
-      .work-table th:nth-child(1),.work-table td:nth-child(1){width:13%;min-width:105px;white-space:nowrap}
-      .work-table th:nth-child(2),.work-table td:nth-child(2),.work-table th:nth-child(3),.work-table td:nth-child(3){width:9%;min-width:76px;white-space:nowrap}
-      .work-table td:nth-child(6){overflow-wrap:anywhere;word-break:break-word}
-      .work-table th:nth-child(7),.work-table td:nth-child(7){white-space:nowrap;font-variant-numeric:tabular-nums}
-      .hours-cell span{display:block;line-height:1.25}
+      .work-table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed}
+      .work-table th,.work-table td{text-align:left;padding:7px 5px;border-bottom:1px solid #d8e0e8;font-size:8px;line-height:1.35;vertical-align:top;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+      .work-table th{color:#526174;background:#e8eef5;font-size:7.5px}
+      .work-table th:nth-child(1),.work-table td:nth-child(1){width:11%;font-variant-numeric:tabular-nums}
+      .work-table th:nth-child(2),.work-table td:nth-child(2),.work-table th:nth-child(3),.work-table td:nth-child(3){width:8%;font-variant-numeric:tabular-nums}
+      .work-table th:nth-child(4),.work-table td:nth-child(4){width:14%}
+      .work-table th:nth-child(5),.work-table td:nth-child(5){width:17%}
+      .work-table th:nth-child(6),.work-table td:nth-child(6){width:27%;overflow-wrap:anywhere;word-break:break-word}
+      .work-table th:nth-child(7),.work-table td:nth-child(7){width:15%;font-variant-numeric:tabular-nums}
+      .hours-cell span{display:block;line-height:1.3}
       .hours-cell .ot-line{margin-top:2px;font-size:7px;color:#334155}
       .note{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+      @media screen and (max-width:700px){body{padding:8px}.page{padding:12px}.work-table th,.work-table td{padding:5px 3px;font-size:7px}.toolbar{gap:6px}.toolbar button{flex:1 1 42%;padding:10px 8px;font-size:10px}}
       .summary{margin-top:8px;padding:8px 10px;background:#edf3f9;border-left:3px solid #3478f6;font-size:9px}.salary-summary-title{font-size:11px;color:#17385f;margin:12px 0 5px}.salary-summary{min-width:0}.salary-summary th,.salary-summary td{font-size:8px;padding:6px 5px}.salary-summary th{background:#e2ebf5;color:#17385f}.salary-summary td{background:#fff;color:#182333}
       .footer{margin-top:18px;color:#64748b;font-size:8px;text-align:right}
       @media screen{body{padding:18px;background:#eef2f6}.page{background:white;padding:20px;max-width:1100px;width:100%;margin:auto;box-shadow:0 2px 15px #0002}}
@@ -920,7 +923,7 @@
               button.textContent='Saved to Downloads';
               return;
             }
-            const url=URL.createObjectURL(blob);const toolbar=document.querySelector('.toolbar');let link=document.getElementById('timesheetDownloadLink');if(link)link.remove();link=document.createElement('a');link.id='timesheetDownloadLink';link.href=url;link.download='ShiftPay-Timesheet.pdf';link.textContent='Download PDF again';link.style.cssText='display:inline-block;padding:10px 14px;background:#17385f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700';toolbar.appendChild(link);link.click();link.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>URL.revokeObjectURL(url),30000);
+            const url=URL.createObjectURL(blob);const toolbar=document.querySelector('.toolbar');let link=document.getElementById('timesheetDownloadLink');if(link){if(link.dataset.objectUrl)URL.revokeObjectURL(link.dataset.objectUrl);link.remove();}link=document.createElement('a');link.id='timesheetDownloadLink';link.href=url;link.download='ShiftPay-Timesheet.pdf';link.dataset.objectUrl=url;link.textContent='Download PDF again';link.style.cssText='display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 14px;background:#17385f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700';toolbar.appendChild(link);link.click();button.textContent='Download started';setTimeout(()=>{if(link.isConnected)link.remove();},60000);
           }catch(error){alert(error.message||'Unable to download PDF. Use Print instead.');}
           finally{button.disabled=false;button.textContent='Download PDF';}
         }
