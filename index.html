@@ -87,6 +87,15 @@ body:not(.sp-authenticated) .app,body:not(.sp-authenticated) .mobile{display:non
    <div class="sp-welcome-copy"><h1>Your All-in-One<br>Productivity Hub</h1><p>Calculate salary, manage shifts, create professional resumes and more — all in one app!</p></div>
    <div class="sp-device-stage" aria-hidden="true"><div class="sp-device-glow"></div><div class="sp-device"><div class="sp-device-notch"></div><div class="sp-device-grid"><div class="sp-device-app">▦<small>Salary<br>Calculator</small></div><div class="sp-device-app">▣<small>Shift<br>Planner</small></div><div class="sp-device-app">▤<small>Resume<br>Builder</small></div><div class="sp-device-app">⚒<small>Tools<br>& Utilities</small></div></div></div><div class="sp-floating-calendar">▦<br><span style="color:#12b86b">✓ ✓</span></div><div class="sp-floating-coins">🪙</div></div>
   </section>
+<section class="section panel" id="backupSection" data-page="history" style="margin-top:14px">
+ <div class="section-head"><div><h2>Data Backup & Restore</h2><p>Keep a copy of your attendance and salary records before changing or reinstalling your device.</p></div></div>
+ <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+  <button class="primary" id="backupExport" type="button">Download Backup</button>
+  <label class="secondary" for="backupImportFile" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:10px;cursor:pointer">Restore Backup</label>
+  <input id="backupImportFile" type="file" accept=".json,application/json" style="display:none">
+ </div>
+ <p id="backupStatus" role="status" aria-live="polite" style="margin:10px 0 0;color:var(--muted)">Backup is stored in a file you control. It is not cloud sync.</p>
+</section>
   <section class="sp-welcome-start">
    <h2>Get Started</h2><p>Create your account to unlock all features</p>
    <div class="sp-auth-actions"><button class="sp-auth-main" id="spShowSignup" type="button">♟ &nbsp; Create Account &nbsp; ›</button><button class="sp-auth-login" id="spShowLogin" type="button">↪ &nbsp; Login &nbsp; ›</button></div>
@@ -302,6 +311,7 @@ body:not(.sp-authenticated) .app,body:not(.sp-authenticated) .mobile{display:non
 <script src="salary-lock.js?v=20261211-pin-design2"></script>
 <script src="smart-clock.js"></script>
 <script src="attendance.js?v=20261211-prelaunchfix2"></script>
+<script src="backup.js?v=20261212-backup-v1"></script>
 <script>
 document.querySelectorAll('.range button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.range button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}));
 
