@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Daily ShiftPay Career Hub sync: publish up to five active, salary-disclosed jobs."""
 import json
-import os
 import re
 import sys
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -31,7 +29,7 @@ class TextOnly(HTMLParser):
 def clean_text(value, limit=700):
     parser = TextOnly()
     parser.feed(str(value or ""))
-    text = re.sub(r"\\s+", " ", " ".join(parser.parts)).strip()
+    text = re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
     return text[:limit]
 
 def request_json(url):
