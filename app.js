@@ -927,8 +927,12 @@
           const engine=window.html2pdf||(window.opener&&window.opener.html2pdf)||(window.parent&&window.parent.html2pdf);
           if(!engine)throw new Error('PDF engine is not ready. Return to ShiftPay and retry when the page is online.');
           if(!content||!content.querySelector('tbody tr'))throw new Error('The timesheet has no visible work records. Return to Work History and check the records.');
-          const blob=await engine().set(options).from(content).outputPdf('blob');
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+          const pdf=await engine().set(options).from(content).toPdf().get('pdf');
+          if(!pdf||typeof pdf.output!=='function')throw new Error('The PDF engine could not render the timesheet. Please retry.');
+          const blob=pdf.output('blob');
           if(!blob||blob.size<1000)throw new Error('The PDF was generated without its timesheet content. Please retry.');
+          if(typeof pdf.getNumberOfPages==='function'&&pdf.getNumberOfPages()<1)throw new Error('The timesheet PDF has no pages. Please retry.');
           return blob;
         }
         async function sharePdf(){
