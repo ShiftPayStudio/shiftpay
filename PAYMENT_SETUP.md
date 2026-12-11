@@ -11,7 +11,7 @@ The payment frontend is now connected to the unified `create-payment` endpoint. 
 - Paying for a listing does not publish it automatically. Admin approval is still required.
 
 ## Deploy order
-1. Review and run `supabase/migrations/202612110001_payment_foundation.sql` in Supabase SQL Editor.
+1. Run the migrations in order: `202612110001_payment_foundation.sql`, `202612110002_auto_publish_paid_jobs.sql`, `202612110003_job_ad_expiry.sql`, then `202612110004_service_role_job_permissions.sql` in Supabase SQL Editor.
 2. Deploy Edge Functions: `create-payment`, `toyyibpay-callback`, and `stripe-webhook`.
 3. Confirm Supabase platform environment variables are available to Edge Functions: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
 4. Set these function secrets in Supabase (never commit secret values):
@@ -33,7 +33,7 @@ The payment frontend is now connected to the unified `create-payment` endpoint. 
 - Provider secrets and the Supabase service-role key must stay in Supabase Function Secrets only.
 - toyyibPay callback signatures are verified, then transactions are independently checked using Get Bill Transactions.
 - Stripe webhook signatures are verified before payment state changes.
-- A job ad remains pending after payment until an administrator approves it.
+- A verified RM15 payment publishes a job ad automatically for seven days. Admins can reject unpaid pending submissions; paid pending listings may be manually approved if they are awaiting review.
 - Existing job listings are grandfathered as paid by the additive migration; new listings default to unpaid.
 - Payment orders are written by Edge Functions using the service role. Users can only read their own payment orders.
 
