@@ -1,5 +1,5 @@
 
-/* ShiftPay Attendance + Timesheet — compatible with app.js */
+/* ShiftPay Attendance Calendar — read-only history view */
 'use strict';
 
 (() => {
@@ -306,7 +306,7 @@
         selectedDate = date;
         editingDate = date;
         renderCalendar();
-        loadEditor(date);
+        // Read-only calendar: existing attendance records remain stored.
       });
 
       grid.appendChild(el);
@@ -548,19 +548,7 @@
         <div class="sp-calendar" id="spCalendarGrid"></div>
         <div class="sp-legend"><span><i class="work"></i>Work</span><span><i class="leave"></i>Leave</span><span><i class="mc"></i>MC</span></div>
       </div>
-      <section class="sp-card" id="spAttendanceEditor">
-        <h2>Daily Attendance</h2><p id="spSelectedDate" class="sp-muted"></p>
-        <div class="sp-grid">
-          <div><label for="spStart">Clock In</label><input id="spStart" type="time" value="08:00"></div>
-          <div><label for="spEnd">Clock Out</label><input id="spEnd" type="time" value="17:00"></div>
-          <div><label for="spBreak">Unpaid Break (hours)</label><input id="spBreak" type="number" min="0" max="24" step="0.25" value="1"></div>
-          <div><label for="spStatus">Attendance Status</label><select id="spStatus"><option value="Work">Present / Work</option><option value="Leave">Annual Leave</option><option value="MC">Medical Leave (MC)</option><option value="Off">Rest Day</option><option value="Holiday">Public Holiday</option><option value="Absent">Absent</option></select></div>
-          <div style="grid-column:1/-1"><label for="spNote">Note</label><textarea id="spNote" rows="2" maxlength="500" placeholder="Optional note for this day" style="width:100%;box-sizing:border-box;background:var(--input,#0b1722);color:inherit;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:9px;padding:10px"></textarea></div>
-        </div>
-        <div class="sp-stats" style="margin-top:14px"><div class="sp-stat"><small>Paid Hours</small><strong id="spPaidHours">0.00 h</strong></div><div class="sp-stat"><small>OT Hours</small><strong id="spOTHours">0.00 h</strong></div><div class="sp-stat"><small>Estimated Pay</small><strong id="spDailyPay">—</strong></div></div>
-        <div class="sp-actions"><button class="sp-btn" id="spSaveAttendance" type="button">Save Attendance</button><button class="sp-btn alt" id="spClearAttendance" type="button">Delete Day Record</button></div>
-      </section>
-      </section>
+
     `;
 
     host.prepend(panel);
@@ -577,15 +565,9 @@
       renderCalendar();
     });
 
-    $('spSaveAttendance').addEventListener('click', saveEditor);
-    $('spClearAttendance').addEventListener('click', clearEditor);
-    ['spStart','spEnd','spBreak','spStatus','spNote'].forEach(id => {
-      $(id).addEventListener('input', updatePreview);
-      $(id).addEventListener('change', updatePreview);
-    });
 
     renderCalendar();
-    loadEditor(selectedDate);
+    // Daily attendance entry form removed; calendar history remains.
 
     removeRecentRecords();
     const recentObserver = new MutationObserver(removeRecentRecords);
