@@ -117,7 +117,7 @@
     }[lang]||['Get ShiftPay for Android','The Android APK is not published yet.'];
     if($('apkTitle')) $('apkTitle').textContent=apkText[0];
     if($('apkDescription')) $('apkDescription').textContent=apkText[1];
-    if($('downloadApk')) $('downloadApk').textContent=({ms:'Muat Turun APK ShiftPay',id:'Unduh APK ShiftPay',es:'Descargar APK de ShiftPay',fr:'Télécharger l’APK ShiftPay',zh:'下载 ShiftPay APK',hi:'ShiftPay APK डाउनलोड करें',ar:'تنزيل ShiftPay APK',en:'Download ShiftPay APK'})[lang]||'Download ShiftPay APK';
+    if($('downloadApk')) $('downloadApk').textContent=({ms:'APK Android belum tersedia',id:'APK Android belum tersedia',es:'APK de Android no disponible',fr:'APK Android indisponible',zh:'Android APK 暂未提供',hi:'Android APK अभी उपलब्ध नहीं है',ar:'تنزيل ShiftPay APK',en:'Android APK not available yet'})[lang]||'Download ShiftPay APK';
   }
   function save() {
     const data={};
