@@ -172,9 +172,14 @@ try{
   const reportContent=await report.locator('#timesheetContent').innerText();
   assert(/2026-12-11/.test(reportContent)&&/08:00/.test(reportContent)&&/17:00/.test(reportContent)&&/123[.,]50/.test(reportContent),'Work History PDF preview is missing the saved date, clock times or RM123.50 pay: '+reportContent);
 
-  const reportDownload=await Promise.all([report.waitForEvent('download'),report.locator('#downloadPdf').click()]);
-  const reportFile=path.join(out,await reportDownload[0].suggestedFilename());
-  await reportDownload[0].saveAs(reportFile);
+  report.on('pageerror',e=>failures.push('Timesheet report page error: '+e.message));
+  report.on('dialog',async dialog=>{failures.push('Timesheet PDF export alert: '+dialog.message());await dialog.accept();});
+  const reportDownloadPromise=report.waitForEvent('download',{timeout:15000}).catch(()=>null);
+  await report.locator('#downloadPdf').click();
+  const reportDownload=await reportDownloadPromise;
+  if(!reportDownload)throw new Error('Timesheet PDF did not start downloading.');
+  const reportFile=path.join(out,reportDownload.suggestedFilename());
+  await reportDownload.saveAs(reportFile);
   assert(fs.readFileSync(reportFile).subarray(0,4).toString()==='%PDF','Work History timesheet PDF is invalid');
   const visualPdfCheck=execFileSync('python',['-c',"import fitz,sys,pytesseract; from PIL import Image; d=fitz.open(sys.argv[1]); assert len(d)>0; p=d[0]; px=p.get_pixmap(matrix=fitz.Matrix(2,2),alpha=False); im=Image.frombytes('RGB',[px.width,px.height],px.samples); nonwhite=sum(1 for c in im.getdata() if min(c)<245); text=pytesseract.image_to_string(im); print('pages='+str(len(d))+' nonwhite='+str(nonwhite)+'\\n'+text)",reportFile],{encoding:'utf8'});
   assert(/nonwhite=[1-9][0-9]{3,}/.test(visualPdfCheck),'Downloaded Timesheet PDF rendered as a blank page: '+visualPdfCheck);
