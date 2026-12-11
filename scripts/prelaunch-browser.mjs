@@ -188,6 +188,21 @@ try{
   attendanceRecords=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_records')||'[]'));
   assert(!attendanceData['2026-12-11'],'Attendance Clear Day did not remove the selected entry');
   assert(!attendanceRecords.some(r=>r.date==='2026-12-11'&&r.attendanceManaged===true),'Attendance Clear Day left a linked salary record behind');
+
+  // Main navigation and embedded-page Back buttons.
+  for (const tab of ['calculator','attendance','premium']) {
+    await home.locator('.nav [data-tab="'+tab+'"]').click();
+    assert(await home.locator('body').getAttribute('data-current-page')===tab,'Main navigation failed for '+tab);
+  }
+  await home.locator('.nav [data-tab="dashboard"]').click();
+  await home.frameLocator('#jobsPortalFrame').locator('button.back').waitFor({state:'visible',timeout:20000});
+  await home.frameLocator('#jobsPortalFrame').locator('button.back').click();
+  await home.waitForFunction(()=>document.body.dataset.currentPage==='home');
+  await home.locator('.nav [data-tab="tools"]').click();
+  await home.frameLocator('#toolsPortalFrame').locator('button.back').waitFor({state:'visible',timeout:20000});
+  await home.frameLocator('#toolsPortalFrame').locator('button.back').click();
+  await home.waitForFunction(()=>document.body.dataset.currentPage==='home');
+
   await noHorizontalOverflow(home,'Main app 360px');
   await home.waitForTimeout(1500);
   const frameHeights=await home.evaluate(()=>({jobs:document.getElementById('jobsPortalFrame')?.style.height,tools:document.getElementById('toolsPortalFrame')?.style.height}));
