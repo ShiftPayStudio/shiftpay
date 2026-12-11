@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!supabaseUrl || !anonKey || !serviceKey) throw new Error("Supabase payment service is not configured.");
 
-    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token) return json({ error: "Sign in is required." }, 401);
 
     const authClient = createClient(supabaseUrl, anonKey);
@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
 
     const toyyibSecret = Deno.env.get("TOYYIBPAY_USER_SECRET_KEY");
     const toyyibCategory = Deno.env.get("TOYYIBPAY_CATEGORY_CODE");
-    const toyyibBase = (Deno.env.get("TOYYIBPAY_BASE_URL") || "https://dev.toyyibpay.com").replace(/\\/$/, "");
+    const toyyibBase = (Deno.env.get("TOYYIBPAY_BASE_URL") || "https://dev.toyyibpay.com").replace(/\/$/, "");
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     const stripePrice = purpose === "premium_monthly"
       ? Deno.env.get("STRIPE_PRICE_PREMIUM_MONTHLY")
@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
     if (orderError || !order) throw orderError || new Error("Unable to create payment order.");
     orderId = order.id;
 
-    const siteUrl = (Deno.env.get("SHIFT_PAY_SITE_URL") || "https://shiftpaystudio.github.io/shiftpay").replace(/\\/$/, "");
+    const siteUrl = (Deno.env.get("SHIFT_PAY_SITE_URL") || "https://shiftpaystudio.github.io/shiftpay").replace(/\/$/, "");
     let checkoutUrl = "";
 
     if (provider === "toyyibpay") {
