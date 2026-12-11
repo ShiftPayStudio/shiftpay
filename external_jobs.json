@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T14:14:16.948796+00:00",
+  "updated_at": "2026-12-11T14:14:40.378009+00:00",
   "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
   "jobs": [
     {
@@ -19,7 +19,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
       "source": "Hiredly",
       "created_at": null,
-      "last_verified_at": "2026-12-11T14:14:16.948796Z",
+      "last_verified_at": "2026-12-11T14:14:40.378009Z",
       "status": "active"
     },
     {
@@ -39,7 +39,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-document-controller-1",
       "source": "Hiredly",
       "created_at": null,
-      "last_verified_at": "2026-12-11T14:14:16.948796Z",
+      "last_verified_at": "2026-12-11T14:14:40.378009Z",
       "status": "active"
     },
     {
@@ -59,7 +59,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-technician",
       "source": "Hiredly",
       "created_at": null,
-      "last_verified_at": "2026-12-11T14:14:16.948796Z",
+      "last_verified_at": "2026-12-11T14:14:40.378009Z",
       "status": "active"
     },
     {
@@ -79,7 +79,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-safety-and-health-officer-sho",
       "source": "Hiredly",
       "created_at": null,
-      "last_verified_at": "2026-12-11T14:14:16.948796Z",
+      "last_verified_at": "2026-12-11T14:14:40.378009Z",
       "status": "active"
     },
     {
