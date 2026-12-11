@@ -923,24 +923,104 @@
       (function(){
         const content=document.getElementById('timesheetContent');
         const options={margin:8,filename:'ShiftPay-Timesheet.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:1100},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},pagebreak:{mode:['css','legacy']}};
+        function pdfClean(value,limit=110){
+          return String(value??'').replace(/\s+/g,' ').replace(/[^\x20-\x7E]/g,'?').trim().slice(0,limit);
+        }
+        function pdfEscape(value){
+          return pdfClean(value).replace(/([\\()])/g,'\\$1');
+        }
+        function pdfText(value,x,y,size=8,color='0.10 0.16 0.24'){
+          return 'BT /F1 '+size+' Tf '+color+' rg 1 0 0 1 '+x+' '+y+' Tm ('+pdfEscape(value)+') Tj ET\n';
+        }
+        function pdfLine(x1,y1,x2,y2,color='0.78 0.82 0.87',width=0.5){
+          return color+' RG '+width+' w '+x1+' '+y1+' m '+x2+' '+y2+' l S\n';
+        }
+        function pdfRect(x,y,w,h,color){
+          return color+' rg '+x+' '+y+' '+w+' '+h+' re f\n';
+        }
+        function pdfWrap(value,max=44){
+          const words=pdfClean(value,500).split(' '),lines=[];let line='';
+          words.forEach(word=>{
+            const next=line?line+' '+word:word;
+            if(next.length>max&&line){lines.push(line);line=word;}else line=next;
+          });
+          if(line)lines.push(line);
+          return lines.slice(0,2);
+        }
+        function makePdfPage(section,rows,pageNumber,totalPages,firstPage,lastPage){
+          const left=32,width=778;
+          const cols=[80,52,52,95,110,285,104];
+          const heads=['Date','In','Out','Hours + OT','Pay Status','Note','Pay'];
+          let stream='q\n';
+          stream+=pdfText('ShiftPay - Work Timesheet',left,565,20,'0.06 0.16 0.29');
+          stream+=pdfText('Month: '+pdfClean(section.querySelector('h2')?.textContent||'Undated',50),left,544,12,'0.12 0.22 0.34');
+          stream+=pdfText('Generated: '+new Date().toLocaleDateString()+' | Records: '+rows.length,left,527,8,'0.35 0.40 0.47');
+          stream+=pdfLine(left,516,left+width,516,'0.10 0.23 0.38',1.2);
+          const headerY=488,headerH=24;
+          stream+=pdfRect(left,headerY,width,headerH,'0.09 0.20 0.34');
+          let x=left;
+          heads.forEach((head,i)=>{stream+=pdfText(head,x+4,headerY+8,7.5,'1 1 1');x+=cols[i];});
+          let top=headerY;
+          rows.forEach((row,index)=>{
+            const bottom=top-28;
+            if(index%2===1)stream+=pdfRect(left,bottom,width,28,'0.95 0.97 0.99');
+            stream+=pdfLine(left,bottom,left+width,bottom,'0.82 0.85 0.89',0.45);
+            const values=[row.date,row.in,row.out,row.hours,row.status,row.note,row.pay];
+            x=left;
+            values.forEach((value,i)=>{
+              const lines=i===5?pdfWrap(value,48):pdfWrap(value,i===4?17:14);
+              stream+=pdfText(lines[0]||'',x+4,top-12,7.2);
+              if(lines[1])stream+=pdfText(lines[1],x+4,top-21,6.5,'0.25 0.31 0.39');
+              x+=cols[i];
+            });
+            top=bottom;
+          });
+          if(lastPage){
+            const summary=pdfClean(section.querySelector('.summary')?.textContent||'',180);
+            stream+=pdfText(summary,left,top-24,8,'0.08 0.20 0.35');
+            const salaryRows=[...section.querySelectorAll('.salary-summary tbody tr')].map(tr=>
+              [...tr.querySelectorAll('td')].map(td=>pdfClean(td.textContent,38)).join(' | ')
+            );
+            if(salaryRows.length){
+              stream+=pdfText('Salary Summary',left,top-43,10,'0.06 0.16 0.29');
+              salaryRows.slice(0,4).forEach((line,i)=>{stream+=pdfText(line,left,top-58-(i*12),7.5);});
+            }
+          }
+          stream+=pdfText('ShiftPay  |  Page '+pageNumber+' of '+totalPages,left,24,7,'0.45 0.49 0.55');
+          stream+='Q\n';
+          return stream;
+        }
         async function makePdf(){
-          const engine=window.html2pdf;
-          if(!engine)throw new Error('PDF engine is not ready. Return to ShiftPay and retry when the page is online.');
           if(!content||!content.querySelector('tbody tr'))throw new Error('The timesheet has no visible work records. Return to Work History and check the records.');
-          if(document.fonts?.ready)await document.fonts.ready;
-          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-          const worker=engine().set(options).from(content);
-          const canvas=await worker.toCanvas().get('canvas');
-          if(!canvas||canvas.width<200||canvas.height<100)throw new Error('The timesheet preview could not be rendered. Please retry.');
-          const pixels=canvas.getContext('2d')?.getImageData(0,0,canvas.width,canvas.height).data;
-          let visiblePixels=0;
-          if(pixels)for(let i=0;i<pixels.length;i+=4)if(pixels[i]<245||pixels[i+1]<245||pixels[i+2]<245){visiblePixels++;if(visiblePixels>100)break;}
-          if(visiblePixels<100)throw new Error('The timesheet rendered as a blank page. Please retry.');
-          const pdf=await worker.toPdf().get('pdf');
-          if(!pdf||typeof pdf.output!=='function')throw new Error('The PDF engine could not render the timesheet. Please retry.');
-          const blob=pdf.output('blob');
-          if(!blob||blob.size<1000)throw new Error('The PDF was generated without its timesheet content. Please retry.');
-          if(typeof pdf.getNumberOfPages==='function'&&pdf.getNumberOfPages()<1)throw new Error('The timesheet PDF has no pages. Please retry.');
+          const sections=[...content.querySelectorAll('.month')];
+          const pageSpecs=[];
+          sections.forEach(section=>{
+            const rows=[...section.querySelectorAll('.work-table tbody tr')].map(tr=>{
+              const c=[...tr.querySelectorAll('td')].map(td=>pdfClean(td.textContent,220));
+              return {date:c[0]||'-',in:c[1]||'-',out:c[2]||'-',hours:c[3]||'-',status:c[4]||'Work',note:c[5]||'-',pay:c[6]||'-'};
+            });
+            for(let i=0;i<rows.length;i+=12)pageSpecs.push({section,rows:rows.slice(i,i+12),last:i+12>=rows.length});
+          });
+          if(!pageSpecs.length)throw new Error('The timesheet contains no printable work rows.');
+          const streams=pageSpecs.map((p,i)=>makePdfPage(p.section,p.rows,i+1,pageSpecs.length,true,p.last));
+          const objects=[];
+          objects[1]='<< /Type /Catalog /Pages 2 0 R >>';
+          objects[2]='<< /Type /Pages /Kids ['+streams.map((_,i)=>(4+i*2)+' 0 R').join(' ')+'] /Count '+streams.length+' >>';
+          objects[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+          streams.forEach((stream,i)=>{
+            const pageId=4+i*2,contentId=pageId+1;
+            objects[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents '+contentId+' 0 R >>';
+            objects[contentId]='<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream';
+          });
+          let pdf='%PDF-1.4\n% ShiftPay Timesheet\n';
+          const offsets=[0];
+          for(let i=1;i<objects.length;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj\n'+objects[i]+'\nendobj\n';}
+          const xref=pdf.length;
+          pdf+='xref\n0 '+objects.length+'\n0000000000 65535 f \n';
+          for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+          pdf+='trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+          const blob=new Blob([pdf],{type:'application/pdf'});
+          if(blob.size<1000)throw new Error('The timesheet PDF could not be generated. Please retry.');
           return blob;
         }
         async function sharePdf(){
@@ -989,14 +1069,6 @@
       })();
       <\/script></body></html>`);
     report.document.close();
-    try {
-      const pdfEngineScript = report.document.createElement('script');
-      pdfEngineScript.src = new URL('./html2pdf.bundle.min.js', window.location.href).href;
-      pdfEngineScript.async = false;
-      pdfEngineScript.dataset.shiftpayPdfEngine = 'true';
-      pdfEngineScript.onerror = () => { report.__shiftpayPdfEngineError = 'The PDF engine file could not be loaded.'; };
-      report.document.head.appendChild(pdfEngineScript);
-    } catch (error) { report.__shiftpayPdfEngineError = error.message || String(error); }
   }
 
   function start() {
