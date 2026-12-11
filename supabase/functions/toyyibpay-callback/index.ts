@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
       userSecretKey: secret,
       billpaymentStatus: "1"
     });
-    const base = (Deno.env.get("TOYYIBPAY_BASE_URL") || "https://dev.toyyibpay.com").replace(/\\/$/, "");
+    const base = (Deno.env.get("TOYYIBPAY_BASE_URL") || "https://dev.toyyibpay.com").replace(/\/$/, "");
     const verifyResponse = await fetch(base + "/index.php/api/getBillTransactions", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
