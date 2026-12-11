@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17.7.0";
 
-const VERSION = "shiftpay-create-payment-2026-12-11-v10";
+const VERSION = "shiftpay-create-payment-2026-12-12-v11";
 const cors = {
   "Access-Control-Allow-Origin": "https://shiftpaystudio.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
