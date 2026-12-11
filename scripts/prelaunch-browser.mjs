@@ -170,6 +170,8 @@ try{
   const reportLayout=await report.evaluate(()=>{const table=document.querySelector('.work-table');return table?{client:table.parentElement.clientWidth,scroll:table.parentElement.scrollWidth,minWidth:getComputedStyle(table).minWidth,cells:[...table.rows[0].cells].map(c=>{const r=c.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}})}:null;});
   assert(Boolean(reportLayout)&&reportLayout.minWidth==='0px'&&reportLayout.scroll<=reportLayout.client+2,'Timesheet PDF table overflows or retains a forced minimum width: '+JSON.stringify(reportLayout));
   if(reportLayout?.cells) for(let i=1;i<reportLayout.cells.length;i++) assert(reportLayout.cells[i].left>=reportLayout.cells[i-1].right-1,'Timesheet PDF table columns overlap.');
+  const reportContent=await report.locator('#timesheetContent').innerText();
+  assert(/2026-12-11/.test(reportContent)&&/08:00/.test(reportContent)&&/17:00/.test(reportContent)&&/123[.,]50/.test(reportContent),'Work History PDF preview is missing the saved date, clock times or RM123.50 pay: '+reportContent);
 
   const reportDownload=await Promise.all([report.waitForEvent('download'),report.locator('#downloadPdf').click()]);
   const reportFile=path.join(out,await reportDownload[0].suggestedFilename());
