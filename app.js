@@ -546,7 +546,8 @@
 
         const values = [
           r.date || '-',
-          r.status === 'Leave' || r.status === 'Cuti' ? 'Cuti' : r.status === 'MC' ? 'MC' : 'Hari kerja',
+          r.startTime || r.clockIn || '—',
+          r.endTime || r.clockOut || '—',
           `${Number(r.hours || 0).toFixed(2)} h` +
             (Number(r.ot || 0) > 0 ? ` · OT ${Number(r.ot).toFixed(2)} h` : ''),
           money(r.total, r.currency || 'MYR'),
@@ -681,8 +682,6 @@
       const [y,m] = key.split('-').map(Number);
       return new Date(y,m-1,1).toLocaleDateString(locale(),{month:'long',year:'numeric'});
     };
-    const dayType = r => r.status === 'Leave' || r.status === 'Cuti'
-      ? 'Cuti' : r.status === 'MC' ? 'MC' : 'Work';
     const fmt = value => Number(value || 0).toFixed(2);
     const groups = new Map();
     sorted.forEach(r => {
@@ -694,12 +693,10 @@
     let reportHtml = '';
     groups.forEach((list,key) => {
       const rows = list.map(r => {
-        const status = dayType(r);
         return `<tr>
           <td class="date">${esc(r.date || '-')}</td>
-          <td>${esc(status)}</td>
-          <td>${status === 'Work' ? esc(r.startTime || '-') : '—'}</td>
-          <td>${status === 'Work' ? esc(r.endTime || '-') : '—'}</td>
+          <td>${esc(r.startTime || r.clockIn || '—')}</td>
+          <td>${esc(r.endTime || r.clockOut || '—')}</td>
           <td class="num">${fmt(r.hours)}</td>
           <td class="num">${fmt(r.regular)}</td>
           <td class="num">${fmt(r.ot)}</td>
@@ -712,11 +709,11 @@
       reportHtml += `<section class="month">
         <h2>${esc(key === 'Undated' ? key : monthName(key))}</h2>
         <table><colgroup>
-          <col style="width:12%"><col style="width:9%"><col style="width:9%">
-          <col style="width:9%"><col style="width:9%"><col style="width:9%">
-          <col style="width:9%"><col style="width:8%"><col style="width:26%">
+          <col style="width:13%"><col style="width:10%"><col style="width:10%">
+          <col style="width:10%"><col style="width:10%"><col style="width:10%">
+          <col style="width:10%"><col style="width:27%">
         </colgroup><thead><tr>
-          <th>Date</th><th>Day type</th><th>Clock in</th><th>Clock out</th>
+          <th>Date</th><th>In</th><th>Out</th>
           <th>Hours</th><th>Regular</th><th>OT hrs</th><th>OT ×</th><th>Note</th>
         </tr></thead><tbody>${rows}</tbody></table>
         <div class="summary">Total hours: <b>${fmt(sum('hours'))} h</b>
