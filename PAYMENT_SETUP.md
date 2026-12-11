@@ -8,7 +8,7 @@ The payment frontend is now connected to the unified `create-payment` endpoint. 
 - Premium monthly: RM20 / 30 days.
 - Premium yearly: RM250 / 365 days.
 - Career Hub employer listing: RM15 for 7 days (one-time payment).
-- Paying for a listing does not publish it automatically. Admin approval is still required.
+- A verified RM15 payment publishes the listing automatically for seven days. Admins can still reject pending unpaid submissions.
 
 ## Deploy order
 1. Run the migrations in order: `202612110001_payment_foundation.sql`, `202612110002_auto_publish_paid_jobs.sql`, `202612110003_job_ad_expiry.sql`, then `202612110004_service_role_job_permissions.sql` in Supabase SQL Editor.
@@ -39,6 +39,7 @@ The payment frontend is now connected to the unified `create-payment` endpoint. 
 
 ## Current status
 - Frontend checkout calls are connected in `premium.js` and `jobs.html`.
-- Payment Edge Function source has been updated, but the migration and Edge Functions have NOT been deployed to Supabase.
-- Do not use the payment buttons until deployment and Sandbox testing are complete.
+- The GitHub source contains the updated payment function and permission migration. GitHub commits do not deploy Supabase Edge Functions; the active function version and applied migrations must be verified in Supabase before checkout is enabled.
+- The Career Hub checkout button checks for function version `shiftpay-create-payment-2026-12-11-v6` and will block checkout if an older function responds.
+- Do not use the payment buttons until the v6 function, all migrations, callback functions and Sandbox tests are confirmed active.
 - toyyibPay secrets have been added for Sandbox. Stripe secrets still need to be added before international checkout can work.
