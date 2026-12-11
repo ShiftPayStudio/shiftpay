@@ -287,28 +287,38 @@
     for (let day = 1; day <= days; day++) {
       const date = `${year}-${pad(month+1)}-${pad(day)}`;
       const item = attendance[date];
-
+      const record = records.filter(r => r && r.date === date)
+        .sort((a,b) => Number(new Date(a.savedAt || 0)) - Number(new Date(b.savedAt || 0))).at(-1);
+      const rawStatus = record?.status || item?.status || '';
+      const dayType = String(rawStatus).trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ');
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'sp-day';
-
       if (date === selectedDate) el.classList.add('selected');
       if (date === today()) el.classList.add('today');
-      const dayType = String(item?.status || '').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ');
-      if (['work','present','attendance','hadir','working'].includes(dayType)) el.classList.add('status-work');
-      else if (['leave','cuti','annual leave','paid leave'].includes(dayType)) el.classList.add('status-leave');
-      else if (['mc','medical leave','sick leave'].includes(dayType)) el.classList.add('status-mc');
-      else if (['absent','tidak hadir','no show'].includes(dayType)) el.classList.add('status-absent');
-      else if (['off','day off','off day','rest','rest day','hari rehat'].includes(dayType)) el.classList.add('status-rest');
-      else if (['holiday','public holiday','cuti umum'].includes(dayType)) el.classList.add('status-holiday');
-
+      let statusLabel = '';
+      if (['work','present','attendance','hadir','working'].includes(dayType)) {
+        el.classList.add('status-work'); statusLabel = 'Work';
+      } else if (dayType === 'paid leave') {
+        el.classList.add('status-leave'); statusLabel = 'Paid Leave';
+      } else if (['leave','cuti','unpaid leave'].includes(dayType)) {
+        el.classList.add('status-absent'); statusLabel = 'Unpaid Leave';
+      } else if (dayType === 'mc paid') {
+        el.classList.add('status-mc-paid'); statusLabel = 'MC (Paid)';
+      } else if (['mc','mc unpaid','medical leave','sick leave'].includes(dayType)) {
+        el.classList.add('status-mc'); statusLabel = 'MC (Unpaid)';
+      } else if (['absent','tidak hadir','no show'].includes(dayType)) {
+        el.classList.add('status-absent'); statusLabel = 'Absent';
+      } else if (['off','day off','off day','rest','rest day','hari rehat'].includes(dayType)) {
+        el.classList.add('status-rest'); statusLabel = 'Rest Day';
+      } else if (['holiday','public holiday','cuti umum','public holiday (paid)'].includes(dayType)) {
+        el.classList.add('status-holiday'); statusLabel = 'Public Holiday';
+      }
+      if (statusLabel) el.title = `${date} · ${statusLabel}`;
       el.textContent = String(day);
-
       el.addEventListener('click', () => {
         selectedDate = date;
-        editingDate = date;
         renderCalendar();
-        // Read-only calendar: existing attendance records remain stored.
       });
 
       grid.appendChild(el);
@@ -391,6 +401,8 @@
         #spAttendancePanel .sp-day.status-work:after{background:#70d98a}
         #spAttendancePanel .sp-day.status-leave:after{background:#69aaff}
         #spAttendancePanel .sp-day.status-mc:after{background:#ff7777}
+        #spAttendancePanel .sp-day.status-mc-paid:after{background:#b58cff}
+        #spAttendancePanel .sp-day.status-mc-paid{background:rgba(181,140,255,.10)}
         #spAttendancePanel .sp-day.status-absent:after{background:#ff9d4d}
         #spAttendancePanel .sp-day.status-rest:after{background:#b58cff}
         #spAttendancePanel .sp-day.status-holiday:after{background:#ffd45e}
@@ -406,7 +418,8 @@
         #spAttendancePanel .sp-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11px;opacity:.85}
         #spAttendancePanel .sp-legend span{display:inline-flex;align-items:center;gap:6px}
         #spAttendancePanel .sp-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
-        #spAttendancePanel .sp-legend .work{background:#70d98a}#spAttendancePanel .sp-legend .leave{background:#69aaff}#spAttendancePanel .sp-legend .mc{background:#ff7777}#spAttendancePanel .sp-legend .absent{background:#ff9d4d}#spAttendancePanel .sp-legend .rest{background:#b58cff}#spAttendancePanel .sp-legend .holiday{background:#ffd45e}
+        #spAttendancePanel .sp-legend .work{background:#70d98a}#spAttendancePanel .sp-legend .leave{background:#69aaff}#spAttendancePanel .sp-legend .mc{background:#ff7777}
+        #spAttendancePanel .sp-legend .mcp{background:#b58cff}#spAttendancePanel .sp-legend .absent{background:#ff9d4d}#spAttendancePanel .sp-legend .rest{background:#b58cff}#spAttendancePanel .sp-legend .holiday{background:#ffd45e}
         #spAttendancePanel .sp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
         #spAttendancePanel .sp-stat{background:rgba(155,225,93,.08);border-radius:10px;padding:10px;min-width:0}
         #spAttendancePanel .sp-stat strong{display:block;font-size:16px;margin-top:5px;overflow-wrap:anywhere}
@@ -464,7 +477,7 @@
           <button class="sp-btn alt" id="spNextMonth">Next ›</button>
         </div>
         <div class="sp-calendar" id="spCalendarGrid"></div>
-        <div class="sp-legend"><span><i class="work"></i>Work / Hadir</span><span><i class="leave"></i>Leave / Cuti</span><span><i class="mc"></i>MC</span><span><i class="absent"></i>Absent</span><span><i class="rest"></i>Rest day</span><span><i class="holiday"></i>Public holiday</span></div>
+        <div class="sp-legend"><span><i class="work"></i>Work / Hadir</span><span><i class="leave"></i>Paid leave</span><span><i class="absent"></i>Unpaid leave / absent</span><span><i class="mc"></i>MC unpaid</span><span><i class="mcp"></i>MC paid</span><span><i class="rest"></i>Rest day</span><span><i class="holiday"></i>Public holiday</span></div>
       </div>
 
     `;
