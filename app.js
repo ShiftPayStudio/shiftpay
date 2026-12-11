@@ -822,9 +822,9 @@
       reportHtml += `<section class="month">
         <h2>${esc(key === 'Undated' ? key : monthName(key))}</h2>
         <table class="work-table"><colgroup>
-          <col style="width:21%"><col style="width:12%"><col style="width:12%">
-          <col style="width:13%"><col style="width:15%"><col style="width:15%">
-          <col style="width:8%">
+          <col style="width:15%"><col style="width:9%"><col style="width:9%">
+          <col style="width:13%"><col style="width:14%"><col style="width:26%">
+          <col style="width:14%">
         </colgroup><thead><tr>
           <th>Date</th><th>In</th><th>Out</th>
           <th>Hours + OT</th><th>Pay Status</th><th>Note</th><th>Pay</th>
@@ -862,10 +862,12 @@
       td{border-bottom:1px solid #d8e0e9;padding:7px 4px;font-size:7.5px;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
       tbody tr:nth-child(even){background:#f2f6fa}
       .num{text-align:right;white-space:normal;font-variant-numeric:tabular-nums}
-      .work-table .date,.work-table td:nth-child(2),.work-table td:nth-child(3){white-space:nowrap;overflow-wrap:normal;min-width:0}.work-table th:nth-child(1),.work-table td:nth-child(1){padding-left:12px;padding-right:24px;text-align:center;border-right:2px solid #cbd5e1}.work-table th:nth-child(2),.work-table td:nth-child(2){padding-left:24px;padding-right:20px;text-align:center;border-right:2px solid #cbd5e1}.work-table th:nth-child(3),.work-table td:nth-child(3){padding-left:20px;padding-right:16px;text-align:center}
-      .work-table td:nth-child(4){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
-      .work-table td:nth-child(5){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
-      .work-table td:last-child{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+      .work-table th,.work-table td{padding:7px 5px;line-height:1.3;vertical-align:middle}
+      .work-table th:nth-child(1),.work-table td:nth-child(1){text-align:center;white-space:nowrap}
+      .work-table th:nth-child(2),.work-table td:nth-child(2),.work-table th:nth-child(3),.work-table td:nth-child(3){text-align:center;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+      .work-table th:nth-child(4),.work-table td:nth-child(4){text-align:center}
+      .work-table th:nth-child(7),.work-table td:nth-child(7){text-align:right;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
+      .work-table td:nth-child(5),.work-table td:nth-child(6){overflow-wrap:anywhere;word-break:normal}
       .hours-cell span{display:block;line-height:1.25}
       .hours-cell .ot-line{margin-top:2px;font-size:7px;color:#334155}
       .note{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0}
@@ -895,9 +897,9 @@
           try{
             const blob=await makePdf();
             const file=new File([blob],'ShiftPay-Timesheet.pdf',{type:'application/pdf'});
-            if(window.ShiftPayAndroid&&typeof window.ShiftPayAndroid.saveFile==='function'){
+            const nativeBridge=window.ShiftPayAndroid||(window.parent&&window.parent.ShiftPayAndroid);if(nativeBridge&&typeof nativeBridge.saveFile==='function'){
               const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
-              if(!window.ShiftPayAndroid.saveFile(file.name,file.type,data))throw new Error('Android could not save the PDF.');
+              if(!nativeBridge.saveFile(file.name,file.type,data))throw new Error('Android could not save the PDF.');
               button.textContent='Saved to Downloads';
               return;
             }
@@ -914,9 +916,9 @@
           const button=document.getElementById('downloadPdf');button.disabled=true;button.textContent='Preparing download...';
           try{
             const blob=await makePdf();
-            if(window.ShiftPayAndroid&&typeof window.ShiftPayAndroid.saveFile==='function'){
+            const nativeBridge=window.ShiftPayAndroid||(window.parent&&window.parent.ShiftPayAndroid);if(nativeBridge&&typeof nativeBridge.saveFile==='function'){
               const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
-              const ok=window.ShiftPayAndroid.saveFile('ShiftPay-Timesheet.pdf','application/pdf',dataUrl);
+              const ok=nativeBridge.saveFile('ShiftPay-Timesheet.pdf','application/pdf',dataUrl);
               if(!ok)throw new Error('Android could not save the PDF. Please try again.');
               button.textContent='Saved to Downloads';
               return;
