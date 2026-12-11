@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const root = process.cwd();
 const required = [
-  'index.html','jobs.html','tools.html','app.js','attendance.js','profile.js',
+  'index.html','jobs.html','growth.html','tools.html','app.js','attendance.js','profile.js',
   'premium.js','premium-dates.js','approval.js','smart-clock.js','salary-lock.js',
   'sw.js','support.js','manifest.webmanifest','external_jobs.json','scripts/update_career_jobs.py'
 ];
@@ -97,6 +97,19 @@ if (!index.includes('RM20/month or RM250/year')) errors.push('Premium home promo
 const premiumPanel=fs.readFileSync(path.join(root,'premium-panel.html'),'utf8');
 if (premiumPanel.includes('RM9.90') || premiumPanel.includes('IMG_20261205_194245.jpg')) errors.push('Legacy Premium panel still contains outdated manual QR pricing.');
 if (!jobs.includes('shiftpay-create-payment-2026-12-12-v14')) errors.push('Career Hub checkout version guard is not updated.');
+
+const revenuePage=fs.readFileSync(path.join(root,'growth.html'),'utf8');
+const revenueMigrationPath=path.join(root,'supabase/migrations/202612120007_revenue_ledger_and_dashboard.sql');
+if (!fs.existsSync(revenueMigrationPath)) errors.push('Verified revenue ledger migration is missing.');
+if (!revenuePage.includes("shiftpay_revenue_dashboard") || !revenuePage.includes('RM10,000')) errors.push('Owner revenue console is missing its secure dashboard RPC or RM10K target.');
+if (!index.includes('./growth.html')) errors.push('Main app is missing the owner revenue console link.');
+const revenueMigration=fs.existsSync(revenueMigrationPath)?fs.readFileSync(revenueMigrationPath,'utf8'):'';
+if (!revenueMigration.includes('shiftpay_revenue_events') || !revenueMigration.includes('shiftpay_revenue_dashboard') || !revenueMigration.includes('Owner access required')) errors.push('Revenue ledger migration is missing its protected table or admin-only RPC.');
+const toyyibCallback=fs.readFileSync(path.join(root,'supabase/functions/toyyibpay-callback/index.ts'),'utf8');
+const stripeWebhook=fs.readFileSync(path.join(root,'supabase/functions/stripe-webhook/index.ts'),'utf8');
+if (!toyyibCallback.includes('toyyibpay-order:') || !stripeWebhook.includes('stripe-invoice:') || !stripeWebhook.includes('stripe-checkout:')) errors.push('Verified ToyyibPay, Stripe one-time and recurring payments are not all recorded in the revenue ledger.');
+if (!fs.readFileSync(path.join(root,'.github/workflows/deploy-supabase.yml'),'utf8').includes('"supabase/migrations/**"')) errors.push('Supabase deployment must run when database migrations change.');
+if (!fs.readFileSync(path.join(root,'sw.js'),'utf8').includes('shiftpay-offline-v69')) errors.push('Offline cache version was not refreshed for the new owner console.');
 
 if (errors.length) {
   console.error('PRE-LAUNCH CHECK FAILED');
