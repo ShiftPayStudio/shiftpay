@@ -67,7 +67,7 @@ if (feed) {
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
 if (!app.includes("link.id='timesheetDownloadLink'") || !app.includes("link.click();") || !app.includes('URL.revokeObjectURL(link.dataset.objectUrl)') || !app.includes('setTimeout(()=>{if(link.isConnected)link.remove();},60000)')) errors.push('Work History PDF must auto-download and keep its object URL alive long enough.');
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
-if (!/id="downloadApk"[^>]*href="https:\/\/github\.com\/ShiftPayStudio\/shiftpay\/releases\/download\/v1\.0\.10\/app-debug\.apk"/.test(index)) errors.push('APK download must point to the current published release.');
+if (!/id="downloadApk"[^>]*href="https:\/\/github\.com\/ShiftPayStudio\/shiftpay\/releases\/download\/v1\.0\.11\/app-debug\.apk"/.test(index)) errors.push('APK download must point to the current published release.');
 if (!index.includes('shiftpay-jobs-resize')) errors.push('Main page is missing Career Hub iframe resize handling.');
 if (!index.includes('id="smartClock"') || !index.includes('id="spSupportPanel"') || !index.includes('support.js?v=20261212-ai-support-v1')) errors.push('Smart Clock or AI Support UI is missing.');
 if (!index.includes('clock-main') || !index.includes('clock-fields')) errors.push('Smart Clock layout hierarchy is missing.');
