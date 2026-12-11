@@ -135,8 +135,19 @@ try{
   const saved=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_records')||'[]'));
   assert(saved.some(r=>r.date==='2026-12-11'&&Math.abs(Number(r.total)-123.5)<0.001),'Salary record did not save correctly');
 
+  // Reload after saving to verify the record survives a real page refresh.
+  await home.reload({waitUntil:'domcontentloaded'});
+  await home.waitForTimeout(1200);
+  await home.evaluate(()=>{
+    document.body.classList.add('sp-authenticated');
+    document.querySelector('.sp-welcome')?.remove();
+    window.shiftPayShowPage?.('history');
+  });
+  await home.waitForSelector('#export',{state:'visible'});
+  const reloadedRecords=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_records')||'[]'));
+  assert(reloadedRecords.some(r=>r.date==='2026-12-11'&&Math.abs(Number(r.total)-123.5)<0.001),'Saved salary record did not survive page reload.');
+
   // Main Work History PDF export.
-  await home.evaluate(()=>window.shiftPayShowPage('history'));
   const reportPromise=home.waitForEvent('popup');
   await home.locator('#export').click();
   const report=await reportPromise;
