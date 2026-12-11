@@ -54,6 +54,14 @@ Deno.serve(async (req) => {
       const orderId = session.metadata?.order_id || session.client_reference_id;
       if (!orderId) return new Response("Missing payment order reference", { status: 400 });
 
+      const { data: pendingOrder } = await supabase.from("shiftpay_payment_orders")
+        .select("purpose").eq("id", orderId).maybeSingle();
+      if (!pendingOrder) return new Response("Payment order not found", { status: 404 });
+      if (pendingOrder.purpose === "job_ad" && session.payment_status !== "paid") {
+        return new Response(JSON.stringify({ received: true, pending: true }), {
+          headers: { "Content-Type": "application/json" }
+        });
+      }
       const order = await markOrderPaid(orderId);
       if (!order) return new Response("Payment order not found", { status: 404 });
 
