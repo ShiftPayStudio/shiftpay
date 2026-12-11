@@ -7,8 +7,8 @@ The payment frontend is now connected to the unified `create-payment` endpoint. 
 - Payers in other countries: Stripe.
 - Premium monthly: RM20 / 30 days.
 - Premium yearly: RM250 / 365 days.
-- Career Hub employer listing: RM15 for 7 days (one-time payment).
-- A verified RM15 payment publishes the listing automatically for seven days. Admins can still reject pending unpaid submissions.
+- Career Hub employer listing: RM9 advertisement + RM1 service fee = RM10 total for 7 days (one-time payment).
+- A verified RM10 payment (RM9 advertisement + RM1 service fee) publishes the listing automatically for seven days. Admins can still reject pending unpaid submissions.
 
 ## Deploy order
 1. Run the migrations in order: `202612110001_payment_foundation.sql`, `202612110002_auto_publish_paid_jobs.sql`, `202612110003_job_ad_expiry.sql`, then `202612110004_service_role_job_permissions.sql` in Supabase SQL Editor.
@@ -33,13 +33,13 @@ The payment frontend is now connected to the unified `create-payment` endpoint. 
 - Provider secrets and the Supabase service-role key must stay in Supabase Function Secrets only.
 - toyyibPay callback signatures are verified, then transactions are independently checked using Get Bill Transactions.
 - Stripe webhook signatures are verified before payment state changes.
-- A verified RM15 payment publishes a job ad automatically for seven days. Admins can reject unpaid pending submissions; paid pending listings may be manually approved if they are awaiting review.
+- A verified RM10 payment (RM9 advertisement + RM1 service fee) publishes a job ad automatically for seven days. Admins can reject unpaid pending submissions; paid pending listings may be manually approved if they are awaiting review.
 - Existing job listings are grandfathered as paid by the additive migration; new listings default to unpaid.
 - Payment orders are written by Edge Functions using the service role. Users can only read their own payment orders.
 
 ## Current status
 - Frontend checkout calls are connected in `premium.js` and `jobs.html`.
 - The GitHub source contains the updated payment function and permission migration. GitHub commits do not deploy Supabase Edge Functions; the active function version and applied migrations must be verified in Supabase before checkout is enabled.
-- The Career Hub checkout button checks for function version `shiftpay-create-payment-2026-12-11-v6` and will block checkout if an older function responds.
+- The Career Hub checkout button checks for function version `shiftpay-create-payment-2026-12-11-v10` and will block checkout if an older function responds.
 - Do not use the payment buttons until the v6 function, all migrations, callback functions and Sandbox tests are confirmed active.
 - toyyibPay secrets have been added for Sandbox. Stripe secrets still need to be added before international checkout can work.
