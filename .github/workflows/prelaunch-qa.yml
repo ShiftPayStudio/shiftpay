@@ -7,6 +7,8 @@ on:
       - "*.html"
       - "*.js"
       - "external_jobs.json"
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
       - "manifest.webmanifest"
       - "sw.js"
       - "scripts/**"
