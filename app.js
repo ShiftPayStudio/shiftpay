@@ -821,11 +821,7 @@
       const hasOtherOt = Array.from(byCurrency.values()).some(item => item.otherOt > 0);
       reportHtml += `<section class="month">
         <h2>${esc(key === 'Undated' ? key : monthName(key))}</h2>
-        <table class="work-table"><colgroup>
-          <col style="width:15%"><col style="width:9%"><col style="width:9%">
-          <col style="width:13%"><col style="width:14%"><col style="width:26%">
-          <col style="width:14%">
-        </colgroup><thead><tr>
+        <table class="work-table"><thead><tr>
           <th>Date</th><th>In</th><th>Out</th>
           <th>Hours + OT</th><th>Pay Status</th><th>Note</th><th>Pay</th>
         </tr></thead><tbody>${rows}</tbody></table>
@@ -862,12 +858,13 @@
       td{border-bottom:1px solid #d8e0e9;padding:7px 4px;font-size:7.5px;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
       tbody tr:nth-child(even){background:#f2f6fa}
       .num{text-align:right;white-space:normal;font-variant-numeric:tabular-nums}
-      .work-table th,.work-table td{padding:7px 5px;line-height:1.3;vertical-align:middle}
-      .work-table th:nth-child(1),.work-table td:nth-child(1){text-align:center;white-space:nowrap}
-      .work-table th:nth-child(2),.work-table td:nth-child(2),.work-table th:nth-child(3),.work-table td:nth-child(3){text-align:center;white-space:nowrap;overflow-wrap:normal;word-break:normal}
-      .work-table th:nth-child(4),.work-table td:nth-child(4){text-align:center}
-      .work-table th:nth-child(7),.work-table td:nth-child(7){text-align:right;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
-      .work-table td:nth-child(5),.work-table td:nth-child(6){overflow-wrap:anywhere;word-break:normal}
+      .work-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed}
+      .work-table th,.work-table td{text-align:left;padding:11px;border-bottom:1px solid #d8e0e8;font-size:11px;vertical-align:middle}
+      .work-table th{color:#526174;white-space:nowrap;background:#e8eef5}
+      .work-table th:nth-child(1),.work-table td:nth-child(1){width:13%;min-width:105px;white-space:nowrap}
+      .work-table th:nth-child(2),.work-table td:nth-child(2),.work-table th:nth-child(3),.work-table td:nth-child(3){width:9%;min-width:76px;white-space:nowrap}
+      .work-table td:nth-child(6){overflow-wrap:anywhere;word-break:break-word}
+      .work-table th:nth-child(7),.work-table td:nth-child(7){white-space:nowrap;font-variant-numeric:tabular-nums}
       .hours-cell span{display:block;line-height:1.25}
       .hours-cell .ot-line{margin-top:2px;font-size:7px;color:#334155}
       .note{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0}
