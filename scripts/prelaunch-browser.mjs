@@ -178,8 +178,9 @@ try{
   const reportFile=path.join(out,await reportDownload[0].suggestedFilename());
   await reportDownload[0].saveAs(reportFile);
   assert(fs.readFileSync(reportFile).subarray(0,4).toString()==='%PDF','Work History timesheet PDF is invalid');
-  const extractedPdfText=execFileSync('python',['-c',"from pypdf import PdfReader; import sys; print('\\n'.join(page.extract_text() or '' for page in PdfReader(sys.argv[1]).pages))",reportFile],{encoding:'utf8'});
-  assert(/2026-12-11/.test(extractedPdfText)&&/08:00/.test(extractedPdfText)&&/17:00/.test(extractedPdfText)&&/123[.,]50/.test(extractedPdfText),'Downloaded Timesheet PDF binary is missing the saved date, clock times or RM123.50 pay: '+extractedPdfText);
+  const visualPdfCheck=execFileSync('python',['-c',"import fitz,sys,pytesseract; from PIL import Image; d=fitz.open(sys.argv[1]); assert len(d)>0; p=d[0]; px=p.get_pixmap(matrix=fitz.Matrix(2,2),alpha=False); im=Image.frombytes('RGB',[px.width,px.height],px.samples); nonwhite=sum(1 for c in im.getdata() if min(c)<245); text=pytesseract.image_to_string(im); print('pages='+str(len(d))+' nonwhite='+str(nonwhite)+'\\n'+text)",reportFile],{encoding:'utf8'});
+  assert(/nonwhite=[1-9][0-9]{3,}/.test(visualPdfCheck),'Downloaded Timesheet PDF rendered as a blank page: '+visualPdfCheck);
+  assert(/2026-12-11/.test(visualPdfCheck)&&/08:00/.test(visualPdfCheck)&&/17:00/.test(visualPdfCheck)&&/123[.,]50/.test(visualPdfCheck),'Downloaded Timesheet PDF does not visibly contain the saved date, clock times or RM123.50 pay: '+visualPdfCheck);
   await report.close();
 
   // Attendance calendar loads and month navigation works.
