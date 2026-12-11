@@ -121,6 +121,18 @@ try{
   const saved=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_records')||'[]'));
   assert(saved.some(r=>r.date==='2026-12-11'&&Math.abs(Number(r.total)-123.5)<0.001),'Salary record did not save correctly');
 
+  // Main Work History PDF export.
+  await home.evaluate(()=>window.shiftPayShowPage('history'));
+  const reportPromise=home.waitForEvent('popup');
+  await home.locator('#export').click();
+  const report=await reportPromise;
+  await report.waitForFunction(()=>!!window.html2pdf,{timeout:25000});
+  const reportDownload=await Promise.all([report.waitForEvent('download'),report.locator('#downloadPdf').click()]);
+  const reportFile=path.join(out,await reportDownload[0].suggestedFilename());
+  await reportDownload[0].saveAs(reportFile);
+  assert(fs.readFileSync(reportFile).subarray(0,4).toString()==='%PDF','Work History timesheet PDF is invalid');
+  await report.close();
+
   // Attendance calendar loads and month navigation works.
   await home.evaluate(()=>window.shiftPayShowPage('attendance'));
   await home.waitForSelector('#spAttendancePanel');
