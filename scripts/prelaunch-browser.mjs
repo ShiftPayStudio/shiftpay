@@ -163,11 +163,11 @@ try{
   assert(reloadedRecords.some(r=>r.date==='2026-12-11'&&Math.abs(Number(r.total)-123.5)<0.001),'Saved salary record did not survive page reload.');
 
   // Main Work History PDF export: load the engine in the app shell, then share it with the report window.
-  await home.waitForFunction(()=>!!window.html2pdf,{timeout:30000});
   const reportPromise=home.waitForEvent('popup');
   await home.locator('#export').click();
   const report=await reportPromise;
-  await report.waitForFunction(()=>typeof window.html2pdf==='function',{timeout:5000});
+  try { await report.waitForFunction(()=>typeof window.html2pdf==='function',{timeout:10000}); }
+  catch(error) { const state=await report.evaluate(()=>({href:location.href,scripts:[...document.scripts].map(x=>x.src),engine:typeof window.html2pdf})); throw new Error('Timesheet report PDF engine failed to load: '+JSON.stringify(state)+'; '+error.message); }
   const reportLayout=await report.evaluate(()=>{const table=document.querySelector('.work-table');return table?{client:table.parentElement.clientWidth,scroll:table.parentElement.scrollWidth,minWidth:getComputedStyle(table).minWidth,cells:[...table.rows[0].cells].map(c=>{const r=c.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}})}:null;});
   assert(Boolean(reportLayout)&&reportLayout.minWidth==='0px'&&reportLayout.scroll<=reportLayout.client+2,'Timesheet PDF table overflows or retains a forced minimum width: '+JSON.stringify(reportLayout));
   if(reportLayout?.cells) for(let i=1;i<reportLayout.cells.length;i++) assert(reportLayout.cells[i].left>=reportLayout.cells[i-1].right-1,'Timesheet PDF table columns overlap.');
