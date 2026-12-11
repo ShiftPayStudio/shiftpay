@@ -16,7 +16,7 @@ try{
   const page=await browser.newPage({viewport:{width:360,height:800},acceptDownloads:true});
   page.on('pageerror',e=>failures.push('Browser page error: '+e.message));
   await page.goto(base+'/tools.html',{waitUntil:'domcontentloaded'});
-  await page.waitForSelector('#wordEditor');
+  await page.waitForSelector('#wordEditor',{state:'attached'});
   await page.waitForFunction(()=>!!window.PDFLib,{timeout:25000});
   await noHorizontalOverflow(page,'Tools 360px');
 
