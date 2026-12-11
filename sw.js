@@ -1,6 +1,6 @@
 /* ShiftPay Offline-First service worker */
 'use strict';
-const CACHE = 'shiftpay-offline-v31';
+const CACHE = 'shiftpay-offline-v32';
 const CORE = [
   './',
   './index.html',
