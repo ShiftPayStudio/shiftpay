@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "supabase/functions/**"
+      - "supabase/migrations/**"
       - ".github/workflows/deploy-supabase.yml"
   workflow_dispatch:
     inputs:
