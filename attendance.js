@@ -634,8 +634,10 @@
 
     panel.innerHTML = `
       <style>
-        #spAttendancePanel{color:inherit;margin:18px 0;font-size:14px}
-        #spAttendancePanel .sp-card{background:var(--card,#101d29);border:1px solid var(--border,rgba(255,255,255,.1));border-radius:16px;padding:16px;margin:14px 0}
+        #spAttendancePanel{color:inherit;margin:18px 0;font-size:14px;width:100%;max-width:100%;min-width:0;grid-column:1/-1}
+        #analytics:has(#spAttendancePanel){grid-template-columns:minmax(0,1fr)!important}
+        #spAttendancePanel *{box-sizing:border-box;min-width:0}
+        #spAttendancePanel .sp-card{background:var(--card,#101d29);border:1px solid var(--border,rgba(255,255,255,.1));border-radius:16px;padding:16px;margin:14px 0;width:100%;min-width:0}
         #spAttendancePanel button,#spAttendancePanel input,#spAttendancePanel select{font:inherit}
         #spAttendancePanel button{cursor:pointer}
         #spAttendancePanel input,#spAttendancePanel select{background:var(--input,#0b1722);color:inherit;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:9px;padding:10px;max-width:100%;width:100%;box-sizing:border-box}
@@ -655,7 +657,7 @@
         #spAttendancePanel .sp-day.status-mc:after{background:#ff7777}
         #spAttendancePanel .sp-day.blank{visibility:hidden}
         #spAttendancePanel .sp-muted{font-size:12px;opacity:.72;margin:0 0 12px}
-        #spAttendancePanel textarea{font:inherit}
+        #spAttendancePanel textarea{font:inherit;max-width:100%}
         #spAttendancePanel .sp-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11px;opacity:.85}
         #spAttendancePanel .sp-legend span{display:inline-flex;align-items:center;gap:6px}
         #spAttendancePanel .sp-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -663,13 +665,50 @@
         #spAttendancePanel .sp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
         #spAttendancePanel .sp-stat{background:rgba(155,225,93,.08);border-radius:10px;padding:10px;min-width:0}
         #spAttendancePanel .sp-stat strong{display:block;font-size:16px;margin-top:5px;overflow-wrap:anywhere}
-        #spAttendancePanel .sp-table-wrap{overflow-x:auto}
+        #spAttendancePanel .sp-table-wrap{width:100%;max-width:100%;overflow-x:auto}
         #spAttendancePanel table{border-collapse:collapse;width:100%;min-width:1100px;font-size:12px}
         #spAttendancePanel th,#spAttendancePanel td{padding:9px;border-bottom:1px solid var(--border,rgba(255,255,255,.12));text-align:left;white-space:nowrap}
         #spAttendancePanel th{opacity:.75}
         #spAttendancePanel .sp-small-btn{background:#263b4d;color:white;border:0;border-radius:6px;padding:6px 9px}
         #spAttendancePanel .sp-salary-line{padding:8px 0;border-bottom:1px solid var(--border,rgba(255,255,255,.12));overflow-wrap:anywhere}
-        @media(max-width:520px){#spAttendancePanel .sp-grid{grid-template-columns:1fr}#spAttendancePanel .sp-stats{grid-template-columns:1fr 1fr}}
+        @media(max-width:700px){
+          #spAttendancePanel{margin:10px 0;font-size:13px}
+          #spAttendancePanel .sp-card{padding:12px;border-radius:13px;margin:10px 0}
+          #spAttendancePanel .sp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+          #spAttendancePanel .sp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+          #spAttendancePanel .sp-actions{gap:7px}
+          #spAttendancePanel .sp-actions .sp-btn{flex:1 1 auto}
+          #spAttendancePanel .sp-calendar{gap:3px}
+          #spAttendancePanel .sp-day{min-height:38px;padding:5px 1px;font-size:12px}
+          #spAttendancePanel .sp-weekday{font-size:10px}
+          #spAttendancePanel .sp-table-wrap{overflow:visible}
+          #spAttendancePanel table{display:block;min-width:0;width:100%}
+          #spAttendancePanel thead{display:none}
+          #spAttendancePanel tbody{display:grid;gap:9px;width:100%}
+          #spAttendancePanel tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px;padding:8px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:10px;background:rgba(155,225,93,.035)}
+          #spAttendancePanel tbody td{display:flex;flex-direction:column;gap:3px;padding:7px 4px;white-space:normal;overflow-wrap:anywhere;border:0;font-size:11px}
+          #spAttendancePanel tbody td:before{font-size:9px;letter-spacing:.35px;text-transform:uppercase;opacity:.62;font-weight:700}
+          #spAttendancePanel tbody td:nth-child(1):before{content:"Date"}
+          #spAttendancePanel tbody td:nth-child(2):before{content:"Status"}
+          #spAttendancePanel tbody td:nth-child(3):before{content:"Clock in"}
+          #spAttendancePanel tbody td:nth-child(4):before{content:"Clock out"}
+          #spAttendancePanel tbody td:nth-child(5):before{content:"Paid hours"}
+          #spAttendancePanel tbody td:nth-child(6):before{content:"OT hours"}
+          #spAttendancePanel tbody td:nth-child(7):before{content:"Hourly rate"}
+          #spAttendancePanel tbody td:nth-child(8):before{content:"Regular pay"}
+          #spAttendancePanel tbody td:nth-child(9):before{content:"OT pay"}
+          #spAttendancePanel tbody td:nth-child(10):before{content:"Daily total"}
+          #spAttendancePanel tbody td:nth-child(11):before{content:"Note"}
+          #spAttendancePanel tbody td:nth-child(12){grid-column:1/-1}
+          #spAttendancePanel tbody td:nth-child(12):before{content:""}
+          #spAttendancePanel tbody td[colspan]{grid-column:1/-1}
+        }
+        @media(max-width:380px){
+          #spAttendancePanel .sp-grid{grid-template-columns:1fr}
+          #spAttendancePanel .sp-stats{grid-template-columns:1fr 1fr}
+          #spAttendancePanel .sp-card{padding:10px}
+          #spAttendancePanel .sp-day{min-height:34px}
+        }
       </style>
 
       <div class="sp-card">
