@@ -776,7 +776,7 @@
           <td class="date">${esc(r.date || '-')}</td>
           <td>${esc(r.startTime || r.clockIn || '—')}</td>
           <td>${esc(r.endTime || r.clockOut || '—')}</td>
-          <td class="num">${fmt(r.hours)} h${Number(r.ot || 0) > 0 ? ` + ${fmt(r.ot)} OT` : ''}</td>
+          <td class="hours-cell"><span>${fmt(r.hours)} h</span>${Number(r.ot || 0) > 0 ? `<span class="ot-line">+ ${fmt(r.ot)} OT</span>` : ''}</td>
           <td>${esc(({'Leave':'Unpaid Leave','MC':'MC (Unpaid)','MC Paid':'MC (Paid)','MC Unpaid':'MC (Unpaid)'})[r.status] || r.status || 'Work')}</td>
           <td class="note">${esc(r.note || '—')}</td>
           <td class="num">${esc(money(r.total, r.currency || 'MYR'))}</td>
@@ -809,9 +809,9 @@
       reportHtml += `<section class="month">
         <h2>${esc(key === 'Undated' ? key : monthName(key))}</h2>
         <table class="work-table"><colgroup>
-          <col style="width:12%"><col style="width:7%"><col style="width:7%">
-          <col style="width:14%"><col style="width:13%"><col style="width:31%">
-          <col style="width:16%">
+          <col style="width:11%"><col style="width:8%"><col style="width:8%">
+          <col style="width:14%"><col style="width:15%"><col style="width:26%">
+          <col style="width:18%">
         </colgroup><thead><tr>
           <th>Date</th><th>In</th><th>Out</th>
           <th>Hours + OT</th><th>Pay Status</th><th>Note</th><th>Pay</th>
@@ -850,13 +850,15 @@
       tbody tr:nth-child(even){background:#f2f6fa}
       .num{text-align:right;white-space:normal;font-variant-numeric:tabular-nums}
       .work-table .date,.work-table td:nth-child(2),.work-table td:nth-child(3){white-space:nowrap;overflow-wrap:normal}
-      .work-table td:nth-child(4){white-space:normal;overflow-wrap:anywhere;word-break:normal}
-      .work-table td:nth-child(5){overflow-wrap:anywhere;word-break:normal}
-      .work-table td:last-child{white-space:nowrap}
+      .work-table td:nth-child(4){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+      .work-table td:nth-child(5){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+      .work-table td:last-child{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+      .hours-cell span{display:block;line-height:1.25}
+      .hours-cell .ot-line{margin-top:2px;font-size:7px;color:#334155}
       .note{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0}
       .summary{margin-top:8px;padding:8px 10px;background:#edf3f9;border-left:3px solid #3478f6;font-size:9px}.salary-summary-title{font-size:11px;color:#17385f;margin:12px 0 5px}.salary-summary{min-width:0}.salary-summary th,.salary-summary td{font-size:8px;padding:6px 5px}.salary-summary th{background:#e2ebf5;color:#17385f}.salary-summary td{background:#fff;color:#182333}
       .footer{margin-top:18px;color:#64748b;font-size:8px;text-align:right}
-      @media screen{body{padding:18px;background:#eef2f6}.page{background:white;padding:20px;max-width:1200px;margin:auto;box-shadow:0 2px 15px #0002}}
+      @media screen{body{padding:18px;background:#eef2f6}.page{background:white;padding:20px;max-width:1100px;width:100%;margin:auto;box-shadow:0 2px 15px #0002}}
       @media print{.toolbar{display:none!important}body{padding:0}.page{box-shadow:none;padding:0}.month{break-inside:auto}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}}
       </style></head><body><div class="page" id="timesheetContent">
       <header><h1>ShiftPay — Work Timesheet</h1>
@@ -867,13 +869,13 @@
       <div class="toolbar">
         <button id="backShiftPay" class="secondary" type="button">← Back to ShiftPay</button>
         <button id="sharePdf" type="button">Share PDF</button>
-        <button id="savePdf" class="secondary" type="button">Save PDF</button>
+        <button id="downloadPdf" class="secondary" type="button">Download PDF</button>
         <button id="printPdf" class="secondary" type="button">Print</button>
       </div>
       <script>
       (function(){
         const content=document.getElementById('timesheetContent');
-        const options={margin:8,filename:'ShiftPay-Timesheet.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},pagebreak:{mode:['css','legacy']}};
+        const options={margin:8,filename:'ShiftPay-Timesheet.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:1100},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},pagebreak:{mode:['css','legacy']}};
         async function makePdf(){if(!window.html2pdf)throw new Error('PDF engine is not loaded. Check your internet connection.');return await window.html2pdf().set(options).from(content).outputPdf('blob');}
         async function sharePdf(){
           const button=document.getElementById('sharePdf');button.disabled=true;button.textContent='Preparing PDF...';
@@ -889,15 +891,15 @@
           }catch(error){if(error.name!=='AbortError')alert(error.message||'Unable to share PDF. Try Save PDF.');}
           finally{button.disabled=false;button.textContent='Share PDF';}
         }
-        async function savePdf(){
-          const button=document.getElementById('savePdf');button.disabled=true;button.textContent='Preparing PDF...';
-          try{const blob=await makePdf();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ShiftPay-Timesheet.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
-          catch(error){alert(error.message||'Unable to create PDF. Use Print instead.');}
-          finally{button.disabled=false;button.textContent='Save PDF';}
+        async function downloadPdf(){
+          const button=document.getElementById('downloadPdf');button.disabled=true;button.textContent='Preparing download...';
+          try{const blob=await makePdf();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ShiftPay-Timesheet.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);}
+          catch(error){alert(error.message||'Unable to download PDF. Use Print instead.');}
+          finally{button.disabled=false;button.textContent='Download PDF';}
         }
         document.getElementById('backShiftPay').addEventListener('click',()=>{window.location.href='./';});
         document.getElementById('sharePdf').addEventListener('click',sharePdf);
-        document.getElementById('savePdf').addEventListener('click',savePdf);
+        document.getElementById('downloadPdf').addEventListener('click',downloadPdf);
         document.getElementById('printPdf').addEventListener('click',()=>window.print());
       })();
       <\/script></body></html>`);
