@@ -77,6 +77,8 @@ if (/a\.click\(\);\s*URL\.revokeObjectURL\(url\);/.test(premium)) errors.push('P
 if (!jobs.includes("j.status!=='active'") || !jobs.includes("48*60*60*1000")) errors.push('Career Hub external feed is missing active-status and freshness validation.');
 if (!jobs.includes("Renew · RM10") || !jobs.includes('expiringSoon')) errors.push('Career Hub renewal reminder/action is missing.');
 if (!index.includes('RM20/month or RM250/year')) errors.push('Premium home promotion price does not match RM20 monthly / RM250 yearly.');
+const premiumPanel=fs.readFileSync(path.join(root,'premium-panel.html'),'utf8');
+if (premiumPanel.includes('RM9.90') || premiumPanel.includes('IMG_20261205_194245.jpg')) errors.push('Legacy Premium panel still contains outdated manual QR pricing.');
 if (!jobs.includes('shiftpay-create-payment-2026-12-12-v11')) errors.push('Career Hub checkout version guard is not updated.');
 
 if (errors.length) {
