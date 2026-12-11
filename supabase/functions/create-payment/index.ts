@@ -119,9 +119,15 @@ Deno.serve(async (req) => {
         console.error("create-payment database lookup error:", {
           jobId,
           authenticatedUserId: user.id,
-          message: lookupError.message
+          code: lookupError.code,
+          message: lookupError.message,
+          details: lookupError.details,
+          hint: lookupError.hint
         });
-        return json({ error: "Database could not verify this vacancy. Please contact ShiftPay support." }, 500);
+        const diagnostic = [lookupError.code, lookupError.message].filter(Boolean).join(": ");
+        return json({
+          error: "Database could not verify this vacancy" + (diagnostic ? " (" + diagnostic + ")" : "") + "."
+        }, 500);
       }
 
       if (!job) {
