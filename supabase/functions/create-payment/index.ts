@@ -1,14 +1,19 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17.7.0";
 
+const VERSION = "shiftpay-create-payment-2026-12-11-v2";
 const cors = {
   "Access-Control-Allow-Origin": "https://shiftpaystudio.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json"
+  "Access-Control-Expose-Headers": "x-shiftpay-function-version",
+  "Content-Type": "application/json",
+  "X-ShiftPay-Function-Version": VERSION
 };
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: cors });
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: cors });
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -16,39 +21,71 @@ Deno.serve(async (req) => {
 
   let admin: any = null;
   let orderId: string | null = null;
+
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!supabaseUrl || !anonKey || !serviceKey) throw new Error("Supabase payment service is not configured.");
 
-    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    if (!supabaseUrl || !anonKey || !serviceKey) {
+      throw new Error("Supabase payment service is not configured.");
+    }
+
+    const authorization = req.headers.get("Authorization") || "";
+    const token = authorization.replace(/^Bearer\\s+/i, "").trim();
     if (!token) return json({ error: "Sign in is required." }, 401);
 
-    const authClient = createClient(supabaseUrl, anonKey);
+    const authClient = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
     const { data: authData, error: authError } = await authClient.auth.getUser(token);
     const user = authData?.user;
-    if (authError || !user) return json({ error: "Invalid session." }, 401);
 
-    const body = await req.json();
-    const purpose = String(body.purpose || "");
-    const countryCode = String(body.countryCode || "").trim().toUpperCase();
-    const jobId = body.jobId ? String(body.jobId) : null;
-    if (!/^[A-Z]{2}$/.test(countryCode)) return json({ error: "A valid two-letter payment country code is required." }, 400);
+    if (authError || !user) {
+      console.error("create-payment authentication failed:", authError?.message || "No user");
+      return json({ error: "Your session is invalid. Sign out and sign in again." }, 401);
+    }
+
+    let body: any;
+    try {
+      body = await req.json();
+    } catch {
+      return json({ error: "Invalid payment request body." }, 400);
+    }
+
+    const purpose = String(body?.purpose || "").trim();
+    const countryCode = String(body?.countryCode || "").trim().toUpperCase();
+    const jobId = body?.jobId ? String(body.jobId).trim() : null;
+
+    if (!/^[A-Z]{2}$/.test(countryCode)) {
+      return json({ error: "A valid two-letter payment country code is required." }, 400);
+    }
+
     const provider = countryCode === "MY" ? "toyyibpay" : "stripe";
-
     const plans: Record<string, { cents: number; currency: string; name: string; billName: string }> = {
-      premium_monthly: { cents: 2000, currency: "MYR", name: "ShiftPay Premium Monthly", billName: "ShiftPay Premium Month" },
-      premium_yearly: { cents: 25000, currency: "MYR", name: "ShiftPay Premium Yearly", billName: "ShiftPay Premium Year" },
-      job_ad: { cents: 1500, currency: "MYR", name: "ShiftPay Job Advertisement", billName: "ShiftPay Job Ad" }
+      premium_monthly: {
+        cents: 2000, currency: "MYR",
+        name: "ShiftPay Premium Monthly", billName: "ShiftPay Premium Month"
+      },
+      premium_yearly: {
+        cents: 25000, currency: "MYR",
+        name: "ShiftPay Premium Yearly", billName: "ShiftPay Premium Year"
+      },
+      job_ad: {
+        cents: 1500, currency: "MYR",
+        name: "ShiftPay Job Advertisement", billName: "ShiftPay Job Ad"
+      }
     };
+
     const plan = plans[purpose];
     if (!plan) return json({ error: "Unsupported payment purpose." }, 400);
-    if ((purpose === "job_ad") !== Boolean(jobId)) return json({ error: "A valid job ID is required only for job advertisements." }, 400);
+    if ((purpose === "job_ad") !== Boolean(jobId)) {
+      return json({ error: "A valid job ID is required only for job advertisements." }, 400);
+    }
 
     const toyyibSecret = Deno.env.get("TOYYIBPAY_USER_SECRET_KEY");
     const toyyibCategory = Deno.env.get("TOYYIBPAY_CATEGORY_CODE");
-    const toyyibBase = (Deno.env.get("TOYYIBPAY_BASE_URL") || "https://dev.toyyibpay.com").replace(/\/$/, "");
+    const toyyibBase = (Deno.env.get("TOYYIBPAY_BASE_URL") || "https://dev.toyyibpay.com").replace(/\\/$/, "");
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     const stripePrice = purpose === "premium_monthly"
       ? Deno.env.get("STRIPE_PRICE_PREMIUM_MONTHLY")
@@ -59,7 +96,9 @@ Deno.serve(async (req) => {
     if (provider === "toyyibpay" && (!toyyibSecret || !toyyibCategory)) {
       throw new Error("toyyibPay credentials are not configured.");
     }
-    if (provider === "stripe" && !stripeKey) throw new Error("Stripe is not configured.");
+    if (provider === "stripe" && !stripeKey) {
+      throw new Error("Stripe is not configured.");
+    }
     if (provider === "stripe" && purpose !== "job_ad" && !stripePrice) {
       throw new Error("The Stripe Premium subscription Price ID is missing.");
     }
@@ -68,39 +107,72 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false }
     });
 
+    // Verify the exact vacancy against the authenticated Supabase user.
     if (jobId) {
-      const { data: job, error: jobLookupError } = await admin.from("shiftpay_jobs")
-        .select("id,employer_id,payment_status").eq("id", jobId).maybeSingle();
-      if (jobLookupError) {
-        console.error("create-payment job lookup failed:", {
-          jobId, authenticatedUserId: user.id, message: jobLookupError.message
+      const { data: job, error: lookupError } = await admin
+        .from("shiftpay_jobs")
+        .select("id, employer_id, payment_status")
+        .eq("id", jobId)
+        .maybeSingle();
+
+      if (lookupError) {
+        console.error("create-payment database lookup error:", {
+          jobId,
+          authenticatedUserId: user.id,
+          message: lookupError.message
         });
-        return json({ error: "Unable to verify this vacancy in the payment database. Please contact ShiftPay support." }, 500);
+        return json({ error: "Database could not verify this vacancy. Please contact ShiftPay support." }, 500);
       }
+
       if (!job) {
-        console.error("create-payment vacancy missing:", { jobId, authenticatedUserId: user.id });
-        return json({ error: "Vacancy record was not found in this ShiftPay database. Please refresh Career Hub and try again." }, 404);
-      }
-      if (job.employer_id !== user.id) {
-        console.error("create-payment owner mismatch:", {
-          jobId, authenticatedUserId: user.id, jobOwnerId: job.employer_id
+        console.error("create-payment vacancy not found:", {
+          jobId,
+          authenticatedUserId: user.id,
+          version: VERSION
         });
-        return json({ error: "The signed-in account does not own this vacancy. Sign in with the account that created it." }, 403);
+        return json({ error: "This vacancy ID was not found in the connected ShiftPay database. Refresh My job posts and try again." }, 404);
       }
-      if (job.payment_status === "paid") return json({ error: "This vacancy has already been paid." }, 409);
+
+      const ownerId = String(job.employer_id || "").trim().toLowerCase();
+      const userId = String(user.id || "").trim().toLowerCase();
+
+      if (!ownerId || ownerId !== userId) {
+        console.error("create-payment owner mismatch:", {
+          jobId,
+          authenticatedUserId: user.id,
+          jobOwnerId: job.employer_id,
+          version: VERSION
+        });
+        return json({ error: "The signed-in account is different from the account that created this vacancy. Sign out and use the original account." }, 403);
+      }
+
+      if (job.payment_status === "paid") {
+        return json({ error: "This vacancy has already been paid." }, 409);
+      }
     }
 
     const reference = crypto.randomUUID();
-    const { data: order, error: orderError } = await admin.from("shiftpay_payment_orders")
+    const { data: order, error: orderError } = await admin
+      .from("shiftpay_payment_orders")
       .insert({
-        user_id: user.id, purpose, provider, amount_cents: plan.cents,
-        currency: plan.currency, external_reference: reference, job_id: jobId,
+        user_id: user.id,
+        purpose,
+        provider,
+        amount_cents: plan.cents,
+        currency: plan.currency,
+        external_reference: reference,
+        job_id: jobId,
         metadata: { country_code: countryCode }
-      }).select("id").single();
-    if (orderError || !order) throw orderError || new Error("Unable to create payment order.");
+      })
+      .select("id")
+      .single();
+
+    if (orderError || !order) {
+      throw orderError || new Error("Unable to create payment order.");
+    }
     orderId = order.id;
 
-    const siteUrl = (Deno.env.get("SHIFT_PAY_SITE_URL") || "https://shiftpaystudio.github.io/shiftpay").replace(/\/$/, "");
+    const siteUrl = (Deno.env.get("SHIFT_PAY_SITE_URL") || "https://shiftpaystudio.github.io/shiftpay").replace(/\\/$/, "");
     let checkoutUrl = "";
 
     if (provider === "toyyibpay") {
@@ -121,22 +193,32 @@ Deno.serve(async (req) => {
         billPaymentChannel: "0",
         billChargeToCustomer: "0"
       });
+
       const response = await fetch(toyyibBase + "/index.php/api/createBill", {
-        method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: form
       });
       const raw = await response.text();
       let result: any = null;
-      try { result = JSON.parse(raw); } catch { /* provider may return plain-text errors */ }
+      try { result = JSON.parse(raw); } catch { /* provider may return plain text */ }
+
       const billCode = Array.isArray(result) ? result[0]?.BillCode : null;
       if (!response.ok || !billCode) {
-        const message = result?.msg || result?.message || raw || "toyyibPay could not create the bill.";
-        throw new Error("toyyibPay: " + String(message).slice(0, 300));
+        const providerMessage = result?.msg || result?.message || raw || "toyyibPay could not create the bill.";
+        throw new Error("toyyibPay: " + String(providerMessage).slice(0, 300));
       }
 
       checkoutUrl = toyyibBase + "/" + encodeURIComponent(String(billCode));
-      const { error } = await admin.from("shiftpay_payment_orders")
-        .update({ provider_bill_code: String(billCode), updated_at: new Date().toISOString() }).eq("id", order.id);
-      if (error) throw error;
+      const { error: billUpdateError } = await admin
+        .from("shiftpay_payment_orders")
+        .update({
+          provider_bill_code: String(billCode),
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", order.id);
+
+      if (billUpdateError) throw billUpdateError;
     } else {
       const stripe = new Stripe(stripeKey!);
       const session = await stripe.checkout.sessions.create({
@@ -145,8 +227,12 @@ Deno.serve(async (req) => {
           ? [{
               quantity: 1,
               price_data: {
-                currency: "myr", unit_amount: plan.cents,
-                product_data: { name: plan.name, description: "Career Hub listing for 7 days" }
+                currency: "myr",
+                unit_amount: plan.cents,
+                product_data: {
+                  name: plan.name,
+                  description: "Career Hub listing for 7 days"
+                }
               }
             }]
           : [{ price: stripePrice!, quantity: 1 }],
@@ -154,33 +240,59 @@ Deno.serve(async (req) => {
         client_reference_id: order.id,
         metadata: { order_id: order.id, user_id: user.id, purpose },
         ...(purpose === "job_ad" ? {} : {
-          subscription_data: { metadata: { order_id: order.id, user_id: user.id, purpose } }
+          subscription_data: {
+            metadata: { order_id: order.id, user_id: user.id, purpose }
+          }
         }),
         success_url: siteUrl + "/?payment=success&order=" + encodeURIComponent(order.id),
         cancel_url: siteUrl + "/?payment=cancel&order=" + encodeURIComponent(order.id)
       });
+
       if (!session.url) throw new Error("Stripe did not return a checkout URL.");
       checkoutUrl = session.url;
-      const { error } = await admin.from("shiftpay_payment_orders")
-        .update({ provider_checkout_id: session.id, updated_at: new Date().toISOString() }).eq("id", order.id);
-      if (error) throw error;
+
+      const { error: stripeUpdateError } = await admin
+        .from("shiftpay_payment_orders")
+        .update({
+          provider_checkout_id: session.id,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", order.id);
+
+      if (stripeUpdateError) throw stripeUpdateError;
     }
 
     if (jobId) {
-      const { error } = await admin.from("shiftpay_jobs").update({
-        payment_status: "pending", payment_provider: provider, payment_order_id: order.id
-      }).eq("id", jobId).eq("employer_id", user.id);
-      if (error) throw error;
+      const { data: updatedJob, error: jobUpdateError } = await admin
+        .from("shiftpay_jobs")
+        .update({
+          payment_status: "pending",
+          payment_provider: provider,
+          payment_order_id: order.id
+        })
+        .eq("id", jobId)
+        .eq("employer_id", user.id)
+        .select("id")
+        .maybeSingle();
+
+      if (jobUpdateError) throw jobUpdateError;
+      if (!updatedJob) {
+        throw new Error("Payment was created but the vacancy could not be linked to it. Contact ShiftPay support before paying again.");
+      }
     }
 
-    return json({ checkoutUrl, orderId: order.id, provider });
+    return json({ checkoutUrl, orderId: order.id, provider, functionVersion: VERSION });
   } catch (error) {
     if (admin && orderId) {
       await admin.from("shiftpay_payment_orders")
         .update({ status: "failed", updated_at: new Date().toISOString() })
-        .eq("id", orderId).eq("status", "pending");
+        .eq("id", orderId)
+        .eq("status", "pending");
     }
     console.error("create-payment:", error);
-    return json({ error: error instanceof Error ? error.message : "Payment setup failed." }, 400);
+    return json({
+      error: error instanceof Error ? error.message : "Payment setup failed.",
+      functionVersion: VERSION
+    }, 400);
   }
 });
