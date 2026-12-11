@@ -885,7 +885,7 @@
             if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
               await navigator.share({files:[file],title:'ShiftPay Timesheet',text:'My ShiftPay work timesheet'});
             }else{
-              const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+              const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
               alert('PDF saved. Open it from Downloads and use Share to send it.');
             }
           }catch(error){if(error.name!=='AbortError')alert(error.message||'Unable to share PDF. Try Save PDF.');}
@@ -893,7 +893,7 @@
         }
         async function downloadPdf(){
           const button=document.getElementById('downloadPdf');button.disabled=true;button.textContent='Preparing download...';
-          try{const blob=await makePdf();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ShiftPay-Timesheet.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);}
+          try{const blob=await makePdf();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ShiftPay-Timesheet.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
           catch(error){alert(error.message||'Unable to download PDF. Use Print instead.');}
           finally{button.disabled=false;button.textContent='Download PDF';}
         }
