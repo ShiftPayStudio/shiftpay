@@ -105,15 +105,17 @@ def normalize(job):
     if isinstance(industry, str):
         industry = [industry]
     category = clean_text(", ".join(str(x) for x in industry[:2]), 80) or "Other"
-    geo = clean_text(job.get("jobGeo"), 100) or "Remote · location not stated"
+    geo = clean_text(job.get("jobGeo"), 100) or "Worldwide"
+    geo_aliases = {"usa": "United States", "us": "United States", "united states of america": "United States", "uk": "United Kingdom", "uae": "United Arab Emirates"}
+    country = geo_aliases.get(geo.lower(), geo)
     description = clean_text(job.get("jobExcerpt") or job.get("jobDescription"), 700)
     return {
         "id": "jobicy-" + job_id,
         "provider_id": job_id,
         "title": title,
         "company_name": company,
-        "country": "Remote",
-        "city": geo,
+        "country": country,
+        "city": "Remote",
         "category": category,
         "job_type": type_text or "Remote",
         "workplace": "Remote",
