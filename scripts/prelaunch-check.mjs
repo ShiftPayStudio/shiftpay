@@ -71,7 +71,7 @@ const jobs=fs.readFileSync(path.join(root,'jobs.html'),'utf8');
 if (!jobs.includes('shiftpay-jobs-resize')) errors.push('Career Hub is missing dynamic iframe resize notification.');
 if (!jobs.includes('by currency')) errors.push('Salary sorting must disclose currency grouping.');
 const tools=fs.readFileSync(path.join(root,'tools.html'),'utf8');
-if (!/setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),10000\)/.test(tools)) errors.push('Tools download URL lifetime was not hardened.');
+if (!/setTimeout\(\(\)=>\{?URL\.revokeObjectURL\(url\);?\}?\s*,10000\)/.test(tools)) errors.push('Tools download URL lifetime was not hardened.');
 const premium=fs.readFileSync(path.join(root,'premium.js'),'utf8');
 if (/a\.click\(\);\s*URL\.revokeObjectURL\(url\);/.test(premium)) errors.push('Premium CSV download revokes its URL immediately.');
 if (!jobs.includes("j.status!=='active'") || !jobs.includes("48*60*60*1000")) errors.push('Career Hub external feed is missing active-status and freshness validation.');
