@@ -85,7 +85,7 @@ class TextOnly(HTMLParser):
 def clean_text(value, limit=700):
     parser = TextOnly()
     parser.feed(str(value or ""))
-    text = re.sub(r"\\s+", " ", " ".join(parser.parts)).strip()
+    text = re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
     return html.unescape(text)[:limit]
 
 def request_bytes(url, accept="application/json"):
@@ -158,13 +158,13 @@ def check_hiredly_listing(seed, now):
     source = payload.decode("utf-8", "replace")
     parser = TextOnly()
     parser.feed(source)
-    text = html.unescape(re.sub(r"\\s+", " ", " ".join(parser.parts))).casefold()
+    text = html.unescape(re.sub(r"\s+", " ", " ".join(parser.parts))).casefold()
     title = seed["title"].casefold()
     low = str(int(seed["salary_min"]))
     high = str(int(seed["salary_max"]))
     has_title = title in text
-    has_salary_low = re.search(r"rm\\s*" + re.escape(low), text) is not None
-    has_salary_high = re.search(r"rm\\s*" + re.escape(high), text) is not None
+    has_salary_low = re.search(r"rm\s*" + re.escape(low), text) is not None
+    has_salary_high = re.search(r"rm\s*" + re.escape(high), text) is not None
     has_apply = any(term in text for term in ("quick apply", "apply now", "apply for this job"))
     closed_markers = (
         "this job is no longer available",
@@ -350,7 +350,7 @@ def main():
         "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
         "jobs": payload_jobs
     }
-    FEED_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    FEED_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Career Hub feed updated: {len(malaysia[:4])} Malaysia + 1 overseas verified salary-disclosed listing.")
     for item in payload_jobs:
         print(f"- {item['country']} | {item['title']} | {item['company_name']} | {item['currency']} {item['salary_min']}-{item['salary_max']} / {item['salary_period']}")
