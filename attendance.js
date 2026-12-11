@@ -87,8 +87,8 @@
 
     return [
       'off', 'day off', 'off day',
-      'leave', 'cuti', 'mc', 'medical leave', 'rest', 'rest day',
-      'hari rehat', 'absent', 'tidak hadir', 'holiday', 'public holiday', 'cuti umum'
+      'leave', 'cuti', 'unpaid leave', 'mc', 'mc unpaid', 'medical leave', 'sick leave',
+      'rest', 'rest day', 'hari rehat', 'absent', 'tidak hadir', 'holiday', 'public holiday', 'cuti umum'
     ].includes(value);
   }
 
@@ -319,9 +319,90 @@
       el.addEventListener('click', () => {
         selectedDate = date;
         renderCalendar();
+        renderEditor();
       });
 
       grid.appendChild(el);
+    }
+  }
+
+  function renderEditor() {
+    if (!$('spAttendanceEditor')) return;
+    const data = getData(selectedDate);
+    $('spSelectedDate').textContent = new Date(`${selectedDate}T12:00:00`).toLocaleDateString(undefined, {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+    $('spStatus').value = [
+      'Work','Paid Leave','Unpaid Leave','MC Paid','MC Unpaid',
+      'Absent','Rest Day','Public Holiday (Paid)'
+    ].includes(data.status) ? data.status : 'Work';
+    $('spStart').value = data.start || '08:00';
+    $('spEnd').value = data.end || '17:00';
+    $('spBreakHours').value = String(Math.max(0, Number(data.breakMinutes) || 0) / 60);
+    $('spNote').value = data.note || '';
+    updateAttendancePreview();
+  }
+
+  function updateAttendancePreview() {
+    if (!$('spPreviewHours')) return;
+    const data = {
+      start: $('spStart').value || '08:00',
+      end: $('spEnd').value || '17:00',
+      breakMinutes: Math.max(0, Number($('spBreakHours').value) || 0) * 60,
+      status: $('spStatus').value,
+      note: $('spNote').value || ''
+    };
+    const result = calculateDay(selectedDate, data);
+    $('spPreviewHours').textContent = Number(result.hours || 0).toFixed(2) + ' h';
+    $('spPreviewPay').textContent = result.totalPay === null
+      ? 'Set hourly rate in Calculator'
+      : money(result.totalPay, result.currency);
+  }
+
+  function saveSelectedAttendance() {
+    const data = {
+      start: $('spStart').value,
+      end: $('spEnd').value,
+      breakMinutes: Math.round(Math.max(0, Number($('spBreakHours').value) || 0) * 60),
+      status: $('spStatus').value,
+      note: $('spNote').value.trim()
+    };
+    if (!statusIsOff(data.status) && (!data.start || !data.end)) {
+      $('spAttendanceMessage').textContent = 'Enter both clock-in and clock-out times.';
+      return;
+    }
+    if (!statusIsOff(data.status) && data.breakMinutes > duration(data.start, data.end)) {
+      $('spAttendanceMessage').textContent = 'Unpaid break cannot exceed the total shift duration.';
+      return;
+    }
+    try {
+      saveAttendanceData(selectedDate, data);
+      const result = syncSalary(selectedDate, data);
+      $('spAttendanceMessage').textContent = 'Attendance and salary record saved.';
+      renderCalendar();
+      renderEditor();
+      if (result.totalPay === null) {
+        $('spAttendanceMessage').textContent = 'Attendance saved. Set your hourly rate in Calculator to calculate pay.';
+      }
+    } catch (error) {
+      $('spAttendanceMessage').textContent = 'Unable to save attendance. Check device storage and try again.';
+      console.error('ShiftPay attendance save:', error);
+    }
+  }
+
+  function clearSelectedAttendance() {
+    try {
+      delete attendance[selectedDate];
+      records = records.filter(record => !(record && record.date === selectedDate && record.attendanceManaged === true));
+      write(AKEY, attendance);
+      write(RKEY, records);
+      window.dispatchEvent(new Event('shiftpay-records-updated'));
+      $('spAttendanceMessage').textContent = 'Attendance entry cleared.';
+      renderCalendar();
+      renderEditor();
+    } catch (error) {
+      $('spAttendanceMessage').textContent = 'Unable to clear this day.';
+      console.error('ShiftPay attendance clear:', error);
     }
   }
 
@@ -389,6 +470,9 @@
         #spAttendancePanel input,#spAttendancePanel select{background:var(--input,#0b1722);color:inherit;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:9px;padding:10px;max-width:100%;width:100%;box-sizing:border-box}
         #spAttendancePanel label{display:block;margin:10px 0 5px;font-size:12px;opacity:.8}
         #spAttendancePanel .sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        #spAttendancePanel .sp-editor-grid>div{min-width:0}
+        #spAttendancePanel .sp-editor-grid textarea{width:100%;background:var(--input,#0b1722);color:inherit;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:9px;padding:10px;box-sizing:border-box;resize:vertical}
+        #spAttendancePanel .sp-editor-grid .full{grid-column:1/-1}
         #spAttendancePanel .sp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
         #spAttendancePanel .sp-btn{border:0;border-radius:9px;padding:10px 14px;background:#9be15d;color:#102018;font-weight:700}
         #spAttendancePanel .sp-btn.alt{background:#263b4d;color:white}
@@ -480,6 +564,24 @@
         <div class="sp-legend"><span><i class="work"></i>Work / Hadir</span><span><i class="leave"></i>Paid leave</span><span><i class="absent"></i>Unpaid leave / absent</span><span><i class="mc"></i>MC unpaid</span><span><i class="mcp"></i>MC paid</span><span><i class="rest"></i>Rest day</span><span><i class="holiday"></i>Public holiday</span></div>
       </div>
 
+      <div class="sp-card" id="spAttendanceEditor">
+        <h2>Daily Attendance Entry</h2>
+        <p class="sp-muted">Selected date: <strong id="spSelectedDate"></strong>. Save work hours, leave or rest-day status to your shared salary records.</p>
+        <div class="sp-grid sp-editor-grid">
+          <div><label for="spStatus">Attendance status</label><select id="spStatus"><option value="Work">Work / Hadir</option><option value="Paid Leave">Paid Leave</option><option value="Unpaid Leave">Unpaid Leave</option><option value="MC Paid">MC (Paid)</option><option value="MC Unpaid">MC (Unpaid)</option><option value="Absent">Absent</option><option value="Rest Day">Rest Day</option><option value="Public Holiday (Paid)">Public Holiday (Paid)</option></select></div>
+          <div><label for="spBreakHours">Unpaid break (hours)</label><input id="spBreakHours" type="number" min="0" max="24" step="0.25" value="1"></div>
+          <div><label for="spStart">Clock in</label><input id="spStart" type="time" value="08:00"></div>
+          <div><label for="spEnd">Clock out</label><input id="spEnd" type="time" value="17:00"></div>
+          <div class="full"><label for="spNote">Work note (optional)</label><textarea id="spNote" rows="2" maxlength="500" placeholder="Add a note for this day"></textarea></div>
+        </div>
+        <div class="sp-stats" style="margin-top:12px">
+          <div class="sp-stat"><span>Paid hours</span><strong id="spPreviewHours">0.00 h</strong></div>
+          <div class="sp-stat"><span>Estimated pay</span><strong id="spPreviewPay">—</strong></div>
+        </div>
+        <div class="sp-actions"><button class="sp-btn" id="spSaveAttendance" type="button">Save Attendance</button><button class="sp-btn alt" id="spClearAttendance" type="button">Clear Day</button></div>
+        <p class="sp-muted" id="spAttendanceMessage" role="status" aria-live="polite"></p>
+      </div>
+
     `;
 
     host.prepend(panel);
@@ -489,16 +591,24 @@
     $('spPrevMonth').addEventListener('click', () => {
       shownMonth.setMonth(shownMonth.getMonth() - 1);
       renderCalendar();
+      renderEditor();
     });
 
     $('spNextMonth').addEventListener('click', () => {
       shownMonth.setMonth(shownMonth.getMonth() + 1);
       renderCalendar();
+      renderEditor();
     });
 
 
+    $('spSaveAttendance').addEventListener('click', saveSelectedAttendance);
+    $('spClearAttendance').addEventListener('click', clearSelectedAttendance);
+    ['spStatus','spStart','spEnd','spBreakHours'].forEach(id => {
+      $(id).addEventListener('input', updateAttendancePreview);
+      $(id).addEventListener('change', updateAttendancePreview);
+    });
     renderCalendar();
-    // Daily attendance entry form removed; calendar history remains.
+    renderEditor();
 
     removeRecentRecords();
     const recentObserver = new MutationObserver(removeRecentRecords);
@@ -509,6 +619,7 @@
     records = read(RKEY, []);
     if (!Array.isArray(records)) records = [];
     renderCalendar();
+    renderEditor();
   });
 
   if (document.readyState === 'loading') {
