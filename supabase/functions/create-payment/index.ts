@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17.7.0";
 
-const VERSION = "shiftpay-create-payment-2026-12-12-v12";
+const VERSION = "shiftpay-create-payment-2026-12-12-v13";
 const cors = {
   "Access-Control-Allow-Origin": "https://shiftpaystudio.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
@@ -72,8 +72,8 @@ Deno.serve(async (req) => {
         name: "ShiftPay Premium Yearly", billName: "ShiftPay Premium Year"
       },
       job_ad: {
-        cents: 1500, currency: "MYR",
-        name: "ShiftPay Job Advertisement", billName: "ShiftPay Job Ad RM15"
+        cents: 1000, currency: "MYR",
+        name: "ShiftPay Job Advertisement (RM9 + RM1 service fee)", billName: "ShiftPay Job Ad RM10"
       }
     };
 
