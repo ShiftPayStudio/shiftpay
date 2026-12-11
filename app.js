@@ -924,19 +924,19 @@
         const content=document.getElementById('timesheetContent');
         const options={margin:8,filename:'ShiftPay-Timesheet.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:1100},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},pagebreak:{mode:['css','legacy']}};
         function pdfClean(value,limit=110){
-          return String(value??'').replace(/\s+/g,' ').replace(/[^\x20-\x7E]/g,'?').trim().slice(0,limit);
+          return String(value??'').replace(/\\s+/g,' ').replace(/[^\\x20-\\x7E]/g,'?').trim().slice(0,limit);
         }
         function pdfEscape(value){
-          return pdfClean(value).replace(/([\\()])/g,'\\$1');
+          return pdfClean(value).replace(/([\\\\()])/g,'\\\\$1');
         }
         function pdfText(value,x,y,size=8,color='0.10 0.16 0.24'){
-          return 'BT /F1 '+size+' Tf '+color+' rg 1 0 0 1 '+x+' '+y+' Tm ('+pdfEscape(value)+') Tj ET\n';
+          return 'BT /F1 '+size+' Tf '+color+' rg 1 0 0 1 '+x+' '+y+' Tm ('+pdfEscape(value)+') Tj ET\\n';
         }
         function pdfLine(x1,y1,x2,y2,color='0.78 0.82 0.87',width=0.5){
-          return color+' RG '+width+' w '+x1+' '+y1+' m '+x2+' '+y2+' l S\n';
+          return color+' RG '+width+' w '+x1+' '+y1+' m '+x2+' '+y2+' l S\\n';
         }
         function pdfRect(x,y,w,h,color){
-          return color+' rg '+x+' '+y+' '+w+' '+h+' re f\n';
+          return color+' rg '+x+' '+y+' '+w+' '+h+' re f\\n';
         }
         function pdfWrap(value,max=44){
           const words=pdfClean(value,500).split(' '),lines=[];let line='';
@@ -951,7 +951,7 @@
           const left=32,width=778;
           const cols=[80,52,52,95,110,285,104];
           const heads=['Date','In','Out','Hours + OT','Pay Status','Note','Pay'];
-          let stream='q\n';
+          let stream='q\\n';
           stream+=pdfText('ShiftPay - Work Timesheet',left,565,20,'0.06 0.16 0.29');
           stream+=pdfText('Month: '+pdfClean(section.querySelector('h2')?.textContent||'Undated',50),left,544,12,'0.12 0.22 0.34');
           stream+=pdfText('Generated: '+new Date().toLocaleDateString()+' | Records: '+rows.length,left,527,8,'0.35 0.40 0.47');
@@ -987,7 +987,7 @@
             }
           }
           stream+=pdfText('ShiftPay  |  Page '+pageNumber+' of '+totalPages,left,24,7,'0.45 0.49 0.55');
-          stream+='Q\n';
+          stream+='Q\\n';
           return stream;
         }
         async function makePdf(){
@@ -1010,15 +1010,15 @@
           streams.forEach((stream,i)=>{
             const pageId=4+i*2,contentId=pageId+1;
             objects[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents '+contentId+' 0 R >>';
-            objects[contentId]='<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream';
+            objects[contentId]='<< /Length '+stream.length+' >>\\nstream\\n'+stream+'endstream';
           });
-          let pdf='%PDF-1.4\n% ShiftPay Timesheet\n';
+          let pdf='%PDF-1.4\\n% ShiftPay Timesheet\\n';
           const offsets=[0];
-          for(let i=1;i<objects.length;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj\n'+objects[i]+'\nendobj\n';}
+          for(let i=1;i<objects.length;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj\\n'+objects[i]+'\\nendobj\\n';}
           const xref=pdf.length;
-          pdf+='xref\n0 '+objects.length+'\n0000000000 65535 f \n';
-          for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
-          pdf+='trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+          pdf+='xref\\n0 '+objects.length+'\\n0000000000 65535 f \\n';
+          for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \\n';
+          pdf+='trailer\\n<< /Size '+objects.length+' /Root 1 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF';
           const blob=new Blob([pdf],{type:'application/pdf'});
           if(blob.size<1000)throw new Error('The timesheet PDF could not be generated. Please retry.');
           return blob;
