@@ -907,7 +907,7 @@
       .footer{margin-top:18px;color:#64748b;font-size:8px;text-align:right}
       @media screen{body{padding:18px;background:#eef2f6}.page{background:white;padding:20px;max-width:1100px;width:100%;margin:auto;box-shadow:0 2px 15px #0002}}
       @media print{.toolbar{display:none!important}body{padding:0}.page{box-shadow:none;padding:0}.month{break-inside:auto}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}}
-      </style><script src="${esc(new URL('./html2pdf.bundle.min.js', window.location.href).href)}"></script></head><body><div class="page" id="timesheetContent">
+      </style></head><body><div class="page" id="timesheetContent">
       <header><h1>ShiftPay — Work Timesheet</h1>
       <p>Generated: ${esc(new Date().toLocaleString(locale()))} &nbsp; | &nbsp; Records: ${sorted.length}</p></header>
       ${reportHtml}
@@ -989,6 +989,14 @@
       })();
       <\/script></body></html>`);
     report.document.close();
+    try {
+      const pdfEngineScript = report.document.createElement('script');
+      pdfEngineScript.src = new URL('./html2pdf.bundle.min.js', window.location.href).href;
+      pdfEngineScript.async = false;
+      pdfEngineScript.dataset.shiftpayPdfEngine = 'true';
+      pdfEngineScript.onerror = () => { report.__shiftpayPdfEngineError = 'The PDF engine file could not be loaded.'; };
+      report.document.head.appendChild(pdfEngineScript);
+    } catch (error) { report.__shiftpayPdfEngineError = error.message || String(error); }
   }
 
   function start() {
