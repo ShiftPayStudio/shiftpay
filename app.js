@@ -535,7 +535,7 @@
       if (!sorted.length) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 6;
+        td.colSpan = 7;
         td.textContent = t('noRecords');
         tr.appendChild(td);
         body.appendChild(tr);
