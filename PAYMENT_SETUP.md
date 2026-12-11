@@ -34,7 +34,8 @@ The payment frontend is now connected to the unified `create-payment` endpoint. 
 - toyyibPay callback signatures are verified, then transactions are independently checked using Get Bill Transactions.
 - Stripe webhook signatures are verified before payment state changes.
 - A verified RM10 payment (RM9 advertisement + RM1 service fee) publishes a job ad automatically for seven days. Expired listings are marked expired by the scheduled database job and can be renewed from My job posts with a new payment. Admins can reject unpaid pending submissions; paid pending listings may be manually approved if they are awaiting review.
-- Existing job listings are grandfathered as paid by the additive migration; new listings default to unpaid.\n- Career Hub shows an in-app reminder when a paid listing is within 24 hours of expiry. Expired listings show a renewal action; renewal starts a new RM10 payment and a fresh seven-day period after provider verification. Email delivery is not configured in this release.
+- Existing job listings are grandfathered as paid by the additive migration; new listings default to unpaid.
+- Career Hub shows an in-app reminder when a paid listing is within 24 hours of expiry. Expired listings show a renewal action; renewal starts a new RM10 payment and a fresh seven-day period after provider verification. Email delivery is not configured in this release.
 - Payment orders are written by Edge Functions using the service role. Users can only read their own payment orders.
 
 ## Current status
