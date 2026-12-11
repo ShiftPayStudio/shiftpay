@@ -24,7 +24,7 @@
       date:'WORK DATE', rate:'HOURLY RATE', start:'START TIME',
       end:'END TIME', break:'UNPAID BREAK (HOURS)',
       regular:'REGULAR HOURS / DAY', ot:'OVERTIME MULTIPLIER',
-      note:'NOTE (OPTIONAL)', rateEdit:'Edit', rateSave:'Save', calculator:'Salary Calculator',
+      note:'NOTE (OPTIONAL)', rateEdit:'Edit', rateSave:'Save', breakEdit:'Edit', breakSave:'Save', calculator:'Salary Calculator',
       estimated:'Estimated Daily Pay', worked:'Hours Worked',
       regularPay:'Regular Pay', otHours:'Overtime Hours',
       otPay:'Overtime Pay', history:'Work History',
@@ -172,6 +172,7 @@
   let records = [];
   let editingId = null;
   let current = null;
+  let breakManualOverride = false;
 
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
@@ -343,9 +344,12 @@
     const start = timeMinutes($('startTime')?.value);
     const end = timeMinutes($('endTime')?.value);
     const rate = Number($('hourlyRate')?.value);
-    const breakHoursInput = autoBreakHours(start, end);
     const breakField = $('breakHours');
-    if (breakField) { breakField.value = String(breakHoursInput); breakField.readOnly = true; }
+    if (!breakManualOverride) {
+      const automaticBreak = autoBreakHours(start, end);
+      if (breakField) breakField.value = String(automaticBreak);
+    }
+    const breakHoursInput = Number(breakField?.value || 0);
     const breakMinutes = breakHoursInput * 60;
     const regularLimit = Number($('regularHours')?.value);
     let multiplier = Number($('otMultiplier')?.value);
@@ -454,6 +458,8 @@
     $('breakHours').value = r.breakHours !== undefined
       ? Number(r.breakHours)
       : Number(r.breakMinutes || 0) / 60;
+    breakManualOverride = true;
+    setBreakLocked(true);
     $('regularHours').value = r.regularHours ?? 8;
     $('otMultiplier').value = r.otMultiplier ?? 1.5;
     $('note').value = r.note || '';
@@ -680,6 +686,35 @@
     calc();
   }
 
+  function setBreakLocked(locked) {
+    const field = $('breakHours');
+    const button = $('breakEditButton');
+    if (!field || !button) return;
+    field.readOnly = Boolean(locked);
+    button.textContent = locked ? t('breakEdit') : t('breakSave');
+    button.setAttribute('aria-label', locked ? 'Edit unpaid break' : 'Save unpaid break');
+  }
+
+  function toggleBreakEdit() {
+    const field = $('breakHours');
+    if (!field) return;
+    if (field.readOnly) {
+      breakManualOverride = true;
+      setBreakLocked(false);
+      field.focus();
+      return;
+    }
+    const value = Number(field.value);
+    if (!Number.isFinite(value) || value < 0) {
+      alert(t('check'));
+      field.focus();
+      return;
+    }
+    breakManualOverride = true;
+    setBreakLocked(true);
+    calc();
+  }
+
   function resetForm() {
     cancelEdit();
     $('workDate').value = localDateString();
@@ -689,8 +724,9 @@
     setRateLocked(Boolean(localStorage.getItem('shiftpay_last_hourly_rate')));
     $('startTime').value = '08:00';
     $('endTime').value = '17:00';
+    breakManualOverride = false;
     $('breakHours').value = '1';
-    $('breakHours').readOnly = true;
+    setBreakLocked(true);
     $('regularHours').value =
       localStorage.getItem('shiftpay_last_regular_hours') || '8';
     $('otMultiplier').value =
@@ -856,8 +892,14 @@
     $('workDate').addEventListener('change',calc);
     $('dayStatus')?.addEventListener('change',calc);
     $('breakHours').addEventListener('input',calc);
-    $('startTime').addEventListener('change',calc);
-    $('endTime').addEventListener('change',calc);
+    $('breakEditButton')?.addEventListener('click', toggleBreakEdit);
+    const refreshAutomaticBreak = () => {
+      breakManualOverride = false;
+      setBreakLocked(true);
+      calc();
+    };
+    $('startTime').addEventListener('change',refreshAutomaticBreak);
+    $('endTime').addEventListener('change',refreshAutomaticBreak);
     $('hourlyRate').addEventListener('input',calc);
     $('rateEditButton')?.addEventListener('click', toggleRateEdit);
     $('regularHours').addEventListener('input',calc);
@@ -880,7 +922,8 @@
     if (!$('endTime').value) $('endTime').value = '17:00';
     $('hourlyRate').value = localStorage.getItem('shiftpay_last_hourly_rate') || $('hourlyRate').value || '';
     setRateLocked(Boolean(localStorage.getItem('shiftpay_last_hourly_rate')));
-    $('breakHours').readOnly = true;
+    breakManualOverride = false;
+    setBreakLocked(true);
 
     applyLanguage();
     calc();
