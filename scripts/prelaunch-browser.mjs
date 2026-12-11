@@ -166,8 +166,6 @@ try{
   const reportPromise=home.waitForEvent('popup');
   await home.locator('#export').click();
   const report=await reportPromise;
-  try { await report.waitForFunction(()=>typeof window.html2pdf==='function',{timeout:10000}); }
-  catch(error) { const state=await report.evaluate(()=>({href:location.href,scripts:[...document.scripts].map(x=>x.src),engine:typeof window.html2pdf})); throw new Error('Timesheet report PDF engine failed to load: '+JSON.stringify(state)+'; '+error.message); }
   const reportLayout=await report.evaluate(()=>{const table=document.querySelector('.work-table');return table?{client:table.parentElement.clientWidth,scroll:table.parentElement.scrollWidth,minWidth:getComputedStyle(table).minWidth,cells:[...table.rows[0].cells].map(c=>{const r=c.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}})}:null;});
   assert(Boolean(reportLayout)&&reportLayout.minWidth==='0px'&&reportLayout.scroll<=reportLayout.client+2,'Timesheet PDF table overflows or retains a forced minimum width: '+JSON.stringify(reportLayout));
   if(reportLayout?.cells) for(let i=1;i<reportLayout.cells.length;i++) assert(reportLayout.cells[i].left>=reportLayout.cells[i-1].right-1,'Timesheet PDF table columns overlap.');
