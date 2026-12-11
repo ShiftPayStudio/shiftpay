@@ -104,11 +104,17 @@ jobs:
           deno check --no-lock supabase/functions/stripe-webhook/index.ts
 
       - name: Apply database migrations
+        id: apply_migrations
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.deploy_database) || (github.event_name == 'push' && env.SUPABASE_DB_URL != '') }}
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
           supabase db push --db-url "${SUPABASE_DB_URL}" --yes
+
+      - name: Warn if database migrations need manual attention
+        if: ${{ steps.apply_migrations.outcome == 'failure' }}
+        run: echo "::warning::Database migrations were not applied. Check the GitHub Actions secret SUPABASE_DB_URL and apply the pending SQL migration in Supabase before launch."
 
       - name: Deploy create-payment
         if: ${{ github.event_name == 'push' || inputs.deploy_functions }}
