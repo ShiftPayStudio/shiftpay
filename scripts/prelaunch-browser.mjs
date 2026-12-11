@@ -104,11 +104,12 @@ try{
 
   // Salary calculator regression: RM13/hour, 08:00-17:00, 0 break, 8 regular hours, 1.5x OT.
   if(!await home.locator('#hourlyRate').isEditable()) await home.locator('#rateEditButton').click();
-  if(!await home.locator('#breakHours').isEditable()) await home.locator('#breakEditButton').click();
   await home.locator('#workDate').fill('2026-12-11');
   await home.locator('#hourlyRate').fill('13');
   await home.locator('#startTime').fill('08:00');
   await home.locator('#endTime').fill('17:00');
+  if(!await home.locator('#breakHours').isEditable()) await home.locator('#breakEditButton').click();
+  assert(await home.locator('#breakHours').isEditable(),'Unpaid-break edit control did not unlock the field');
   await home.locator('#breakHours').fill('0');
   await home.locator('#regularHours').fill('8');
   await home.locator('#otMultiplier').fill('1.5');
