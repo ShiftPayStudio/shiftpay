@@ -122,7 +122,7 @@ async function startJobPayment(jobId,countryCode='MY'){
       body:JSON.stringify({purpose:'job_ad',countryCode:countryCode==='OTHER'?'US':countryCode,jobId})
     });
     const data=await response.json().catch(()=>({}));
-    const expectedVersion='shiftpay-create-payment-2026-12-11-v10';
+    const expectedVersion='shiftpay-create-payment-2026-12-12-v11';
     const activeVersion=data.functionVersion||response.headers.get('x-shiftpay-function-version')||'';
     if(activeVersion!==expectedVersion){
       throw new Error('Payment service update is not active yet. No payment was started. Please try again after the ShiftPay payment service is updated.');
