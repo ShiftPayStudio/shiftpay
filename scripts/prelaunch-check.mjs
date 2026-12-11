@@ -6,7 +6,7 @@ const root = process.cwd();
 const required = [
   'index.html','jobs.html','tools.html','app.js','attendance.js','profile.js',
   'premium.js','premium-dates.js','approval.js','smart-clock.js','salary-lock.js',
-  'sw.js','manifest.webmanifest','external_jobs.json','scripts/update_career_jobs.py'
+  'sw.js','support.js','manifest.webmanifest','external_jobs.json','scripts/update_career_jobs.py'
 ];
 const errors = [];
 for (const file of required) if (!fs.existsSync(path.join(root,file))) errors.push('Missing file: '+file);
@@ -36,7 +36,7 @@ for (const file of htmlFiles) {
   }
 }
 
-for (const file of ['app.js','attendance.js','profile.js','premium.js','premium-dates.js','approval.js','smart-clock.js','salary-lock.js','retention.js','offline-status.js']) {
+for (const file of ['app.js','attendance.js','profile.js','premium.js','premium-dates.js','approval.js','smart-clock.js','salary-lock.js','support.js','retention.js','offline-status.js']) {
   if (!fs.existsSync(path.join(root,file))) continue;
   try { new vm.Script(fs.readFileSync(path.join(root,file),'utf8'),{filename:file}); }
   catch(e) { errors.push(file+': '+e.message); }
@@ -69,11 +69,18 @@ if (!app.includes("link.id='timesheetDownloadLink'") || !app.includes("link.clic
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 if (!/id="downloadApk"[^>]*href="https:\/\/github\.com\/ShiftPayStudio\/shiftpay\/releases\/download\/v1\.0\.8\/app-debug\.apk"/.test(index)) errors.push('APK download must point to the current published release.');
 if (!index.includes('shiftpay-jobs-resize')) errors.push('Main page is missing Career Hub iframe resize handling.');
+if (!index.includes('id="smartClock"') || !index.includes('id="spSupportPanel"') || !index.includes('support.js?v=20261212-ai-support-v1')) errors.push('Smart Clock or AI Support UI is missing.');
+if (!index.includes('clock-main') || !index.includes('clock-fields')) errors.push('Smart Clock layout hierarchy is missing.');
+if (!fs.readFileSync(path.join(root,'support.js'),'utf8').includes('/functions/v1/ai-support')) errors.push('AI Support client is not connected to its Edge Function.');
+const supportFunction=fs.readFileSync(path.join(root,'supabase/functions/ai-support/index.ts'),'utf8');
+if (!supportFunction.includes('OPENAI_API_KEY') || !supportFunction.includes('gpt-4o-mini')) errors.push('AI Support Edge Function is missing its protected AI provider integration.');
+if (!fs.readFileSync(path.join(root,'.github/workflows/deploy-supabase.yml'),'utf8').includes('functions deploy ai-support')) errors.push('AI Support Edge Function is not included in automatic deployment.');
 const mainHtml=fs.readFileSync(path.join(root,'index.html'),'utf8');
 if (!mainHtml.includes('./html2pdf.bundle.min.js')) errors.push('Main app must load its self-hosted Work History PDF engine.');
 if (!fs.existsSync(path.join(root,'html2pdf.bundle.min.js')) || !fs.existsSync(path.join(root,'html2pdf.bundle.min.js.LICENSE.txt'))) errors.push('Self-hosted PDF engine or its license file is missing.');
 if (!fs.readFileSync(path.join(root,'sw.js'),'utf8').includes("'./html2pdf.bundle.min.js'")) errors.push('Offline cache must include the self-hosted PDF engine.');
 const jobs=fs.readFileSync(path.join(root,'jobs.html'),'utf8');
+if (!(jobs.indexOf('id="employerPanel"') >= 0 && jobs.indexOf('id="employerPanel"') < jobs.indexOf('class="hero wrap"'))) errors.push('Employer & Applicant Centre must appear above the job search hero.');
 if (!jobs.includes('shiftpay-jobs-resize')) errors.push('Career Hub is missing dynamic iframe resize notification.');
 if (!jobs.includes('by currency')) errors.push('Salary sorting must disclose currency grouping.');
 const tools=fs.readFileSync(path.join(root,'tools.html'),'utf8');
@@ -99,3 +106,4 @@ console.log('PRE-LAUNCH STATIC CHECK PASSED');
 console.log('HTML pages: '+htmlFiles.length+' · JS syntax: passed · duplicate IDs: none');
 console.log('Career Hub feed: 4 Malaysia + 1 overseas · salary and source links: present');
 console.log('APK: current published release linked · responsive iframe handlers: present');
+console.log('Smart Clock layout, Career Hub centre placement and AI Support integration: present');
