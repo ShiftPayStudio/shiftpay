@@ -72,7 +72,7 @@ MALAYSIA_SEEDS = [
         "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
         "source": "Hiredly"
     }
-
+]
 
 class TextOnly(HTMLParser):
     def __init__(self):
