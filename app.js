@@ -746,10 +746,15 @@
       return;
     }
 
-    const report = window.open('', '_blank');
+    let report = window.open('', '_blank');
     if (!report) {
-      alert('Please allow pop-ups for ShiftPay to create your PDF timesheet.');
-      return;
+      // Android WebView blocks pop-up windows; use an in-page iframe instead.
+      const frame = document.createElement('iframe');
+      frame.id = 'shiftpayPdfFrame';
+      frame.title = 'ShiftPay PDF export';
+      frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#fff';
+      document.body.appendChild(frame);
+      report = frame.contentWindow;
     }
 
     const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -814,9 +819,9 @@
       reportHtml += `<section class="month">
         <h2>${esc(key === 'Undated' ? key : monthName(key))}</h2>
         <table class="work-table"><colgroup>
-          <col style="width:17%"><col style="width:11%"><col style="width:11%">
-          <col style="width:13%"><col style="width:15%"><col style="width:17%">
-          <col style="width:16%">
+          <col style="width:21%"><col style="width:12%"><col style="width:12%">
+          <col style="width:13%"><col style="width:15%"><col style="width:15%">
+          <col style="width:8%">
         </colgroup><thead><tr>
           <th>Date</th><th>In</th><th>Out</th>
           <th>Hours + OT</th><th>Pay Status</th><th>Note</th><th>Pay</th>
@@ -854,7 +859,7 @@
       td{border-bottom:1px solid #d8e0e9;padding:7px 4px;font-size:7.5px;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
       tbody tr:nth-child(even){background:#f2f6fa}
       .num{text-align:right;white-space:normal;font-variant-numeric:tabular-nums}
-      .work-table .date,.work-table td:nth-child(2),.work-table td:nth-child(3){white-space:nowrap;overflow-wrap:normal;min-width:0}.work-table th:nth-child(1),.work-table td:nth-child(1){padding-left:13px;padding-right:15px;text-align:center;border-right:1px solid #e6edf5}.work-table th:nth-child(2),.work-table td:nth-child(2){padding-left:13px;padding-right:15px;text-align:center;border-right:1px solid #e6edf5}.work-table th:nth-child(3),.work-table td:nth-child(3){padding-left:12px;padding-right:12px;text-align:center}
+      .work-table .date,.work-table td:nth-child(2),.work-table td:nth-child(3){white-space:nowrap;overflow-wrap:normal;min-width:0}.work-table th:nth-child(1),.work-table td:nth-child(1){padding-left:12px;padding-right:24px;text-align:center;border-right:2px solid #cbd5e1}.work-table th:nth-child(2),.work-table td:nth-child(2){padding-left:24px;padding-right:20px;text-align:center;border-right:2px solid #cbd5e1}.work-table th:nth-child(3),.work-table td:nth-child(3){padding-left:20px;padding-right:16px;text-align:center}
       .work-table td:nth-child(4){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
       .work-table td:nth-child(5){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
       .work-table td:last-child{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
@@ -898,11 +903,24 @@
         }
         async function downloadPdf(){
           const button=document.getElementById('downloadPdf');button.disabled=true;button.textContent='Preparing download...';
-          try{const blob=await makePdf();const url=URL.createObjectURL(blob);const toolbar=document.querySelector('.toolbar');let link=document.getElementById('timesheetDownloadLink');if(link)link.remove();link=document.createElement('a');link.id='timesheetDownloadLink';link.href=url;link.download='ShiftPay-Timesheet.pdf';link.textContent='Tap here to download PDF';link.style.cssText='display:inline-block;padding:10px 14px;background:#17385f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700';toolbar.appendChild(link);link.scrollIntoView({behavior:'smooth',block:'nearest'});}
-          catch(error){alert(error.message||'Unable to download PDF. Use Print instead.');}
+          try{
+            const blob=await makePdf();
+            if(window.ShiftPayAndroid&&typeof window.ShiftPayAndroid.saveFile==='function'){
+              const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
+              const ok=window.ShiftPayAndroid.saveFile('ShiftPay-Timesheet.pdf','application/pdf',dataUrl);
+              if(!ok)throw new Error('Android could not save the PDF. Please try again.');
+              button.textContent='Saved to Downloads';
+              return;
+            }
+            const url=URL.createObjectURL(blob);const toolbar=document.querySelector('.toolbar');let link=document.getElementById('timesheetDownloadLink');if(link)link.remove();link=document.createElement('a');link.id='timesheetDownloadLink';link.href=url;link.download='ShiftPay-Timesheet.pdf';link.textContent='Tap here to download PDF';link.style.cssText='display:inline-block;padding:10px 14px;background:#17385f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700';toolbar.appendChild(link);link.scrollIntoView({behavior:'smooth',block:'nearest'});
+          }catch(error){alert(error.message||'Unable to download PDF. Use Print instead.');}
           finally{button.disabled=false;button.textContent='Download PDF';}
         }
-        document.getElementById('backShiftPay').addEventListener('click',()=>{window.location.href='./';});
+        document.getElementById('backShiftPay').addEventListener('click',()=>{
+          const frame=window.frameElement;
+          if(frame&&frame.id==='shiftpayPdfFrame'){frame.remove();return;}
+          window.location.href='./';
+        });
         document.getElementById('sharePdf').addEventListener('click',sharePdf);
         document.getElementById('downloadPdf').addEventListener('click',downloadPdf);
         document.getElementById('printPdf').addEventListener('click',()=>window.print());
