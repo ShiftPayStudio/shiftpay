@@ -332,9 +332,11 @@
   tray.innerHTML='';
   const message=document.createElement('span');message.textContent='Your file is ready: '+name;message.style.cssText='font-weight:700;font-size:13px';
   const link=document.createElement('a');link.href=url;link.download=name;link.textContent='Tap here to download';link.style.cssText='display:inline-block;padding:11px 15px;background:#183c2b;color:#fff;border-radius:9px;text-decoration:none;font-weight:800';
-  link.addEventListener('click',()=>{setTimeout(()=>{URL.revokeObjectURL(url);},60000);},{once:true});
+  link.addEventListener('click',()=>{setTimeout(()=>{URL.revokeObjectURL(url);},10000);},{once:true});
   tray.append(message,link);
   tray.scrollIntoView({behavior:'smooth',block:'nearest'});
+  // Trigger download from the original user gesture; keep visible retry link.
+  link.click();
  }
  function safeName(s){return (s||'document').replace(/[^a-z0-9-_]/gi,'_').slice(0,60)||'document';}
  function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
