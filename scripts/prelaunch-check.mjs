@@ -88,14 +88,14 @@ if (!/setTimeout\(\(\)=>\{?URL\.revokeObjectURL\(url\);?\}?\s*,10000\)/.test(too
 const premium=fs.readFileSync(path.join(root,'premium.js'),'utf8');
 if (/a\.click\(\);\s*URL\.revokeObjectURL\(url\);/.test(premium)) errors.push('Premium CSV download revokes its URL immediately.');
 if (!jobs.includes("j.status!=='active'") || !jobs.includes("48*60*60*1000")) errors.push('Career Hub external feed is missing active-status and freshness validation.');
-if (!jobs.includes("Renew · RM10") || !jobs.includes('expiringSoon')) errors.push('Career Hub renewal reminder/action is missing.');
-if (!jobs.includes('RM9 advertisement + RM1 service fee = RM10 total for 7 days') || jobs.includes('RM15')) errors.push('Career Hub must display RM9 advertisement + RM1 service fee = RM10 total for a seven-day listing.');
+if (!jobs.includes("Renew · RM15") || !jobs.includes('expiringSoon')) errors.push('Career Hub renewal reminder/action is missing.');
+if (!jobs.includes('RM15 total for 7 days') || jobs.includes('RM10') || jobs.includes('RM9 + RM1')) errors.push('Career Hub must display RM15 for a seven-day listing without outdated RM10 pricing.');
 const payment = fs.readFileSync(path.join(root,'supabase/functions/create-payment/index.ts'),'utf8');
-if (!payment.includes('cents: 1000, currency: "MYR"') || !payment.includes('shiftpay-create-payment-2026-12-12-v13') || payment.includes('cents: 1500')) errors.push('Career Hub payment backend must charge RM10 (RM9 ad + RM1 fee) and expose v13.');
+if (!payment.includes('cents: 1500, currency: "MYR"') || !payment.includes('shiftpay-create-payment-2026-12-12-v14') || payment.includes('ShiftPay Job Ad RM10')) errors.push('Career Hub payment backend must charge RM15 for 7 days and expose v14.');
 if (!index.includes('RM20/month or RM250/year')) errors.push('Premium home promotion price does not match RM20 monthly / RM250 yearly.');
 const premiumPanel=fs.readFileSync(path.join(root,'premium-panel.html'),'utf8');
 if (premiumPanel.includes('RM9.90') || premiumPanel.includes('IMG_20261205_194245.jpg')) errors.push('Legacy Premium panel still contains outdated manual QR pricing.');
-if (!jobs.includes('shiftpay-create-payment-2026-12-12-v13')) errors.push('Career Hub checkout version guard is not updated.');
+if (!jobs.includes('shiftpay-create-payment-2026-12-12-v14')) errors.push('Career Hub checkout version guard is not updated.');
 
 if (errors.length) {
   console.error('PRE-LAUNCH CHECK FAILED');
