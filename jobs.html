@@ -39,31 +39,39 @@ const $=id=>document.getElementById(id);let user=null;let jobs=[];let externalJo
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(s,error=false){$('message').innerHTML='<div class="message '+(error?'error':'')+'">'+safe(s)+'</div>';}
 function money(j){if(j.salary_min==null&&j.salary_max==null)return 'Salary not disclosed';const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:0});return (j.salary_min!=null?fmt(j.salary_min):'')+(j.salary_max!=null?' – '+fmt(j.salary_max):'')+' '+safe(j.currency||'')+' / month';}
-const jobDraftKey=()=> 'shiftpay_job_draft_v2_'+(user?.id||'device');
+const jobDraftKey=()=> 'shiftpay_job_draft_v3_'+(user?.id||'device');
+let draftCloudTimer=null;
+function readJobDraftValues(form){const values={};new FormData(form).forEach((v,k)=>values[k]=String(v));return values;}
 function saveJobDraft(form){
  if(!form)return;
  try{
-  const values={};
-  new FormData(form).forEach((v,k)=>values[k]=String(v));
-  const draft=JSON.stringify({userId:user?.id||null,savedAt:Date.now(),values});
-  localStorage.setItem(jobDraftKey(),draft);
-  sessionStorage.setItem(jobDraftKey(),draft);
+  const values=readJobDraftValues(form),draft={userId:user?.id||null,savedAt:Date.now(),values};
+  localStorage.setItem(jobDraftKey(),JSON.stringify(draft));
+  sessionStorage.setItem(jobDraftKey(),JSON.stringify(draft));
   const hint=form.querySelector('[data-draft-status]');
-  if(hint)hint.textContent='Draft saved automatically · '+new Date().toLocaleTimeString();
- }catch(e){console.warn('Draft save failed:',e);const hint=form.querySelector('[data-draft-status]');if(hint)hint.textContent='Draft could not be saved on this device. Keep this page open.';}
+  if(hint)hint.textContent='Saving draft securely…';
+  if(user&&db){
+   clearTimeout(draftCloudTimer);
+   draftCloudTimer=setTimeout(async()=>{
+    try{
+     const result=await db.auth.updateUser({data:{...(user.user_metadata||{}),shiftpay_job_post_draft:draft}});
+     if(result.error)throw result.error;
+     user=result.data.user||user;
+     if(hint&&document.contains(hint))hint.textContent='Draft saved to your ShiftPay account · '+new Date(draft.savedAt).toLocaleTimeString();
+    }catch(error){console.warn('Cloud draft save failed:',error);if(hint&&document.contains(hint))hint.textContent='Device draft saved. Cloud backup unavailable; keep this browser data.';}
+   },500);
+  }else if(hint)hint.textContent='Draft saved on this device · '+new Date(draft.savedAt).toLocaleTimeString();
+ }catch(e){console.warn('Draft save failed:',e);}
 }
 function restoreJobDraft(form){
  if(!form)return;
  try{
-  const key=jobDraftKey();
-  const raw=localStorage.getItem(key)||sessionStorage.getItem(key);
-  if(!raw)return;
-  const draft=JSON.parse(raw);
+  const localRaw=localStorage.getItem(jobDraftKey())||sessionStorage.getItem(jobDraftKey());
+  let draft=localRaw?JSON.parse(localRaw):null;
+  const cloud=user?.user_metadata?.shiftpay_job_post_draft;
+  if(cloud?.values&&(!draft||Number(cloud.savedAt||0)>Number(draft.savedAt||0)))draft=cloud;
   if(!draft?.values)return;
-  Object.entries(draft.values).forEach(([k,v])=>{
-   const field=form.elements.namedItem(k);
-   if(field&&typeof field.value==='string')field.value=v;
-  });
+  Object.entries(draft.values).forEach(([k,v])=>{const field=form.elements.namedItem(k);if(field&&typeof field.value==='string')field.value=v;});
   const hint=form.querySelector('[data-draft-status]');
   if(hint)hint.textContent='Draft restored · '+new Date(draft.savedAt||Date.now()).toLocaleString();
  }catch(e){console.warn('Draft restore failed:',e);}
@@ -116,7 +124,7 @@ $('loginBtn').addEventListener('click',async()=>{const r=await db.auth.signInWit
 $('closeAuth').onclick=()=>$('authModal').classList.remove('show');$('closeApply').onclick=()=>$('applyModal').classList.remove('show');
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{switchView(b.dataset.view);if(b.dataset.view==='employer')$('employerPanel').scrollIntoView({behavior:'smooth',block:'start'});}));const goPostJob=()=>{if(!user){$('authModal').classList.add('show');message('Login or register to post a vacancy.');return;}switchView('employer');$('employerPanel').scrollIntoView({behavior:'smooth',block:'start'});};$('topPostBtn').addEventListener('click',goPostJob);$('heroPostBtn').addEventListener('click',goPostJob);$('closeEditJob').onclick=()=>$('editJobModal').classList.remove('show');
 ['keyword','country','type','workplace','category','salary','salaryOnly','sort'].forEach(id=>$(id).addEventListener(id==='keyword'?'input':'change',renderJobs));$('searchBtn').onclick=renderJobs;$('clearFilters').onclick=()=>{['keyword','country','type','workplace','category'].forEach(id=>$(id).value='');$('salary').value='0';$('salaryOnly').value='0';renderJobs();};
-if(db)db.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;await checkAdmin();setPortal();$('accountBtn').textContent=user?'Logout':'Login / Register';});
+if(db)db.auth.onAuthStateChange(async(event,session)=>{user=session?.user||null;if(event==='USER_UPDATED'){return;}await checkAdmin();setPortal();$('accountBtn').textContent=user?'Logout':'Login / Register';});
 (async()=>{await refreshAuth();await loadExternalJobs();await loadJobs();})();
 })();
 </script></body></html>
