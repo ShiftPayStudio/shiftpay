@@ -130,6 +130,22 @@ try{
   assert(monthBefore!==monthAfter,'Attendance next-month control did not change the calendar');
   await home.locator('#spPrevMonth').click();
   assert(await home.locator('#spMonthTitle').innerText()===monthBefore,'Attendance previous-month control did not return to the original month');
+
+  // Attendance editor must save status, times and a linked salary record.
+  await home.locator('#spStatus').selectOption('Work');
+  await home.locator('#spStart').fill('08:00');
+  await home.locator('#spEnd').fill('17:00');
+  await home.locator('#spBreakHours').fill('1');
+  await home.locator('#spSaveAttendance').click();
+  let attendanceData=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_attendance')||'{}'));
+  let attendanceRecords=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_records')||'[]'));
+  assert(attendanceData['2026-12-11']?.status==='Work','Attendance editor did not save the selected work status');
+  assert(attendanceRecords.some(r=>r.date==='2026-12-11'&&r.attendanceManaged===true),'Attendance editor did not create a linked salary record');
+  await home.locator('#spStatus').selectOption('Unpaid Leave');
+  await home.locator('#spSaveAttendance').click();
+  attendanceRecords=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_records')||'[]'));
+  const unpaid=attendanceRecords.find(r=>r.date==='2026-12-11'&&r.attendanceManaged===true);
+  assert(unpaid&&Number(unpaid.hours)===0&&Number(unpaid.total)===0,'Unpaid leave must not create paid hours or salary');
   await noHorizontalOverflow(home,'Main app 360px');
   await home.waitForTimeout(1500);
   const frameHeights=await home.evaluate(()=>({jobs:document.getElementById('jobsPortalFrame')?.style.height,tools:document.getElementById('toolsPortalFrame')?.style.height}));
