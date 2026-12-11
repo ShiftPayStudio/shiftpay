@@ -840,7 +840,7 @@
     report.document.write(`<!doctype html><html><head><meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <title>ShiftPay Timesheet</title>
-      <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"><\/script>
+      <script>(function(){var sources=["https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js","https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"];function load(i){if(window.html2pdf||i>=sources.length)return;var s=document.createElement("script");s.src=sources[i];s.onload=function(){if(!window.html2pdf)load(i+1);};s.onerror=function(){s.remove();load(i+1);};document.head.appendChild(s);}load(0);})();<\/script>
       <style>
       @page{size:A4 landscape;margin:10mm}
       *{box-sizing:border-box}
