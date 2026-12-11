@@ -141,7 +141,7 @@ try{
   await home.evaluate(()=>{
     document.body.classList.add('sp-authenticated');
     document.querySelector('.sp-welcome')?.remove();
-    window.shiftPayShowPage('history');
+    window.shiftPayShowPage('attendance');
   });
   await home.waitForSelector('#export',{state:'visible'});
   const reloadedRecords=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_records')||'[]'));
