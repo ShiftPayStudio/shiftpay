@@ -290,7 +290,7 @@
       const record = records.filter(r => r && r.date === date)
         .sort((a,b) => Number(new Date(a.savedAt || 0)) - Number(new Date(b.savedAt || 0))).at(-1);
       const rawStatus = record?.status || item?.status || '';
-      const dayType = String(rawStatus).trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ');
+      const dayType = String(rawStatus).trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'sp-day';
