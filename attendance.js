@@ -403,7 +403,7 @@
 
     loadEditor(date);
     renderCalendar();
-    renderTimesheet();
+
   }
 
   function removeRecentRecords() {
@@ -586,7 +586,7 @@
 
     renderCalendar();
     loadEditor(selectedDate);
-    renderTimesheet();
+
     removeRecentRecords();
     const recentObserver = new MutationObserver(removeRecentRecords);
     recentObserver.observe(document.body, { childList: true, subtree: true });
