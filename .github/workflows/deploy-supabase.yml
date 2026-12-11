@@ -48,6 +48,35 @@ jobs:
             exit 1
           fi
 
+      - name: Validate database connection URL
+        if: ${{ inputs.deploy_database }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          value = os.environ.get("SUPABASE_DB_URL", "").strip()
+          parsed = urlparse(value)
+          expected_user = "postgres.sfiovkercsdxvbwpnbup"
+          expected_host = "aws-0-ap-southeast-1.pooler.supabase.com"
+          problems = []
+          if parsed.scheme != "postgresql":
+              problems.append("URL mesti bermula dengan postgresql://")
+          if parsed.username != expected_user:
+              problems.append("Nama pengguna pooler tidak tepat")
+          if parsed.hostname != expected_host:
+              problems.append("Host Session Pooler tidak tepat")
+          if parsed.port != 5432 or parsed.path != "/postgres":
+              problems.append("Port/database mesti 5432/postgres")
+          if not parsed.password or "[YOUR-DATABASE-PASSWORD]" in value or "<" in parsed.password or ">" in parsed.password:
+              problems.append("Password tiada atau placeholder belum diganti")
+          if problems:
+              print("::error::SUPABASE_DB_URL tidak sah: " + "; ".join(problems))
+              raise SystemExit(1)
+          print("Database URL format OK (password disembunyikan).")
+          PY
+
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v1
         with:
@@ -58,7 +87,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          supabase db push --db-url="${SUPABASE_DB_URL}" --yes
+          supabase db push --remote="${SUPABASE_DB_URL}" --yes
 
       - name: Deploy create-payment
         if: ${{ inputs.deploy_functions }}
