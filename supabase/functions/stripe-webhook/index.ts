@@ -96,10 +96,33 @@ Deno.serve(async (req) => {
             !session.subscription) {
           return new Response("Premium subscription payment is not complete", { status: 400 });
         }
-        const subscription = await stripe.subscriptions.retrieve(String(session.subscription));
+        const subscription = await stripe.subscriptions.retrieve(
+          String(session.subscription),
+          { expand: ["items.data.price"] }
+        );
         if (subscription.metadata?.user_id !== order.user_id ||
             subscription.metadata?.purpose !== order.purpose) {
           return new Response("Stripe subscription metadata mismatch", { status: 400 });
+        }
+        const subscriptionPrice = subscription.items.data[0]?.price;
+        const expectedInterval = order.purpose === "premium_yearly" ? "year" : "month";
+        if (
+          !subscriptionPrice ||
+          typeof subscriptionPrice === "string" ||
+          Number(subscriptionPrice.unit_amount) !== Number(order.amount_cents) ||
+          String(subscriptionPrice.currency || "").toUpperCase() !== String(order.currency || "").toUpperCase() ||
+          subscriptionPrice.recurring?.interval !== expectedInterval
+        ) {
+          console.error("Stripe subscription price mismatch:", {
+            orderId: order.id,
+            expectedAmountCents: order.amount_cents,
+            expectedCurrency: order.currency,
+            expectedInterval,
+            actualAmountCents: typeof subscriptionPrice === "string" ? null : subscriptionPrice?.unit_amount,
+            actualCurrency: typeof subscriptionPrice === "string" ? null : subscriptionPrice?.currency,
+            actualInterval: typeof subscriptionPrice === "string" ? null : subscriptionPrice?.recurring?.interval
+          });
+          return new Response("Stripe subscription price does not match the ShiftPay order", { status: 400 });
         }
         await activatePremium(order.user_id, subscription);
       }
