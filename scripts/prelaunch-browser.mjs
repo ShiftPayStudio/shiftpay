@@ -86,6 +86,20 @@ try{
   assert(cardData.slice(0,4).every(c=>c.text.includes('Malaysia')),'First four Career Hub listings are not Malaysia listings');
   assert(cardData[4].text.includes('Canada')||cardData[4].text.includes('United States')||cardData[4].text.includes('International'),'Fifth Career Hub listing is not overseas');
   assert(cardData.every(c=>c.salary&&!c.salary.includes('not disclosed')),'Career Hub contains a card without disclosed salary');
+
+  // Career Hub search and salary filters.
+  await jobsPage.locator('#country').selectOption('Malaysia');
+  await jobsPage.waitForFunction(()=>document.querySelectorAll('#jobList .job').length===4);
+  await jobsPage.locator('#salaryOnly').selectOption('1');
+  await jobsPage.waitForFunction(()=>document.querySelectorAll('#jobList .job').length===4);
+  await jobsPage.locator('#keyword').fill('Technician');
+  await jobsPage.locator('#searchBtn').click();
+  await jobsPage.waitForFunction(()=>document.querySelectorAll('#jobList .job').length===1);
+  assert((await jobsPage.locator('#jobList .job').innerText()).includes('Technician'),'Career Hub keyword search did not filter the matching job');
+  await jobsPage.locator('#clearFilters').click();
+  await jobsPage.waitForFunction(()=>document.querySelectorAll('#jobList .job').length===5);
+  await jobsPage.locator('#sort').selectOption('salary');
+  await jobsPage.locator('#clearFilters').click();
   await noHorizontalOverflow(jobsPage,'Career Hub 360px');
   for(const width of [320,390,768]){
     await jobsPage.setViewportSize({width,height:800});
@@ -158,6 +172,11 @@ try{
   attendanceRecords=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_records')||'[]'));
   const unpaid=attendanceRecords.find(r=>r.date==='2026-12-11'&&r.attendanceManaged===true);
   assert(unpaid&&Number(unpaid.hours)===0&&Number(unpaid.total)===0,'Unpaid leave must not create paid hours or salary');
+  await home.locator('#spClearAttendance').click();
+  attendanceData=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_attendance')||'{}'));
+  attendanceRecords=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_records')||'[]'));
+  assert(!attendanceData['2026-12-11'],'Attendance Clear Day did not remove the selected entry');
+  assert(!attendanceRecords.some(r=>r.date==='2026-12-11'&&r.attendanceManaged===true),'Attendance Clear Day left a linked salary record behind');
   await noHorizontalOverflow(home,'Main app 360px');
   await home.waitForTimeout(1500);
   const frameHeights=await home.evaluate(()=>({jobs:document.getElementById('jobsPortalFrame')?.style.height,tools:document.getElementById('toolsPortalFrame')?.style.height}));
