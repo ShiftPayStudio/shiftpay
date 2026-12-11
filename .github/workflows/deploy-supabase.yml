@@ -101,11 +101,11 @@ jobs:
         run: supabase functions deploy create-payment --project-ref "${PROJECT_REF}" --yes
 
       - name: Deploy toyyibpay-callback
-        if: ${{ inputs.deploy_functions }}
+        if: ${{ github.event_name == 'push' || inputs.deploy_functions }}
         shell: bash
         run: supabase functions deploy toyyibpay-callback --project-ref "${PROJECT_REF}" --yes
 
       - name: Deploy stripe-webhook
-        if: ${{ inputs.deploy_functions }}
+        if: ${{ github.event_name == 'push' || inputs.deploy_functions }}
         shell: bash
         run: supabase functions deploy stripe-webhook --project-ref "${PROJECT_REF}" --yes
