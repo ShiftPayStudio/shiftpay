@@ -315,7 +315,8 @@
  document.getElementById('downloadCsv').addEventListener('click',()=>{const value=document.getElementById('csvData').value.trim();if(!value){document.getElementById('csvStatus').textContent='Please enter table data first.';return;}download(new Blob(['\ufeff'+value],{type:'text/csv;charset=utf-8'}),'shiftpay-sheet.csv');document.getElementById('csvStatus').textContent='CSV file downloaded. Open it with Excel or Google Sheets.';});
  function printContent(html,docTitle){const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print or save as PDF.');return;}w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(docTitle)+'</title><style>body{font:14px Arial,sans-serif;color:#222;line-height:1.6;max-width:800px;margin:35px auto;padding:0 24px}h1,h2,h3{color:#24432a}li{margin:4px 0}@media print{body{margin:15mm auto}}</style></head><body>'+html+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),400);}
  function download(blob,name){
-  const androidBridge=window.ShiftPayAndroid||(window.parent&&window.parent.ShiftPayAndroid);\n  if(androidBridge&&typeof androidBridge.saveFile==='function'){
+  const androidBridge=window.ShiftPayAndroid||(window.parent&&window.parent.ShiftPayAndroid);
+  if(androidBridge&&typeof androidBridge.saveFile==='function'){
    const reader=new FileReader();
    reader.onload=()=>{try{const data=String(reader.result).split(',')[1]||'';const ok=androidBridge.saveFile(name,blob.type||'application/octet-stream',data);if(!ok)alert('Could not save file on this device.');}catch(e){alert('Could not save file: '+e.message);}};
    reader.onerror=()=>alert('Could not read the file for download.');
