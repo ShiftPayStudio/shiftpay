@@ -736,6 +736,11 @@
   }
 
   function exportPDF() {
+    // Refresh from shared storage so Attendance and Calculator exports use the latest saved records.
+    try {
+      const latest = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (Array.isArray(latest)) records = latest;
+    } catch (_) {}
     if (!records.length) {
       alert('No saved records to export.');
       return;
