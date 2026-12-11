@@ -100,8 +100,37 @@ try{
   await home.evaluate(()=>{document.body.classList.add('sp-authenticated');document.querySelector('.sp-welcome')?.remove();});
   await home.waitForTimeout(2500);
   await home.evaluate(()=>{document.body.classList.add('sp-authenticated');document.querySelector('.sp-welcome')?.remove();});
+  await home.waitForTimeout(1200);
+
+  // Salary calculator regression: RM13/hour, 08:00-17:00, 0 break, 8 regular hours, 1.5x OT.
+  await home.locator('#rateEditButton').click();
+  await home.locator('#breakEditButton').click();
+  await home.locator('#workDate').fill('2026-12-11');
+  await home.locator('#hourlyRate').fill('13');
+  await home.locator('#startTime').fill('08:00');
+  await home.locator('#endTime').fill('17:00');
+  await home.locator('#breakHours').fill('0');
+  await home.locator('#regularHours').fill('8');
+  await home.locator('#otMultiplier').fill('1.5');
+  await home.locator('#calculate').click();
+  const payText=await home.locator('#totalPay').innerText();
+  assert(/123[.,]50/.test(payText),'Salary calculator regression failed: expected RM123.50, got '+payText);
+  home.on('dialog',dialog=>dialog.accept());
+  await home.locator('#save').click();
+  const saved=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_records')||'[]'));
+  assert(saved.some(r=>r.date==='2026-12-11'&&Math.abs(Number(r.total)-123.5)<0.001),'Salary record did not save correctly');
+
+  // Attendance calendar loads and month navigation works.
+  await home.evaluate(()=>window.shiftPayShowPage('attendance'));
+  await home.waitForSelector('#spAttendancePanel');
+  const monthBefore=await home.locator('#spMonthTitle').innerText();
+  await home.locator('#spNextMonth').click();
+  const monthAfter=await home.locator('#spMonthTitle').innerText();
+  assert(monthBefore!==monthAfter,'Attendance next-month control did not change the calendar');
+  await home.locator('#spPrevMonth').click();
+  assert(await home.locator('#spMonthTitle').innerText()===monthBefore,'Attendance previous-month control did not return to the original month');
   await noHorizontalOverflow(home,'Main app 360px');
-  await home.waitForTimeout(2500);
+  await home.waitForTimeout(1500);
   const frameHeights=await home.evaluate(()=>({jobs:document.getElementById('jobsPortalFrame')?.style.height,tools:document.getElementById('toolsPortalFrame')?.style.height}));
   assert(Boolean(frameHeights.jobs&&frameHeights.tools),'Main app iframe height messages were not received: '+JSON.stringify(frameHeights));
   for(const width of [320,390,768]){
