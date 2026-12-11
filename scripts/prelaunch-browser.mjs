@@ -147,11 +147,12 @@ try{
   const reloadedRecords=await home.evaluate(()=>JSON.parse(localStorage.getItem('shiftpay_records')||'[]'));
   assert(reloadedRecords.some(r=>r.date==='2026-12-11'&&Math.abs(Number(r.total)-123.5)<0.001),'Saved salary record did not survive page reload.');
 
-  // Main Work History PDF export.
+  // Main Work History PDF export: load the engine in the app shell, then share it with the report window.
+  await home.waitForFunction(()=>!!window.html2pdf,{timeout:30000});
   const reportPromise=home.waitForEvent('popup');
   await home.locator('#export').click();
   const report=await reportPromise;
-  await report.waitForFunction(()=>!!window.html2pdf,{timeout:25000});
+  await report.waitForFunction(()=>typeof window.html2pdf==='function',{timeout:5000});
   const reportDownload=await Promise.all([report.waitForEvent('download'),report.locator('#downloadPdf').click()]);
   const reportFile=path.join(out,await reportDownload[0].suggestedFilename());
   await reportDownload[0].saveAs(reportFile);

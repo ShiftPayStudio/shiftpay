@@ -840,7 +840,7 @@
     report.document.write(`<!doctype html><html><head><meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <title>ShiftPay Timesheet</title>
-      <script>(function(){var sources=["https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js","https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"];function load(i){if(window.html2pdf||i>=sources.length)return;var s=document.createElement("script");s.src=sources[i];s.onload=function(){if(!window.html2pdf)load(i+1);};s.onerror=function(){s.remove();load(i+1);};document.head.appendChild(s);}load(0);})();<\/script>
+      
       <style>
       @page{size:A4 landscape;margin:10mm}
       *{box-sizing:border-box}
@@ -888,7 +888,7 @@
       (function(){
         const content=document.getElementById('timesheetContent');
         const options={margin:8,filename:'ShiftPay-Timesheet.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:1100},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},pagebreak:{mode:['css','legacy']}};
-        async function makePdf(){if(!window.html2pdf)throw new Error('PDF engine is not loaded. Check your internet connection.');return await window.html2pdf().set(options).from(content).outputPdf('blob');}
+        async function makePdf(){const engine=window.html2pdf||(window.opener&&window.opener.html2pdf)||(window.parent&&window.parent.html2pdf);if(!engine)throw new Error('PDF engine is not ready. Return to ShiftPay and retry when the page is online.');return await engine().set(options).from(content).outputPdf('blob');}
         async function sharePdf(){
           const button=document.getElementById('sharePdf');button.disabled=true;button.textContent='Preparing PDF...';
           try{
@@ -935,6 +935,7 @@
       })();
       <\/script></body></html>`);
     report.document.close();
+    try { report.html2pdf = window.html2pdf; } catch (_) {}
   }
 
   function start() {

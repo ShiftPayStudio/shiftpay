@@ -67,6 +67,8 @@ if (feed) {
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 if (!/id="downloadApk"[^>]*href="https:\/\/github\.com\/ShiftPayStudio\/shiftpay\/releases\/download\/v1\.0\.8\/app-debug\.apk"/.test(index)) errors.push('APK download must point to the current published release.');
 if (!index.includes('shiftpay-jobs-resize')) errors.push('Main page is missing Career Hub iframe resize handling.');
+const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+if (!index.includes('html2pdf.js@0.10.1') || !index.includes('pdf-parent-v12')) errors.push('Main app must load the shared Work History PDF engine and refresh its cache key.');
 const jobs=fs.readFileSync(path.join(root,'jobs.html'),'utf8');
 if (!jobs.includes('shiftpay-jobs-resize')) errors.push('Career Hub is missing dynamic iframe resize notification.');
 if (!jobs.includes('by currency')) errors.push('Salary sorting must disclose currency grouping.');
