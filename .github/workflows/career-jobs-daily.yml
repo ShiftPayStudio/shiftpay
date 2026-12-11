@@ -1,6 +1,12 @@
 name: Daily Career Hub job refresh
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/update_career_jobs.py"
+      - ".github/workflows/career-jobs-daily.yml"
   schedule:
     - cron: "30 23 * * *"
   workflow_dispatch:
