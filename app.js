@@ -784,6 +784,28 @@
       }).join('');
 
       const sum = field => list.reduce((n,r) => n + Number(r[field] || 0),0);
+      const byCurrency = new Map();
+      list.forEach(r => {
+        const code = String(r.currency || 'MYR').toUpperCase();
+        if (!byCurrency.has(code)) byCurrency.set(code,{regular:0,ot15:0,ot2:0,otherOt:0,total:0});
+        const item = byCurrency.get(code);
+        item.regular += Number(r.regularPay || 0);
+        item.total += Number(r.total ?? r.totalPay ?? 0);
+        const otAmount = Number(r.otPay || 0);
+        const multiplier = Number(r.otMultiplier || 1.5);
+        if (Math.abs(multiplier - 1.5) < 0.01) item.ot15 += otAmount;
+        else if (Math.abs(multiplier - 2) < 0.01) item.ot2 += otAmount;
+        else item.otherOt += otAmount;
+      });
+      const salaryRows = Array.from(byCurrency.entries()).map(([code,item]) =>
+        `<tr><td><b>${esc(code)}</b></td>
+          <td class="num">${esc(money(item.regular,code))}</td>
+          <td class="num">${esc(money(item.ot15,code))}</td>
+          <td class="num">${esc(money(item.ot2,code))}</td>
+          ${item.otherOt > 0 ? `<td class="num">${esc(money(item.otherOt,code))}</td>` : ''}
+          <td class="num"><b>${esc(money(item.total,code))}</b></td></tr>`
+      ).join('');
+      const hasOtherOt = Array.from(byCurrency.values()).some(item => item.otherOt > 0);
       reportHtml += `<section class="month">
         <h2>${esc(key === 'Undated' ? key : monthName(key))}</h2>
         <table><colgroup>
@@ -797,6 +819,11 @@
         <div class="summary">Total hours: <b>${fmt(sum('hours'))} h</b>
           &nbsp; | &nbsp; Regular: <b>${fmt(sum('regular'))} h</b>
           &nbsp; | &nbsp; OT: <b>${fmt(sum('ot'))} h</b></div>
+        <h3 class="salary-summary-title">Salary Summary</h3>
+        <table class="salary-summary"><thead><tr>
+          <th>Currency</th><th>Regular Pay</th><th>OT ×1.5</th><th>OT ×2</th>
+          ${hasOtherOt ? '<th>Other OT</th>' : ''}<th>Total Salary</th>
+        </tr></thead><tbody>${salaryRows}</tbody></table>
       </section>`;
     });
 
@@ -824,7 +851,7 @@
       .num{text-align:right;white-space:nowrap}
       .date{white-space:nowrap}
       .note{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0}
-      .summary{margin-top:8px;padding:8px 10px;background:#edf3f9;border-left:3px solid #3478f6;font-size:9px}
+      .summary{margin-top:8px;padding:8px 10px;background:#edf3f9;border-left:3px solid #3478f6;font-size:9px}.salary-summary-title{font-size:11px;color:#17385f;margin:12px 0 5px}.salary-summary{min-width:0}.salary-summary th,.salary-summary td{font-size:8px;padding:6px 5px}.salary-summary th{background:#e2ebf5;color:#17385f}.salary-summary td{background:#fff;color:#182333}
       .footer{margin-top:18px;color:#64748b;font-size:8px;text-align:right}
       @media screen{body{padding:18px;background:#eef2f6}.page{background:white;padding:20px;max-width:1200px;margin:auto;box-shadow:0 2px 15px #0002}}
       @media print{.toolbar{display:none!important}body{padding:0}.page{box-shadow:none;padding:0}.month{break-inside:auto}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}}
