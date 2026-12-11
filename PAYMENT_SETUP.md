@@ -1,42 +1,44 @@
 # ShiftPay payment gateway setup
 
-This is an additive backend foundation. It does not change the public site or any existing app module until the frontend is deliberately connected.
+The payment frontend is now connected to the unified `create-payment` endpoint. Do not enable or test checkout until the SQL migration and all Edge Functions are deployed and the Sandbox checks pass.
 
-## Routing
-- Malaysia (MY): toyyibPay.
-- All other countries: Stripe.
-- Premium monthly: RM20 / 30 days via toyyibPay; Stripe recurring price ID for international customers.
-- Premium yearly: RM250 / 365 days via toyyibPay; Stripe recurring price ID for international customers.
-- Career Hub employer listing: RM15 one-time for 7 days.
-
-The Malaysia Premium amounts match the current Premium checkout UI in `premium.js`. Confirm the Stripe price IDs and currencies in Stripe Dashboard before enabling international checkout.
+## Payment routing
+- Malaysia payer (MY): toyyibPay.
+- Payers in other countries: Stripe.
+- Premium monthly: RM20 / 30 days.
+- Premium yearly: RM250 / 365 days.
+- Career Hub employer listing: RM15 for 7 days (one-time payment).
+- Paying for a listing does not publish it automatically. Admin approval is still required.
 
 ## Deploy order
-1. Run `supabase/migrations/202612110001_payment_foundation.sql` in Supabase SQL Editor.
-2. Deploy Edge Functions: `create-payment`, `toyyibpay-callback`, `stripe-webhook`.
-3. Set function secrets (never commit these values):
-   - `SUPABASE_URL`
-   - `SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
+1. Review and run `supabase/migrations/202612110001_payment_foundation.sql` in Supabase SQL Editor.
+2. Deploy Edge Functions: `create-payment`, `toyyibpay-callback`, and `stripe-webhook`.
+3. Confirm Supabase platform environment variables are available to Edge Functions: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
+4. Set these function secrets in Supabase (never commit secret values):
    - `SHIFT_PAY_SITE_URL=https://shiftpaystudio.github.io/shiftpay`
    - `TOYYIBPAY_USER_SECRET_KEY`
    - `TOYYIBPAY_CATEGORY_CODE`
    - `TOYYIBPAY_BASE_URL=https://dev.toyyibpay.com` for Sandbox; use `https://toyyibpay.com` only after Live approval.
    - `STRIPE_SECRET_KEY`
-   - `STRIPE_WEBHOOK_SECRET`
-   - `STRIPE_PRICE_PREMIUM_MONTHLY`
-   - `STRIPE_PRICE_PREMIUM_YEARLY`
-4. Configure Stripe webhook endpoint:
+   - `STRIPE_WEBHOOK_SECRET` (after creating the webhook endpoint in Stripe)
+   - `STRIPE_PRICE_PREMIUM_MONTHLY=price_1Ujve3CTo0ltpFrSfmaYnKm1`
+   - `STRIPE_PRICE_PREMIUM_YEARLY=price_1Ujve3CTo0ltpFrSNE1DADUf`
+5. Configure Stripe webhook endpoint:
    `https://sfiovkercsdxvbwpnbup.supabase.co/functions/v1/stripe-webhook`
-   Subscribe to `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated`, and `customer.subscription.deleted`.
-5. Keep toyyibPay in Sandbox until the test bill, callback hash, transaction verification and subscription expiry tests pass.
+   Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `customer.subscription.updated`, and `customer.subscription.deleted`.
+6. Keep toyyibPay in Sandbox until the test bill, callback signature, transaction verification, and Premium activation/expiry checks pass.
 
-## Security notes
-- The browser must call `create-payment` with the signed-in Supabase access token.
-- Provider secrets and the Supabase service-role key stay in Supabase Function Secrets only.
-- toyyibPay callback is verified using the documented MD5 callback formula, then independently checked with Get Bill Transactions before the order is marked paid.
-- Stripe webhook signatures are verified before any order or entitlement update.
-- Do not activate payment on the website until the SQL migration and all three functions have been deployed and tested.
+## Security and behavior
+- The browser calls `create-payment` with the signed-in Supabase access token.
+- Provider secrets and the Supabase service-role key must stay in Supabase Function Secrets only.
+- toyyibPay callback signatures are verified, then transactions are independently checked using Get Bill Transactions.
+- Stripe webhook signatures are verified before payment state changes.
+- A job ad remains pending after payment until an administrator approves it.
+- Existing job listings are grandfathered as paid by the additive migration; new listings default to unpaid.
+- Payment orders are written by Edge Functions using the service role. Users can only read their own payment orders.
 
-## Current integration status
-Backend source files are provided, but not deployed to Supabase. The existing frontend is not yet switched over: `premium.js` still references its older `create-checkout` endpoint, and `jobs.html` still inserts employer jobs without initiating checkout. These frontend connections are a separate next step after Sandbox credentials and Supabase deployment are ready.
+## Current status
+- Frontend checkout calls are connected in `premium.js` and `jobs.html`.
+- Payment Edge Function source has been updated, but the migration and Edge Functions have NOT been deployed to Supabase.
+- Do not use the payment buttons until deployment and Sandbox testing are complete.
+- toyyibPay secrets have been added for Sandbox. Stripe secrets still need to be added before international checkout can work.
