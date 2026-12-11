@@ -9,7 +9,7 @@ const browser=await chromium.launch({headless:true});
 const failures=[];
 function assert(ok,msg){if(!ok)failures.push(msg);}
 async function noHorizontalOverflow(page,label){
-  const result=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
+  const result=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth,offenders:[...document.querySelectorAll('body *')].map(el=>({tag:el.tagName,id:el.id,cls:String(el.className||'').slice(0,70),right:Math.round(el.getBoundingClientRect().right),left:Math.round(el.getBoundingClientRect().left),width:Math.round(el.getBoundingClientRect().width)})).filter(x=>x.width>0&&(x.right>innerWidth+2||x.left< -2)).slice(0,8)}));
   assert(result.scroll<=result.width+2 && result.body<=result.width+2, label+' horizontal overflow: '+JSON.stringify(result));
 }
 try{
@@ -99,7 +99,7 @@ try{
   await home.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
   await home.evaluate(()=>{document.body.classList.add('sp-authenticated');document.querySelector('.sp-welcome')?.remove();});
   await home.waitForTimeout(2500);
-  await home.evaluate(()=>{document.body.classList.add('sp-authenticated');document.querySelector('.sp-welcome')?.remove();});
+  await home.evaluate(()=>{document.body.classList.add('sp-authenticated');document.querySelector('.sp-welcome')?.remove();window.shiftPayShowPage?.('calculator');});
   await home.waitForTimeout(1200);
 
   // Salary calculator regression: RM13/hour, 08:00-17:00, 0 break, 8 regular hours, 1.5x OT.
