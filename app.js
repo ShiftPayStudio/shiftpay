@@ -535,7 +535,7 @@
 
   function render() {
     renderDashboardEarnings();
-    const sorted = records.slice().sort((a,b) =>
+    const sorted = exportRecords.slice().sort((a,b) =>
       String(a.date || '').localeCompare(String(b.date || '')) ||
       Number(a.savedAt ? new Date(a.savedAt).getTime() : a.id) -
       Number(b.savedAt ? new Date(b.savedAt).getTime() : b.id)
@@ -736,13 +736,45 @@
   }
 
   function exportPDF() {
-    // Refresh from shared storage so Attendance and Calculator exports use the latest saved records.
+    // Work History is the source of truth for this export: mirror the rows the user can see.
+    // Match each visible row back to its saved record to retain exact salary and OT values.
     try {
       const latest = JSON.parse(localStorage.getItem(KEY) || '[]');
       if (Array.isArray(latest)) records = latest;
     } catch (_) {}
-    if (!records.length) {
-      alert('No saved records to export.');
+
+    const visibleRows = Array.from($('historyBody')?.querySelectorAll('tr') || [])
+      .filter(tr => tr.cells && tr.cells.length >= 7);
+    const visibleRecords = visibleRows.map(tr => {
+      const cells = Array.from(tr.cells);
+      const date = (cells[0]?.textContent || '').trim();
+      const startTime = (cells[1]?.textContent || '').trim();
+      const endTime = (cells[2]?.textContent || '').trim();
+      const hoursText = (cells[3]?.textContent || '').trim();
+      const hourMatch = hoursText.match(/([0-9]+(?:\.[0-9]+)?)/);
+      const otMatch = hoursText.match(/\+\s*([0-9]+(?:\.[0-9]+)?)\s*OT/i);
+      const noteCell = cells[5]?.cloneNode(true);
+      noteCell?.querySelectorAll('.sp-record-actions,button').forEach(el => el.remove());
+      const note = (noteCell?.textContent || '').trim();
+      const saved = records.find(r =>
+        String(r.date || '') === date &&
+        String(r.startTime || r.clockIn || '—') === startTime &&
+        String(r.endTime || r.clockOut || '—') === endTime
+      );
+      return {
+        ...(saved || {}),
+        date, startTime, endTime,
+        hours: saved?.hours ?? Number(hourMatch?.[1] || 0),
+        ot: saved?.ot ?? Number(otMatch?.[1] || 0),
+        status: (cells[4]?.textContent || '').trim(),
+        note: saved?.note ?? (note === '—' ? '' : note),
+        displayPay: (cells[6]?.textContent || '').trim()
+      };
+    });
+
+    const exportRecords = visibleRecords.length ? visibleRecords : records.slice();
+    if (!exportRecords.length) {
+      alert('There are no Work History rows to download. Save a record first.');
       return;
     }
 
@@ -792,7 +824,7 @@
           <td class="hours-cell"><span>${fmt(r.hours)} h</span>${Number(r.ot || 0) > 0 ? `<span class="ot-line">+ ${fmt(r.ot)} OT</span>` : ''}</td>
           <td>${esc(({'Leave':'Unpaid Leave','MC':'MC (Unpaid)','MC Paid':'MC (Paid)','MC Unpaid':'MC (Unpaid)'})[r.status] || r.status || 'Work')}</td>
           <td class="note">${esc(r.note || '—')}</td>
-          <td class="num">${esc(money(r.total, r.currency || 'MYR'))}</td>
+          <td class="num">${esc(r.displayPay || money(r.total ?? r.totalPay, r.currency || 'MYR'))}</td>
         </tr>`;
       }).join('');
 
@@ -891,7 +923,14 @@
       (function(){
         const content=document.getElementById('timesheetContent');
         const options={margin:8,filename:'ShiftPay-Timesheet.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:1100},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},pagebreak:{mode:['css','legacy']}};
-        async function makePdf(){const engine=window.html2pdf||(window.opener&&window.opener.html2pdf)||(window.parent&&window.parent.html2pdf);if(!engine)throw new Error('PDF engine is not ready. Return to ShiftPay and retry when the page is online.');return await engine().set(options).from(content).outputPdf('blob');}
+        async function makePdf(){
+          const engine=window.html2pdf||(window.opener&&window.opener.html2pdf)||(window.parent&&window.parent.html2pdf);
+          if(!engine)throw new Error('PDF engine is not ready. Return to ShiftPay and retry when the page is online.');
+          if(!content||!content.querySelector('tbody tr'))throw new Error('The timesheet has no visible work records. Return to Work History and check the records.');
+          const blob=await engine().set(options).from(content).toBlob();
+          if(!blob||blob.size<1000)throw new Error('The PDF was generated without its timesheet content. Please retry.');
+          return blob;
+        }
         async function sharePdf(){
           const button=document.getElementById('sharePdf');button.disabled=true;button.textContent='Preparing PDF...';
           try{
