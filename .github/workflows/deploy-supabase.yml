@@ -102,6 +102,7 @@ jobs:
           deno check --no-lock supabase/functions/create-payment/index.ts
           deno check --no-lock supabase/functions/toyyibpay-callback/index.ts
           deno check --no-lock supabase/functions/stripe-webhook/index.ts
+          deno check --no-lock supabase/functions/ai-support/index.ts
 
       - name: Apply database migrations
         id: apply_migrations
@@ -130,3 +131,8 @@ jobs:
         if: ${{ github.event_name == 'push' || inputs.deploy_functions }}
         shell: bash
         run: supabase functions deploy stripe-webhook --project-ref "${PROJECT_REF}" --yes
+
+      - name: Deploy ai-support
+        if: ${{ github.event_name == 'push' || inputs.deploy_functions }}
+        shell: bash
+        run: supabase functions deploy ai-support --project-ref "${PROJECT_REF}" --no-verify-jwt --yes
