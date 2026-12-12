@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T14:19:53.540203+00:00",
+  "updated_at": "2026-12-12T00:25:13.337685+00:00",
   "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
   "jobs": [
     {
@@ -19,7 +19,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-yifu-catering-management-sdn-bhd-job-senior-finance-executive-mandarin-speaker",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-11T14:19:53.540203Z",
+      "last_verified_at": "2026-12-12T00:25:13.337685Z",
       "status": "active"
     },
     {
@@ -39,7 +39,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-simplyfi-malaysia-sdn-bhd-job-junior-it-engineer-cloud-security",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-11T14:19:53.540203Z",
+      "last_verified_at": "2026-12-12T00:25:13.337685Z",
       "status": "active"
     },
     {
@@ -59,7 +59,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-technician",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-11T14:19:53.540203Z",
+      "last_verified_at": "2026-12-12T00:25:13.337685Z",
       "status": "active"
     },
     {
@@ -79,27 +79,27 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-11T14:19:53.540203Z",
+      "last_verified_at": "2026-12-12T00:25:13.337685Z",
       "status": "active"
     },
     {
-      "id": "jobicy-168483",
-      "provider_id": "168483",
-      "title": "Staff Machine Learning Engineer",
-      "company_name": "Babylist",
-      "country": "Canada",
+      "id": "jobicy-168526",
+      "provider_id": "168526",
+      "title": "Director of Self Serve",
+      "company_name": "Paddle",
+      "country": "Canada, Ireland, Netherlands, Portugal, UK, USA",
       "city": "Remote",
-      "category": "Data Science & Analytics",
+      "category": "Product & Operations",
       "job_type": "Full-Time",
       "workplace": "Remote",
       "currency": "CAD",
-      "salary_min": 299300.0,
-      "salary_max": 372600.0,
+      "salary_min": 170876.0,
+      "salary_max": 190500.0,
       "salary_period": "yearly",
-      "description": "What The Role Is We're hiring a Staff MLE for the Discovery team to own recommendations and personalization across Babylist's consumer experience — the homepage feed, product recs, search, and the ML-powered systems that make registry building feel effortless. Babylist was built on editorial recommendations: products chosen by people with deep baby gear expertise. That…",
-      "external_url": "https://jobicy.com/jobs/168483-staff-machine-learning-engineer-4",
+      "description": "What do we do? Paddle offers digital product companies a completely different approach to their payment infrastructure. Instead of assembling and maintaining a complex stack of payments-related apps and services, we’re a Merchant of Record for our customers. That means we take away 100% of the pain of payment fragmentation. It’s faster, safer, cheaper, and,…",
+      "external_url": "https://jobicy.com/jobs/168526-director-of-self-serve-2",
       "source": "Jobicy",
-      "created_at": "2026-12-11T09:38:53Z",
+      "created_at": "2026-12-11T13:36:58Z",
       "expires_at": "2027-01-10T23:59:59Z",
       "status": "active"
     }
