@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
           const feeCents = toCents(tx.transactionCharge);
 
           // Accept the order amount, or the order amount plus the
-          // FPX fee reported by ToyyibPay. This works for RM15, RM20,
+          // FPX fee reported by ToyyibPay. This works for RM10, RM20,
           // RM250, and other order values without hard-coding a price.
           const allowedAmounts = new Set<number>([expectedCents]);
 
