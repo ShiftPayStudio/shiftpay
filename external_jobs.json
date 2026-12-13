@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T00:25:13.337685+00:00",
+  "updated_at": "2026-12-13T00:32:38.320008+00:00",
   "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
   "jobs": [
     {
@@ -19,7 +19,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-yifu-catering-management-sdn-bhd-job-senior-finance-executive-mandarin-speaker",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-12T00:25:13.337685Z",
+      "last_verified_at": "2026-12-13T00:32:38.320008Z",
       "status": "active"
     },
     {
@@ -39,7 +39,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-simplyfi-malaysia-sdn-bhd-job-junior-it-engineer-cloud-security",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-12T00:25:13.337685Z",
+      "last_verified_at": "2026-12-13T00:32:38.320008Z",
       "status": "active"
     },
     {
@@ -59,7 +59,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-technician",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-12T00:25:13.337685Z",
+      "last_verified_at": "2026-12-13T00:32:38.320008Z",
       "status": "active"
     },
     {
@@ -79,28 +79,28 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-12T00:25:13.337685Z",
+      "last_verified_at": "2026-12-13T00:32:38.320008Z",
       "status": "active"
     },
     {
-      "id": "jobicy-168526",
-      "provider_id": "168526",
-      "title": "Director of Self Serve",
-      "company_name": "Paddle",
-      "country": "Canada, Ireland, Netherlands, Portugal, UK, USA",
+      "id": "jobicy-168704",
+      "provider_id": "168704",
+      "title": "Applied Researcher - Quantitative Finance",
+      "company_name": "Prime Intellect",
+      "country": "UK, USA",
       "city": "Remote",
-      "category": "Product & Operations",
+      "category": "Data Science & Analytics",
       "job_type": "Full-Time",
       "workplace": "Remote",
-      "currency": "CAD",
-      "salary_min": 170876.0,
-      "salary_max": 190500.0,
+      "currency": "USD",
+      "salary_min": 150000.0,
+      "salary_max": 300000.0,
       "salary_period": "yearly",
-      "description": "What do we do? Paddle offers digital product companies a completely different approach to their payment infrastructure. Instead of assembling and maintaining a complex stack of payments-related apps and services, we’re a Merchant of Record for our customers. That means we take away 100% of the pain of payment fragmentation. It’s faster, safer, cheaper, and,…",
-      "external_url": "https://jobicy.com/jobs/168526-director-of-self-serve-2",
+      "description": "Own Your Intelligence Prime Intellect is building the open superintelligence stack: the infrastructure frontier AI labs build internally, made available to every ambitious AI team. We believe every company should own the entire process of building and improving its models. Teams working in scientific discovery, chip design, finance, and other specialized domains know their problems…",
+      "external_url": "https://jobicy.com/jobs/168704-applied-researcher-quantitative-finance",
       "source": "Jobicy",
-      "created_at": "2026-12-11T13:36:58Z",
-      "expires_at": "2027-01-10T23:59:59Z",
+      "created_at": "2026-12-12T18:35:22Z",
+      "expires_at": "2027-01-11T23:59:59Z",
       "status": "active"
     }
   ]
