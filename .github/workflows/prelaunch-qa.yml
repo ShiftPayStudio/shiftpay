@@ -55,4 +55,4 @@ jobs:
           done
           cat /tmp/shiftpay-http.log
           exit 1
-      - run: node scripts/prelaunch-browser.mjs
+      - run: node scripts/store-browser-test.mjs\n      - run: node scripts/prelaunch-browser.mjs
