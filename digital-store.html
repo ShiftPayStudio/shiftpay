@@ -46,7 +46,7 @@
   <aside class="account-status">
     <h3>Membership status</h3><span class="member-state" id="storeMemberBadge">NOT SIGNED IN</span>
     <div class="account-meta" id="storeMemberMeta">Sign in to check whether a membership is active on your account.</div>
-    <p style="margin-top:12px">Membership shown here is read from the existing subscription record. This page does not create, approve or extend a paid subscription.</p>
+    <p style="margin-top:12px">Membership shown here is read from a separate Digital Store membership record. This page does not create, approve or extend a paid subscription.</p>
   </aside>
 </section>
 <div class="status-note">Launch status: the first three product files have been drafted for owner review. Customer downloads, checkout and automatic delivery remain disabled until files are quality-checked, stored privately, and connected to database records and verified payment callbacks. No payment will be taken from this page.</div>
@@ -101,7 +101,7 @@ if(window.parent!==window){const send=()=>parent.postMessage({type:'shiftpay-sto
     byId('storeEmail').value = user.email || '';
     byId('storePassword').value = '';
     byId('storeMemberMeta').textContent='Account: '+(user.email || 'Signed in')+' · Checking subscription…';
-    const {data:sub, error:subError} = await client.from('subscriptions')
+    const {data:sub, error:subError} = await client.from('digital_store_memberships')
       .select('status,expires_at').eq('user_id', user.id).maybeSingle();
     if (subError) {
       setBadge('STATUS UNAVAILABLE');
@@ -113,6 +113,9 @@ if(window.parent!==window){const send=()=>parent.postMessage({type:'shiftpay-sto
     if (active) {
       setBadge('ACTIVE MEMBER', true);
       byId('storeMemberMeta').textContent='Account: '+(user.email || 'Signed in')+' · Active until '+expiry.toLocaleString();
+    } else if (sub?.status === 'active' && (!expiry || !Number.isFinite(expiry.getTime()))) {
+      setBadge('MEMBERSHIP NEEDS REVIEW');
+      byId('storeMemberMeta').textContent='Account: '+(user.email || 'Signed in')+' · The membership record has no valid expiry date. Please contact support.';
     } else if (sub?.status === 'active' && expiry && expiry.getTime() <= Date.now()) {
       setBadge('EXPIRED');
       byId('storeMemberMeta').textContent='Account: '+(user.email || 'Signed in')+' · The recorded membership has expired.';
