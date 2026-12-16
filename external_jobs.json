@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T00:40:14.298110+00:00",
+  "updated_at": "2026-12-16T00:34:38.863975+00:00",
   "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
   "jobs": [
     {
@@ -19,7 +19,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-yifu-catering-management-sdn-bhd-job-senior-finance-executive-mandarin-speaker",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-15T00:40:14.298110Z",
+      "last_verified_at": "2026-12-16T00:34:38.863975Z",
       "status": "active"
     },
     {
@@ -39,7 +39,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-simplyfi-malaysia-sdn-bhd-job-junior-it-engineer-cloud-security",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-15T00:40:14.298110Z",
+      "last_verified_at": "2026-12-16T00:34:38.863975Z",
       "status": "active"
     },
     {
@@ -59,7 +59,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-technician",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-15T00:40:14.298110Z",
+      "last_verified_at": "2026-12-16T00:34:38.863975Z",
       "status": "active"
     },
     {
@@ -79,28 +79,28 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-15T00:40:14.298110Z",
+      "last_verified_at": "2026-12-16T00:34:38.863975Z",
       "status": "active"
     },
     {
-      "id": "jobicy-169066",
-      "provider_id": "169066",
-      "title": "Cloud Alliance Manager (Remote: US East Coast)",
-      "company_name": "Veeam Software",
-      "country": "United States",
+      "id": "jobicy-169229",
+      "provider_id": "169229",
+      "title": "Fuse - AI Engineer, People Operations",
+      "company_name": "Silver.dev",
+      "country": "LATAM",
       "city": "Remote",
-      "category": "Business Development",
-      "job_type": "Full-Time",
+      "category": "Software Engineering",
+      "job_type": "Contract",
       "workplace": "Remote",
       "currency": "USD",
-      "salary_min": 152772.0,
-      "salary_max": 391200.0,
+      "salary_min": 50000.0,
+      "salary_max": 60000.0,
       "salary_period": "yearly",
-      "description": "Veeam is the Data and AI Trust Company, specializing in helping organizations ensure their data and AI are fully understood, secured, and resilient to enable the acceleration of safe AI at scale. As the market leader in both data resilience and data security posture management, Veeam is built for the convergence of identity, data, security,…",
-      "external_url": "https://jobicy.com/jobs/169066-cloud-alliance-manager-remote-us-east-coast",
+      "description": "About Fuse We are building the AI-native Loan Origination System (LOS), made for automation. Backed by top-tier Series A investors, with over $25M raised and headquartered in New York City, we partner with US finance companies, credit unions, and banks to transform their lending operations. Our remote-first team spans the Americas, with hubs in Colombia…",
+      "external_url": "https://jobicy.com/jobs/169229-fuse-ai-engineer-people-operations",
       "source": "Jobicy",
-      "created_at": "2026-12-14T14:22:06Z",
-      "expires_at": "2027-01-13T23:59:59Z",
+      "created_at": "2026-12-15T13:44:34Z",
+      "expires_at": "2027-01-14T23:59:59Z",
       "status": "active"
     }
   ]
