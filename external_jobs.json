@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T23:58:16.788249+00:00",
+  "updated_at": "2026-12-17T23:55:47.700195+00:00",
   "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
   "jobs": [
     {
@@ -19,7 +19,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-yifu-catering-management-sdn-bhd-job-senior-finance-executive-mandarin-speaker",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-16T23:58:16.788249Z",
+      "last_verified_at": "2026-12-17T23:55:47.700195Z",
       "status": "active"
     },
     {
@@ -39,7 +39,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-simplyfi-malaysia-sdn-bhd-job-junior-it-engineer-cloud-security",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-16T23:58:16.788249Z",
+      "last_verified_at": "2026-12-17T23:55:47.700195Z",
       "status": "active"
     },
     {
@@ -59,7 +59,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-technician",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-16T23:58:16.788249Z",
+      "last_verified_at": "2026-12-17T23:55:47.700195Z",
       "status": "active"
     },
     {
@@ -79,28 +79,28 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-16T23:58:16.788249Z",
+      "last_verified_at": "2026-12-17T23:55:47.700195Z",
       "status": "active"
     },
     {
-      "id": "jobicy-169500",
-      "provider_id": "169500",
-      "title": "Medicare Investigator II",
-      "company_name": "Attain Talent",
-      "country": "United States",
+      "id": "jobicy-169670",
+      "provider_id": "169670",
+      "title": "Website Developer and Designer",
+      "company_name": "Foundry for Good",
+      "country": "Philippines",
       "city": "Remote",
-      "category": "Legal & Compliance",
+      "category": "Web, UI & UX Design",
       "job_type": "Full-Time",
       "workplace": "Remote",
-      "currency": "USD",
-      "salary_min": 70000.0,
-      "salary_max": 85000.0,
+      "currency": "PHP",
+      "salary_min": 110000.0,
+      "salary_max": 150000.0,
       "salary_period": "yearly",
-      "description": "Attain Talent seeks an Investigator to support investigative operations related to the Medicare Drug Price Negotiation Program, ensuring compliance with applicable program requirements and federal guidelines. This role is responsible for conducting complex investigations, evaluating complaints, analyzing documentation and data, and identifying potential risks or violations involving dispensers, pharmacies, and manufacturers. The ideal candidate brings…",
-      "external_url": "https://jobicy.com/jobs/169500-medicare-investigator-ii",
+      "description": "Be Part of a Mission-Driven Team At Foundry for Good, we don’t just build businesses—we build businesses that do good. Across our family of brands, we support nonprofits, trade associations, and mission-driven organizations with innovative software, impactful marketing strategies, and tools that empower positive change. Here’s why you’ll love working with us: Stability & Growth:…",
+      "external_url": "https://jobicy.com/jobs/169670-website-developer-and-designer",
       "source": "Jobicy",
-      "created_at": "2026-12-16T15:25:00Z",
-      "expires_at": "2027-01-15T23:59:59Z",
+      "created_at": "2026-12-17T14:00:46Z",
+      "expires_at": "2027-01-16T23:59:59Z",
       "status": "active"
     }
   ]
