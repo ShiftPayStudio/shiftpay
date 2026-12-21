@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T00:06:40.970118+00:00",
+  "updated_at": "2026-12-21T23:59:38.363140+00:00",
   "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
   "jobs": [
     {
@@ -19,7 +19,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-yifu-catering-management-sdn-bhd-job-senior-finance-executive-mandarin-speaker",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-21T00:06:40.970118Z",
+      "last_verified_at": "2026-12-21T23:59:38.363140Z",
       "status": "active"
     },
     {
@@ -39,7 +39,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-simplyfi-malaysia-sdn-bhd-job-junior-it-engineer-cloud-security",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-21T00:06:40.970118Z",
+      "last_verified_at": "2026-12-21T23:59:38.363140Z",
       "status": "active"
     },
     {
@@ -59,7 +59,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-technician",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-21T00:06:40.970118Z",
+      "last_verified_at": "2026-12-21T23:59:38.363140Z",
       "status": "active"
     },
     {
@@ -79,28 +79,28 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-21T00:06:40.970118Z",
+      "last_verified_at": "2026-12-21T23:59:38.363140Z",
       "status": "active"
     },
     {
-      "id": "jobicy-170194",
-      "provider_id": "170194",
-      "title": "Brand Designer, Marketing (Contract)",
-      "company_name": "Intro",
+      "id": "jobicy-170305",
+      "provider_id": "170305",
+      "title": "Compliance Program Manager",
+      "company_name": "Solace",
       "country": "United States",
       "city": "Remote",
-      "category": "Creative & Design",
-      "job_type": "Contract",
+      "category": "Legal & Compliance",
+      "job_type": "Full-Time",
       "workplace": "Remote",
       "currency": "USD",
-      "salary_min": 50.0,
-      "salary_max": 100.0,
-      "salary_period": "hourly",
-      "description": "Come join us at Intro Intro is growing our team of amazing people who are on a mission to give everyone access to anyone, empowering each other to create a better world. Intro started in 2022 by first building a tool for the world’s top founders and experts, enabling their audiences from all over the…",
-      "external_url": "https://jobicy.com/jobs/170194-brand-designer-marketing-contract",
+      "salary_min": 90000.0,
+      "salary_max": 135000.0,
+      "salary_period": "yearly",
+      "description": "About Solace Healthcare in the U.S. is fundamentally broken. The system is so complex that 88% of U.S. adults do not have the health literacy necessary to navigate it without help. Solace cuts through the red tape of healthcare by pairing patients with expert advocates and giving them the tools to make better decisions—and get…",
+      "external_url": "https://jobicy.com/jobs/170305-compliance-program-manager",
       "source": "Jobicy",
-      "created_at": "2026-12-20T14:59:32Z",
-      "expires_at": "2027-01-19T23:59:59Z",
+      "created_at": "2026-12-21T10:50:41Z",
+      "expires_at": "2027-01-20T23:59:59Z",
       "status": "active"
     }
   ]
