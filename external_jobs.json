@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T23:59:38.363140+00:00",
+  "updated_at": "2026-12-22T23:59:28.569504+00:00",
   "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
   "jobs": [
     {
@@ -19,7 +19,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-yifu-catering-management-sdn-bhd-job-senior-finance-executive-mandarin-speaker",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-21T23:59:38.363140Z",
+      "last_verified_at": "2026-12-22T23:59:28.569504Z",
       "status": "active"
     },
     {
@@ -39,7 +39,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-simplyfi-malaysia-sdn-bhd-job-junior-it-engineer-cloud-security",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-21T23:59:38.363140Z",
+      "last_verified_at": "2026-12-22T23:59:28.569504Z",
       "status": "active"
     },
     {
@@ -59,7 +59,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-technician",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-21T23:59:38.363140Z",
+      "last_verified_at": "2026-12-22T23:59:28.569504Z",
       "status": "active"
     },
     {
@@ -79,28 +79,28 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-21T23:59:38.363140Z",
+      "last_verified_at": "2026-12-22T23:59:28.569504Z",
       "status": "active"
     },
     {
-      "id": "jobicy-170305",
-      "provider_id": "170305",
-      "title": "Compliance Program Manager",
-      "company_name": "Solace",
-      "country": "United States",
+      "id": "jobicy-170506",
+      "provider_id": "170506",
+      "title": "Advanced Support Specialist, Reports",
+      "company_name": "Cloudbeds",
+      "country": "LATAM",
       "city": "Remote",
-      "category": "Legal & Compliance",
+      "category": "Technical Support",
       "job_type": "Full-Time",
       "workplace": "Remote",
       "currency": "USD",
-      "salary_min": 90000.0,
-      "salary_max": 135000.0,
+      "salary_min": 70000.0,
+      "salary_max": 89000.0,
       "salary_period": "yearly",
-      "description": "About Solace Healthcare in the U.S. is fundamentally broken. The system is so complex that 88% of U.S. adults do not have the health literacy necessary to navigate it without help. Solace cuts through the red tape of healthcare by pairing patients with expert advocates and giving them the tools to make better decisions—and get…",
-      "external_url": "https://jobicy.com/jobs/170305-compliance-program-manager",
+      "description": "What Makes Cloudbeds Unique At Cloudbeds, we're not just building software, we're transforming hospitality. Our platform powers hotels across 150 countries, processing billions in bookings annually. From boutique properties to large hotel groups, we help hoteliers transform operations and uplevel their commercial strategy through a unified platform that integrates with hundreds of partners. And we…",
+      "external_url": "https://jobicy.com/jobs/170506-advanced-support-specialist-reports",
       "source": "Jobicy",
-      "created_at": "2026-12-21T10:50:41Z",
-      "expires_at": "2027-01-20T23:59:59Z",
+      "created_at": "2026-12-22T11:33:05Z",
+      "expires_at": "2027-01-21T23:59:59Z",
       "status": "active"
     }
   ]
