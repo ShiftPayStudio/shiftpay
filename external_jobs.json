@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T23:59:28.569504+00:00",
+  "updated_at": "2026-12-24T00:00:30.267084+00:00",
   "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
   "jobs": [
     {
@@ -19,7 +19,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-yifu-catering-management-sdn-bhd-job-senior-finance-executive-mandarin-speaker",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-22T23:59:28.569504Z",
+      "last_verified_at": "2026-12-24T00:00:30.267084Z",
       "status": "active"
     },
     {
@@ -39,7 +39,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-simplyfi-malaysia-sdn-bhd-job-junior-it-engineer-cloud-security",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-22T23:59:28.569504Z",
+      "last_verified_at": "2026-12-24T00:00:30.267084Z",
       "status": "active"
     },
     {
@@ -59,7 +59,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-technician",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-22T23:59:28.569504Z",
+      "last_verified_at": "2026-12-24T00:00:30.267084Z",
       "status": "active"
     },
     {
@@ -79,28 +79,28 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-22T23:59:28.569504Z",
+      "last_verified_at": "2026-12-24T00:00:30.267084Z",
       "status": "active"
     },
     {
-      "id": "jobicy-170506",
-      "provider_id": "170506",
-      "title": "Advanced Support Specialist, Reports",
-      "company_name": "Cloudbeds",
-      "country": "LATAM",
+      "id": "jobicy-170954",
+      "provider_id": "170954",
+      "title": "Support Specialist",
+      "company_name": "Vesta Innovations Inc.",
+      "country": "United States",
       "city": "Remote",
       "category": "Technical Support",
       "job_type": "Full-Time",
       "workplace": "Remote",
       "currency": "USD",
-      "salary_min": 70000.0,
-      "salary_max": 89000.0,
+      "salary_min": 95000.0,
+      "salary_max": 115000.0,
       "salary_period": "yearly",
-      "description": "What Makes Cloudbeds Unique At Cloudbeds, we're not just building software, we're transforming hospitality. Our platform powers hotels across 150 countries, processing billions in bookings annually. From boutique properties to large hotel groups, we help hoteliers transform operations and uplevel their commercial strategy through a unified platform that integrates with hundreds of partners. And we…",
-      "external_url": "https://jobicy.com/jobs/170506-advanced-support-specialist-reports",
+      "description": "What we're doing: Owning a home is a foundational part of building financial security and wealth in America. However, the tools and technology that support homeownership are antiquated, dependent on things like fax machines, handwritten documentation, and hours of manual review. We're here to change it. Vesta is the next-generation system of record to power…",
+      "external_url": "https://jobicy.com/jobs/170954-support-specialist",
       "source": "Jobicy",
-      "created_at": "2026-12-22T11:33:05Z",
-      "expires_at": "2027-01-21T23:59:59Z",
+      "created_at": "2026-12-23T20:42:14Z",
+      "expires_at": "2027-01-22T23:59:59Z",
       "status": "active"
     }
   ]
