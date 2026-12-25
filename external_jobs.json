@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T23:59:46.317206+00:00",
+  "updated_at": "2026-12-25T23:57:43.803570+00:00",
   "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
   "jobs": [
     {
@@ -19,7 +19,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-yifu-catering-management-sdn-bhd-job-senior-finance-executive-mandarin-speaker",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-24T23:59:46.317206Z",
+      "last_verified_at": "2026-12-25T23:57:43.803570Z",
       "status": "active"
     },
     {
@@ -39,7 +39,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-simplyfi-malaysia-sdn-bhd-job-junior-it-engineer-cloud-security",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-24T23:59:46.317206Z",
+      "last_verified_at": "2026-12-25T23:57:43.803570Z",
       "status": "active"
     },
     {
@@ -59,7 +59,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-technician",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-24T23:59:46.317206Z",
+      "last_verified_at": "2026-12-25T23:57:43.803570Z",
       "status": "active"
     },
     {
@@ -79,28 +79,28 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-24T23:59:46.317206Z",
+      "last_verified_at": "2026-12-25T23:57:43.803570Z",
       "status": "active"
     },
     {
-      "id": "jobicy-171276",
-      "provider_id": "171276",
-      "title": "Business Development Representative, Mexico",
-      "company_name": "Palmstreet",
-      "country": "Mexico",
+      "id": "jobicy-171636",
+      "provider_id": "171636",
+      "title": "Sales-Driven Personal Assistant (Freelance)",
+      "company_name": "Distro",
+      "country": "Poland",
       "city": "Remote",
-      "category": "Business Development",
+      "category": "Sales",
       "job_type": "Contract",
       "workplace": "Remote",
-      "currency": "USD",
-      "salary_min": 10.0,
-      "salary_max": 12.0,
-      "salary_period": "hourly",
-      "description": "About Palmstreet: Palmstreet is a community-obsessed live shopping platform connecting over 2 million passionate collectors and sellers. Started in 2020, we have grown into one of the largest live shopping platform in the US, featuring 1000+ daily live streams. Backed by leading Silicon Valley investors, we’re building the “World’s Online Main Street”—bringing authentic personal connections…",
-      "external_url": "https://jobicy.com/jobs/171276-business-development-representative-mexico-3",
+      "currency": "EUR",
+      "salary_min": 24000.0,
+      "salary_max": 34000.0,
+      "salary_period": "yearly",
+      "description": "• Position: Sales-Driven Personal Assistant (Freelance) • Requirements: English and Polish required | Flexible schedule | Performance bonuses • Who I’m Looking For: • A confident, energetic, and proactive person with real sales experience who can also handle personal assistant responsibilities. • Someone who enjoys talking to people, is comfortable cold calling and reaching out…",
+      "external_url": "https://jobicy.com/jobs/171636-sales-driven-personal-assistant-freelance",
       "source": "Jobicy",
-      "created_at": "2026-12-24T20:11:28Z",
-      "expires_at": "2027-01-23T23:59:59Z",
+      "created_at": "2026-12-25T20:25:29Z",
+      "expires_at": "2027-01-24T23:59:59Z",
       "status": "active"
     }
   ]
