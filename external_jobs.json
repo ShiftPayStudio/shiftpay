@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T23:57:43.803570+00:00",
+  "updated_at": "2026-12-26T23:56:31.858344+00:00",
   "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
   "jobs": [
     {
@@ -19,7 +19,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-yifu-catering-management-sdn-bhd-job-senior-finance-executive-mandarin-speaker",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-25T23:57:43.803570Z",
+      "last_verified_at": "2026-12-26T23:56:31.858344Z",
       "status": "active"
     },
     {
@@ -39,7 +39,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-simplyfi-malaysia-sdn-bhd-job-junior-it-engineer-cloud-security",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-25T23:57:43.803570Z",
+      "last_verified_at": "2026-12-26T23:56:31.858344Z",
       "status": "active"
     },
     {
@@ -59,7 +59,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-technician",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-25T23:57:43.803570Z",
+      "last_verified_at": "2026-12-26T23:56:31.858344Z",
       "status": "active"
     },
     {
@@ -79,28 +79,28 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-25T23:57:43.803570Z",
+      "last_verified_at": "2026-12-26T23:56:31.858344Z",
       "status": "active"
     },
     {
-      "id": "jobicy-171636",
-      "provider_id": "171636",
-      "title": "Sales-Driven Personal Assistant (Freelance)",
-      "company_name": "Distro",
-      "country": "Poland",
+      "id": "jobicy-171983",
+      "provider_id": "171983",
+      "title": "Regional Partner Manager – Reseller, AMER",
+      "company_name": "LastPass",
+      "country": "United States",
       "city": "Remote",
       "category": "Sales",
-      "job_type": "Contract",
+      "job_type": "Full-Time",
       "workplace": "Remote",
-      "currency": "EUR",
-      "salary_min": 24000.0,
-      "salary_max": 34000.0,
+      "currency": "USD",
+      "salary_min": 74000.0,
+      "salary_max": 93000.0,
       "salary_period": "yearly",
-      "description": "• Position: Sales-Driven Personal Assistant (Freelance) • Requirements: English and Polish required | Flexible schedule | Performance bonuses • Who I’m Looking For: • A confident, energetic, and proactive person with real sales experience who can also handle personal assistant responsibilities. • Someone who enjoys talking to people, is comfortable cold calling and reaching out…",
-      "external_url": "https://jobicy.com/jobs/171636-sales-driven-personal-assistant-freelance",
+      "description": "About LastPassLastPass delivers Secure Access Essentials, helping individuals and organizations manage and protect access to AI, applications, and credentials straight from the browser. Trusted by more than 100,000 businesses and millions of users worldwide, LastPass blends strong security with everyday simplicity. From discovering unapproved AI and applications to reducing login friction and securing credentials across…",
+      "external_url": "https://jobicy.com/jobs/171983-regional-partner-manager-reseller-amer",
       "source": "Jobicy",
-      "created_at": "2026-12-25T20:25:29Z",
-      "expires_at": "2027-01-24T23:59:59Z",
+      "created_at": "2026-12-26T20:32:41Z",
+      "expires_at": "2027-01-25T23:59:59Z",
       "status": "active"
     }
   ]
