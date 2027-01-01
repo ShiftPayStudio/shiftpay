@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T23:58:48.901532+00:00",
+  "updated_at": "2027-01-01T23:58:56.023607+00:00",
   "attribution": "Four Malaysia vacancies are sourced from Hiredly and rechecked against their public listing pages before publishing. One overseas remote vacancy is sourced from Jobicy and checked against its active-status endpoint. Salaries are displayed in the source currency and pay period. External listings link to their original source.",
   "jobs": [
     {
@@ -19,7 +19,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-yifu-catering-management-sdn-bhd-job-senior-finance-executive-mandarin-speaker",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-31T23:58:48.901532Z",
+      "last_verified_at": "2027-01-01T23:58:56.023607Z",
       "status": "active"
     },
     {
@@ -39,7 +39,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-simplyfi-malaysia-sdn-bhd-job-junior-it-engineer-cloud-security",
       "source": "Hiredly",
       "created_at": "2026-12-08T00:00:00Z",
-      "last_verified_at": "2026-12-31T23:58:48.901532Z",
+      "last_verified_at": "2027-01-01T23:58:56.023607Z",
       "status": "active"
     },
     {
@@ -59,7 +59,7 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-technician",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-31T23:58:48.901532Z",
+      "last_verified_at": "2027-01-01T23:58:56.023607Z",
       "status": "active"
     },
     {
@@ -79,28 +79,28 @@
       "external_url": "https://my.hiredly.com/jobs/jobs-malaysia-china-construction-engineering-s-e-a-malaysia-sdn-bhd-job-office-administrator-administrative-assistant",
       "source": "Hiredly",
       "created_at": "2026-12-03T00:00:00Z",
-      "last_verified_at": "2026-12-31T23:58:48.901532Z",
+      "last_verified_at": "2027-01-01T23:58:56.023607Z",
       "status": "active"
     },
     {
-      "id": "jobicy-174020",
-      "provider_id": "174020",
-      "title": "VP, User Experience and Design Innovation",
-      "company_name": "Smartsheet",
+      "id": "jobicy-174410",
+      "provider_id": "174410",
+      "title": "Senior PR Manager",
+      "company_name": "Walker Sands",
       "country": "United States",
       "city": "Remote",
-      "category": "Web, UI & UX Design",
+      "category": "Marketing & Sales",
       "job_type": "Full-Time",
       "workplace": "Remote",
       "currency": "USD",
-      "salary_min": 291250.0,
-      "salary_max": 338750.0,
+      "salary_min": 61000.0,
+      "salary_max": 71250.0,
       "salary_period": "yearly",
-      "description": "For over 20 years, Smartsheet has empowered teams to manage work seamlessly and scale solutions smarter. Now, in our most ambitious chapter yet, we are uniting human teams with AI agents. By orchestrating the work agents do best, automating manual tasks and uncovering insights at scale, we create the space for people to focus on…",
-      "external_url": "https://jobicy.com/jobs/174020-vp-user-experience-and-design-innovation",
+      "description": "Walker Sands is one of the fastest-growing integrated B2B marketing agencies in the world. We are looking for a high-impact Sr. PR Manager to help fuel that continued growth. Total compensation for this role is expected to be between $61,000 - $71,250 per year. As an agency, we exist to accelerate growth—for our clients, our…",
+      "external_url": "https://jobicy.com/jobs/174410-senior-pr-manager",
       "source": "Jobicy",
-      "created_at": "2026-12-31T20:12:00Z",
-      "expires_at": "2027-01-30T23:59:59Z",
+      "created_at": "2027-01-01T20:42:48Z",
+      "expires_at": "2027-01-31T23:59:59Z",
       "status": "active"
     }
   ]
